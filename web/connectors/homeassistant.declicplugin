@@ -1,0 +1,53 @@
+{
+  "id": "homeassistant", "name": "Home Assistant", "version": "1.0", "author": "Déclic",
+  "description": "Lumières, prises, scènes et scripts de la maison.",
+  "glyph": "home", "color": "#18BCF2",
+  "help": "Dans Home Assistant : Profil › Sécurité › Jetons d'accès longue durée › Créer un jeton, puis le coller ici.",
+  "link": "https://developers.home-assistant.io/docs/api/rest/",
+  "settings": [
+    { "key": "host", "label": "Adresse", "kind": "text", "default": "homeassistant.local:8123", "help": "Avec le port (8123 par défaut)." },
+    { "key": "token", "label": "Jeton d'accès longue durée", "kind": "password" },
+    { "key": "entity", "label": "Appareil suivi (facultatif)", "kind": "text", "help": "Par exemple light.salon : son état devient {{homeassistant.etat}} et un bouton à états." }
+  ],
+  "http": { "base": "http://{{host}}", "headers": { "Authorization": "Bearer {{token}}" }, "check": "/api/", "every": 4 },
+  "actions": [
+    { "id": "toggle", "name": "Basculer un appareil", "description": "Allume ou éteint une lumière, une prise, un interrupteur…", "summary": "{entity}",
+      "fields": [ { "key": "entity", "label": "Appareil", "kind": "text", "template": true, "suggest": "entities", "placeholder": "light.salon" } ],
+      "request": { "method": "POST", "path": "/api/services/homeassistant/toggle", "body": "{\"entity_id\": \"{{entity}}\"}" } },
+    { "id": "on", "name": "Allumer un appareil", "description": "Allume une lumière, une prise…", "summary": "{entity}",
+      "fields": [ { "key": "entity", "label": "Appareil", "kind": "text", "template": true, "suggest": "entities", "placeholder": "light.salon" } ],
+      "request": { "method": "POST", "path": "/api/services/homeassistant/turn_on", "body": "{\"entity_id\": \"{{entity}}\"}" } },
+    { "id": "off", "name": "Éteindre un appareil", "description": "Éteint une lumière, une prise…", "summary": "{entity}",
+      "fields": [ { "key": "entity", "label": "Appareil", "kind": "text", "template": true, "suggest": "entities", "placeholder": "light.salon" } ],
+      "request": { "method": "POST", "path": "/api/services/homeassistant/turn_off", "body": "{\"entity_id\": \"{{entity}}\"}" } },
+    { "id": "scene", "name": "Lancer une scène", "description": "Active une scène de Home Assistant.", "summary": "{scene}",
+      "fields": [ { "key": "scene", "label": "Scène", "kind": "text", "template": true, "suggest": "scenes", "placeholder": "scene.cinema" } ],
+      "request": { "method": "POST", "path": "/api/services/scene/turn_on", "body": "{\"entity_id\": \"{{scene}}\"}" } },
+    { "id": "script", "name": "Lancer un script", "description": "Exécute un script de Home Assistant.", "summary": "{script}",
+      "fields": [ { "key": "script", "label": "Script", "kind": "text", "template": true, "suggest": "scripts", "placeholder": "script.bonne_nuit" } ],
+      "request": { "method": "POST", "path": "/api/services/script/turn_on", "body": "{\"entity_id\": \"{{script}}\"}" } },
+    { "id": "state", "name": "Lire un état", "description": "L'état d'un appareil ou d'un capteur (on, off, 21.5…).", "summary": "{entity}", "produces": true,
+      "fields": [ { "key": "entity", "label": "Appareil ou capteur", "kind": "text", "template": true, "suggest": "entities", "placeholder": "sensor.temperature" } ],
+      "request": { "path": "/api/states/{{entity}}", "result": "state" } },
+    { "id": "service", "name": "Appeler un service (avancé)", "description": "N'importe quel service, avec ses données en JSON.", "summary": "{domain}.{service}", "produces": true,
+      "fields": [ { "key": "domain", "label": "Domaine", "kind": "text", "placeholder": "light" },
+                  { "key": "service", "label": "Service", "kind": "text", "placeholder": "turn_on" },
+                  { "key": "data", "label": "Données (JSON)", "kind": "textarea", "template": true, "default": "{\"entity_id\": \"light.salon\", \"brightness_pct\": 50}" } ],
+      "request": { "method": "POST", "path": "/api/services/{{domain}}/{{service}}", "body": "{{data}}" } }
+  ],
+  "states": [
+    { "id": "etat", "name": "État de l'appareil suivi", "kind": "text", "poll": { "path": "/api/states/{{entity}}", "value": "state" } },
+    { "id": "allume", "name": "Appareil suivi allumé", "kind": "bool", "onName": "Allumé", "offName": "Éteint", "onColor": "#FFCC00", "glyph": "lightbulb",
+      "poll": { "path": "/api/states/{{entity}}", "value": "state", "on": "on" },
+      "setOn": { "action": "on", "params": { "entity": "{{entity}}" } }, "setOff": { "action": "off", "params": { "entity": "{{entity}}" } } }
+  ],
+  "options": {
+    "entities": { "path": "/api/states", "list": "", "value": "entity_id", "label": "attributes.friendly_name" },
+    "scenes": { "path": "/api/states", "list": "", "value": "entity_id", "label": "attributes.friendly_name", "prefix": "scene." },
+    "scripts": { "path": "/api/states", "list": "", "value": "entity_id", "label": "attributes.friendly_name", "prefix": "script." }
+  },
+  "widgets": [
+    { "id": "suivi", "name": "Appareil suivi", "kind": "toggle", "state": "allume", "glyph": "lightbulb" },
+    { "id": "valeur", "name": "État suivi", "kind": "value", "state": "etat" }
+  ]
+}

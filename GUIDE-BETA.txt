@@ -1,0 +1,114 @@
+DÉCLIC — GUIDE DU TESTEUR BÊTA
+==============================
+
+Merci de tester Déclic ! Il faut un PC Windows 10 ou 11 et, si possible,
+un iPhone ou un téléphone Android sur le même Wi-Fi. Compter 20 minutes
+pour le parcours ci-dessous. Pas besoin de tout faire : chaque point testé
+aide.
+
+Ce qui m'intéresse le plus : les hésitations, ce qui n'est pas clair, ce
+qui ne marche pas. « J'ai cherché le bouton pendant 2 minutes » est une
+remarque précieuse.
+
+
+AVANT DE COMMENCER
+------------------
+- Ranger Declic.exe dans un dossier personnel (par exemple
+  Documents\Declic) et le lancer. Windows affiche un avertissement :
+  « Informations complémentaires » › « Exécuter quand même ».
+- Si le pare-feu le demande, cocher « Réseaux privés ».
+
+
+LE PARCOURS (à cocher au fur et à mesure)
+-----------------------------------------
+PREMIÈRE OUVERTURE
+[ ] 1. L'assistant s'ouvre. Choisir ce qui servirait, aller jusqu'au bout.
+       C'était clair ? Trop long ? Un blocage quelque part ?
+[ ] 2. Téléphone : à l'étape du QR code, le viser avec l'appareil photo.
+       Déclic a-t-il vu le téléphone arriver ?
+
+SUR LE PC
+[ ] 3. Accueil : cliquer sur une touche. Le raccourci s'est-il lancé ?
+[ ] 4. Ctrl+Alt+Espace n'importe où : la recherche s'ouvre ? Taper
+       quelques lettres, Entrée. Chercher une appli, un fichier (« f »
+       + mot), un calcul (12*4,5). Clic droit sur un fichier trouvé : le
+       menu de Windows s'affiche ? Ctrl+Entrée ouvre son dossier ?
+[ ] 4b. Page Recherche › « touche Windows » : appuyer puis relâcher
+       Windows seule → la recherche s'ouvre (pas le menu Démarrer) ?
+       Win+E ouvre toujours l'Explorateur ?
+[ ] 5. Clic droit sur une image dans l'Explorateur › « Convertir en PNG »
+       (ou un autre ; regroupés dans un sous-menu « Déclic » s'il y en a
+       beaucoup). Sous Windows 11, ils sont dans « Afficher d'autres
+       options », sauf avec le menu complet activé (Réglages › Clavier et
+       clic droit).
+[ ] 6. Clic droit sur 2 images › « Images → PDF » : choisir un nom, le
+       PDF apparaît ?
+[ ] 7. Galerie : ajouter un modèle utile, le lancer.
+[ ] 8. Créer un raccourci (bouton Nouveau dans Raccourcis) : 2 étapes au
+       choix. Facile ou pas ?
+[ ] 8b. Abréviations : ajouter « ;adr » avec une adresse, puis taper ;adr
+       dans un mail ou Word. Remplacé tout de suite ?
+[ ] 8c. Sélectionner une phrase n'importe où, puis Ctrl+Alt+X ›
+       MAJUSCULES. Le texte est-il remplacé ? Essayer aussi « Traduire ».
+[ ] 8d. Supprimer un raccourci, puis le récupérer (Annuler, ou Corbeille).
+[ ] 8e. Avec OBS Studio : page Connexions › activer OBS, suivre
+       l'encadré pour le mot de passe. « Connecté » s'affiche ? Galerie ›
+       OBS Studio › « Micro OBS » : la touche coupe bien le micro ?
+[ ] 8f. Galerie › Boutons à états › « Langue du clavier » (et « Micro »).
+       Sur le téléphone, la touche affiche FR / EN et change à chaque appui ?
+       Changer la langue avec Win+Espace : la touche suit en quelques
+       secondes ? Mettre une image à soi sur une touche (clic sur l'icône).
+[ ] 9. Apparence : passer Windows en mode sombre puis clair (Paramètres ›
+       Personnalisation › Couleurs) et rouvrir Déclic. Ça suit ? Et la
+       couleur d'accent de Windows ?
+
+PC ET TÉLÉPHONE (iPhone ou Android)
+[ ] 10. Ajouter la télécommande à l'écran d'accueil (iPhone : Safari ›
+        Partager › Sur l'écran d'accueil ; Android : Chrome › ⋮ › Ajouter
+        à l'écran d'accueil), puis l'ouvrir depuis l'icône.
+[ ] 11. Téléphone › Envoyer au PC : 2 photos. Elles arrivent dans
+        Téléchargements › Depuis le téléphone ?
+[ ] 12. PC › glisser un fichier sur « Glisser ici → téléphone ». Il
+        apparaît sur le téléphone dans « Reçu du PC » ? Il s'ouvre ?
+[ ] 13. Copier un texte sur le PC, puis téléphone › Presse-papier ›
+        « Récupérer du PC ». Et dans l'autre sens.
+[ ] 14. Téléphone › Scanner un document : 2 pages, en rogner une, « Créer
+        le PDF sur le PC ». Le PDF est dans Documents › Scans ?
+[ ] 15. Téléphone › Raccourcis : lancer un raccourci sur le PC depuis le
+        téléphone.
+[ ] 15b. Deux PC ? Télécommande › toucher le nom du PC en haut › « Ajouter
+        un PC ». Le code s'affiche bien sur l'autre PC ?
+[ ] 16. Facultatif (iPhone) : télécommande › Réglages › « Partager d'un
+        geste » : créer « Envoyer au PC » dans l'appli Raccourcis en
+        suivant la recette, puis partager une photo depuis Photos.
+
+LE LENDEMAIN
+[ ] 17. Redémarrer le PC. Déclic se relance tout seul (pointeur orange
+        près de l'horloge) ? Ctrl+Alt+Espace marche tout de suite ?
+[ ] 18. Mise à jour : à chaque nouvelle version, Déclic prévient.
+        Réglages › Mises à jour › Installer : tout s'est bien passé ? Les
+        raccourcis sont toujours là ? La fenêtre « Quoi de neuf »
+        s'affiche ?
+
+
+FAIRE UN RETOUR
+---------------
+- Un bug : Réglages › Diagnostic › « Signaler un problème », deux mots sur
+  ce qui s'est passé, « Créer le rapport ». Un fichier .zip apparaît : à
+  m'envoyer. Il contient le journal et la liste des raccourcis, mais PAS
+  le jeton du téléphone ni les mots de passe.
+- Une capture d'écran vaut mieux qu'une longue explication
+  (Windows + Maj + S sur le PC).
+- Utile aussi : la version de Windows (10 ou 11), le modèle de téléphone,
+  l'antivirus utilisé, et Office, ONLYOFFICE ou LibreOffice.
+
+Et à la fin, en une phrase : Déclic resterait-il installé ? Pour quoi
+faire ?
+
+
+POUR ARRÊTER
+------------
+Réglages › Avancé › « Repartir de zéro » › Réinitialiser (une sauvegarde
+est faite avant), puis clic droit sur le pointeur orange › Quitter
+Déclic, et supprimer Declic.exe. Les données restent dans %APPDATA%\Declic : supprimer
+ce dossier pour tout effacer.

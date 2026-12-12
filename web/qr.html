@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="declic-secret" content="{{SECRET}}">
+<title>Déclic — QR code</title>
+<style>
+  :root {
+    --bg: #f3f3f3; --surface: #fbfbfb; --ink: #1a1a1a; --muted: #5f5f5f; --line: #e5e5e5; --line2: #cccccc; --accent: var(--sys-accent, #005fb8); --accent-ink: #fff;
+    --font: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #202020; --surface: #2d2d2d; --ink: #ffffff; --muted: #c5c5c5; --line: #3a3a3a; --line2: #303030; --accent: var(--sys-accent-dark, #60cdff); --accent-ink: #000; color-scheme: dark; }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--ink); font: 14px/1.45 var(--font); display: flex; flex-direction: column; align-items: center; padding: 22px 22px 18px; gap: 14px; -webkit-font-smoothing: antialiased; }
+  h1 { margin: 0; font: 600 20px/28px var(--font); text-align: center; max-width: 100%; overflow-wrap: anywhere; }
+  .qr { background: #fff; border-radius: 8px; padding: 14px; width: min(100%, 360px); aspect-ratio: 1; box-shadow: 0 2px 8px rgba(0,0,0,.1); border: 1px solid var(--line); display: grid; place-items: center; }
+  .qr svg { width: 100%; height: 100%; display: block; }
+  .sub { margin: 0; color: var(--muted); text-align: center; max-width: 380px; }
+  .content { margin: 0; font: 12.5px ui-monospace, Consolas, monospace; color: var(--muted); max-width: 380px; max-height: 3.6em; overflow: hidden; text-overflow: ellipsis; overflow-wrap: anywhere; text-align: center; user-select: all; }
+  .timer { font-weight: 600; color: var(--accent); }
+  .row { display: flex; gap: 10px; margin-top: auto; }
+  button { border: 1px solid var(--line); border-bottom-color: var(--line2); background: var(--surface); color: var(--ink); border-radius: 4px; min-height: 32px; min-width: 120px; padding: 4px 16px 5px; font: 400 14px var(--font); cursor: pointer; }
+  button:hover { filter: brightness(.98); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .expired .qr { opacity: .25; }
+  @media (forced-colors: active) {
+    .qr, .qr svg { forced-color-adjust: none; }
+    .timer { color: CanvasText; }
+    button.primary { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
+  }
+</style>
+<link rel="stylesheet" href="/static/console-mini.css">
+</head>
+<body>
+<h1 id="title">QR code</h1>
+<div class="qr" id="qr"></div>
+<p class="sub" id="sub"></p>
+<p class="timer" id="timer" hidden></p>
+<p class="content" id="content"></p>
+<div class="row">
+  <button id="copy">Copier</button>
+  <button class="primary" id="close">Fermer</button>
+</div>
+<script src="/static/qrcode.js"></script>
+<script>
+"use strict";
+const SECRET = document.querySelector('meta[name="declic-secret"]').content;
+const $ = (s) => document.querySelector(s);
+// Les accents et emojis doivent partir en UTF-8, comme l'attend l'appareil photo.
+qrcode.stringToBytes = (s) => Array.from(new TextEncoder().encode(s));
+// « closeWin » et pas « close » : sinon la fonction remplace window.close et s'appelle elle-même.
+function closeWin() { if (window.declicClose) window.declicClose(); else window.close(); }
+$("#close").addEventListener("click", closeWin);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeWin(); });
+
+(async () => {
+  const id = new URLSearchParams(location.search).get("id");
+  let it;
+  try {
+    const r = await fetch("/api/qr/" + encodeURIComponent(id), { headers: { "X-Declic-Secret": SECRET } });
+    if (!r.ok) throw new Error();
+    it = await r.json();
+  } catch (_) { $("#title").textContent = "QR code expiré"; $("#qr").hidden = true; return; }
+  $("#title").textContent = it.title;
+  $("#sub").textContent = it.sub;
+  $("#content").textContent = it.content.startsWith("WIFI:") ? "" : it.content;
+  const make = (level) => { const q = qrcode(0, level); q.addData(it.content); q.make(); return q; };
+  let q;
+  try { q = make(it.content.length > 300 ? "L" : "M"); } catch (_) { q = make("L"); }
+  $("#qr").innerHTML = q.createSvgTag({ cellSize: 6, margin: 0, scalable: true });
+  $("#copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(it.content); $("#copy").textContent = "Copié ✓"; } catch (_) {}
+    setTimeout(() => ($("#copy").textContent = "Copier"), 1500);
+  });
+  if (it.expires) {
+    const t = $("#timer"); t.hidden = false;
+    const tick = () => {
+      const left = Math.max(0, Math.round((it.expires - Date.now()) / 1000));
+      if (!left) { t.textContent = "Lien expiré"; document.body.classList.add("expired"); return; }
+      t.textContent = `Valable encore ${Math.floor(left / 60)} min ${String(left % 60).padStart(2, "0")}`;
+      setTimeout(tick, 1000);
+    };
+    tick();
+  }
+})();
+</script>
+</body>
+</html>

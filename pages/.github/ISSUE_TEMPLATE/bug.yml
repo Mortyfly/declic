@@ -1,0 +1,34 @@
+name: Signaler un problème / Report a bug
+description: Quelque chose ne marche pas comme prévu. / Something does not work as expected.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Déclic est un projet personnel, gratuit et en bêta, fourni sans garantie : les réponses peuvent prendre un peu de temps.
+        Avant d'envoyer : retirer toute information personnelle (noms, adresses, chemins de dossiers privés).
+  - type: input
+    id: version
+    attributes:
+      label: Version de Déclic / Déclic version
+      description: Réglages › Avancé › À propos
+      placeholder: "0.31.0"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows et téléphone / Windows and phone
+      placeholder: "Windows 11 24H2, iPhone iOS 18"
+  - type: textarea
+    id: what
+    attributes:
+      label: Ce qui se passe / What happens
+      description: Les étapes pour reproduire, ce qui était attendu, ce qui s'est passé. / Steps, expected, actual.
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Rapport (facultatif) / Report (optional)
+      description: Réglages › Diagnostic › « Signaler un problème » crée un rapport sur le Bureau (sans jeton ni mots de passe). Le relire, puis le glisser ici. / Settings › Diagnostics › “Report a problem” creates a report on the Desktop.

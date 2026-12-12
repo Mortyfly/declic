@@ -1,0 +1,16 @@
+{
+  "id": "graphite",
+  "name": "Graphite",
+  "author": "Déclic",
+  "version": "1.0",
+  "description": "Noir profond, pour les écrans OLED.",
+  "base": "dark",
+  "colors": {
+    "accent": "#e5e5e5",
+    "background": "#000000",
+    "surface": "#141414",
+    "text": "#f2f2f2",
+    "muted": "#a3a3a3",
+    "line": "#262626"
+  }
+}

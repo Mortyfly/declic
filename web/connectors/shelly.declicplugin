@@ -1,0 +1,31 @@
+{
+  "id": "shelly", "name": "Shelly", "version": "1.0", "author": "Déclic",
+  "description": "Prises et relais Shelly (Plus, Pro, Gen 2 et 3).",
+  "glyph": "power", "color": "#4AA8E0",
+  "help": "Dans l'appli Shelly : réglages de l'appareil › Infos, noter l'adresse IP. Sans mot de passe sur l'appareil.",
+  "settings": [
+    { "key": "host", "label": "Adresse", "kind": "text", "default": "192.168.1.70" },
+    { "key": "channel", "label": "Sortie", "kind": "text", "default": "0", "help": "0 pour la première sortie." }
+  ],
+  "http": { "base": "http://{{host}}", "every": 4 },
+  "actions": [
+    { "id": "toggle", "name": "Basculer (Shelly)", "description": "Allume ou éteint la sortie.",
+      "request": { "path": "/rpc/Switch.Toggle?id={{channel}}" } },
+    { "id": "on", "name": "Allumer (Shelly)", "description": "Allume la sortie.",
+      "request": { "path": "/rpc/Switch.Set?id={{channel}}&on=true" } },
+    { "id": "off", "name": "Éteindre (Shelly)", "description": "Éteint la sortie.",
+      "request": { "path": "/rpc/Switch.Set?id={{channel}}&on=false" } },
+    { "id": "power", "name": "Consommation (Shelly)", "description": "La puissance mesurée, en watts.", "produces": true,
+      "request": { "path": "/rpc/Switch.GetStatus?id={{channel}}", "result": "apower" } }
+  ],
+  "states": [
+    { "id": "on", "name": "Sortie allumée", "kind": "bool", "onName": "Prise", "offName": "Prise", "onColor": "#34C759", "glyph": "power",
+      "poll": { "path": "/rpc/Switch.GetStatus?id={{channel}}", "value": "output" },
+      "setOn": { "action": "on" }, "setOff": { "action": "off" } },
+    { "id": "watts", "name": "Puissance (W)", "kind": "text", "poll": { "path": "/rpc/Switch.GetStatus?id={{channel}}", "value": "apower" } }
+  ],
+  "widgets": [
+    { "id": "prise", "name": "Prise", "kind": "toggle", "state": "on", "glyph": "power" },
+    { "id": "conso", "name": "Consommation", "kind": "value", "state": "watts", "unit": "W" }
+  ]
+}

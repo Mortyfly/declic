@@ -1,0 +1,24 @@
+{
+  "id": "ia", "name": "Assistant IA", "version": "1.0", "author": "Déclic",
+  "description": "Poser une question à une IA depuis la recherche (« ia … ») ou dans un raccourci : OpenAI, Mistral, Ollama (gratuit, à installer soi-même sur le PC) ou tout service compatible OpenAI.",
+  "glyph": "robot", "color": "#10A37F",
+  "help": "Adresse et clé du service : OpenAI (https://api.openai.com, clé sur platform.openai.com), Mistral (https://api.mistral.ai, clé sur console.mistral.ai), ou Ollama, une IA gratuite à installer soi-même depuis ollama.com, qui tourne alors sur le PC (adresse http://localhost:11434, sans clé, modèle llama3.2 par exemple). Les questions partent vers ce service.",
+  "settings": [
+    { "key": "url", "label": "Adresse du service", "kind": "text", "default": "https://api.openai.com" },
+    { "key": "key", "label": "Clé API", "kind": "password", "help": "Laisser vide pour Ollama." },
+    { "key": "model", "label": "Modèle", "kind": "text", "default": "gpt-4o-mini" },
+    { "key": "system", "label": "Consigne", "kind": "text", "default": "Réponds dans la langue de la question, clairement et brièvement." }
+  ],
+  "http": { "base": "{{url}}", "headers": { "Authorization": "Bearer {{key}}" }, "timeout": 60, "check": "/v1/models", "every": 300 },
+  "actions": [
+    { "id": "ask", "name": "Demander à l'IA", "description": "Pose une question ; la réponse devient le résultat.", "summary": "{prompt}", "produces": true,
+      "fields": [ { "key": "prompt", "label": "Question", "kind": "textarea", "template": true, "default": "Résume ce texte : {{presse-papier}}" } ],
+      "request": { "method": "POST", "path": "/v1/chat/completions",
+                   "body": "{\"model\": \"{{model}}\", \"messages\": [{\"role\": \"system\", \"content\": \"{{system}}\"}, {\"role\": \"user\", \"content\": \"{{prompt}}\"}]}",
+                   "result": "choices.0.message.content" } }
+  ],
+  "states": [],
+  "launcher": [
+    { "id": "ask", "keyword": "ia", "name": "Demander à l'IA", "hint": "« ia » puis la question, puis Entrée", "glyph": "robot", "action": "ask", "param": "prompt", "mode": "answer" }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "id": "hue", "name": "Philips Hue", "version": "1.0", "author": "Déclic",
+  "description": "Lumières, pièces et scènes Philips Hue, par le pont Hue.",
+  "glyph": "lightbulb", "color": "#0065D3",
+  "help": "Adresse du pont : appli Hue › Paramètres › Ponts Hue › i. Identifiant : appuyer sur le gros bouton du pont, puis lancer l'étape « Associer le pont (Hue) » dans les 30 secondes et coller le résultat dans « Identifiant ».",
+  "settings": [
+    { "key": "bridge", "label": "Adresse du pont", "kind": "text", "default": "192.168.1.2" },
+    { "key": "user", "label": "Identifiant", "kind": "password" },
+    { "key": "group", "label": "Pièce suivie (facultatif)", "kind": "text", "help": "Son numéro (voir « Allumer une pièce ») : son état devient un bouton à états." }
+  ],
+  "http": { "base": "http://{{bridge}}", "every": 4 },
+  "actions": [
+    { "id": "pair", "name": "Associer le pont (Hue)", "description": "Après un appui sur le bouton du pont : l'identifiant devient le résultat.", "produces": true,
+      "request": { "method": "POST", "path": "/api", "body": "{\"devicetype\": \"declic#pc\"}", "result": "0.success.username" } },
+    { "id": "light", "name": "Allumer ou éteindre une lumière (Hue)", "description": "Une ampoule Hue.", "summary": "{light} : {on}",
+      "fields": [ { "key": "light", "label": "Lumière", "kind": "text", "template": true, "suggest": "lights" },
+                  { "key": "on", "label": "Action", "kind": "select", "default": "true", "options": [ { "value": "true", "label": "Allumer" }, { "value": "false", "label": "Éteindre" } ] } ],
+      "request": { "method": "PUT", "path": "/api/{{user}}/lights/{{light}}/state", "body": "{\"on\": {{on}}}" } },
+    { "id": "group", "name": "Allumer ou éteindre une pièce (Hue)", "description": "Toutes les lumières d'une pièce.", "summary": "{group} : {on}",
+      "fields": [ { "key": "group", "label": "Pièce", "kind": "text", "template": true, "suggest": "groups" },
+                  { "key": "on", "label": "Action", "kind": "select", "default": "true", "options": [ { "value": "true", "label": "Allumer" }, { "value": "false", "label": "Éteindre" } ] } ],
+      "request": { "method": "PUT", "path": "/api/{{user}}/groups/{{group}}/action", "body": "{\"on\": {{on}}}" } },
+    { "id": "brightness", "name": "Luminosité d'une pièce (Hue)", "description": "De 1 à 254.", "summary": "{group} : {bri}",
+      "fields": [ { "key": "group", "label": "Pièce", "kind": "text", "template": true, "suggest": "groups" },
+                  { "key": "bri", "label": "Luminosité (1 à 254)", "kind": "text", "template": true, "default": "150" } ],
+      "request": { "method": "PUT", "path": "/api/{{user}}/groups/{{group}}/action", "body": "{\"on\": true, \"bri\": {{bri}}}" } },
+    { "id": "scene", "name": "Scène (Hue)", "description": "Lance une scène enregistrée dans l'appli Hue.", "summary": "{scene}",
+      "fields": [ { "key": "scene", "label": "Scène", "kind": "text", "template": true, "suggest": "scenes" } ],
+      "request": { "method": "PUT", "path": "/api/{{user}}/groups/0/action", "body": "{\"scene\": \"{{scene}}\"}" } }
+  ],
+  "states": [
+    { "id": "room", "name": "Pièce suivie allumée", "kind": "bool", "onName": "Pièce", "offName": "Pièce", "onColor": "#FFCC00", "glyph": "lightbulb",
+      "poll": { "path": "/api/{{user}}/groups/{{group}}", "value": "state.any_on" },
+      "setOn": { "action": "group", "params": { "group": "{{group}}", "on": "true" } },
+      "setOff": { "action": "group", "params": { "group": "{{group}}", "on": "false" } } }
+  ],
+  "options": {
+    "lights": { "path": "/api/{{user}}/lights", "list": "", "value": "@key", "label": "name" },
+    "groups": { "path": "/api/{{user}}/groups", "list": "", "value": "@key", "label": "name" },
+    "scenes": { "path": "/api/{{user}}/scenes", "list": "", "value": "@key", "label": "name" }
+  },
+  "widgets": [ { "id": "piece", "name": "Pièce", "kind": "toggle", "state": "room", "glyph": "lightbulb" } ]
+}

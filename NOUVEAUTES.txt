@@ -1,0 +1,1117 @@
+DÉCLIC — NOUVEAUTÉS, VERSION PAR VERSION
+========================================
+
+
+VERSION 0.31.0
+--------------
+- NOTIFICATIONS SANS APPLI À INSTALLER : le PC prévient directement le
+  téléphone (iPhone ou Android), même loin de la maison : rappels,
+  fichiers prêts, questions avec boutons de réponse. Les messages
+  partent chiffrés du PC, sans compte. Pour les activer : télécommande ›
+  Réglages › Notifications › « Activer sur ce téléphone ». ntfy reste
+  possible en option (onglet Téléphone du PC).
+- ENREGISTRER UNE VIDÉO REÇUE : dans « Reçu du PC », une vidéo se
+  télécharge désormais au lieu de s'ouvrir en plein écran sans issue.
+  Sur iPhone, elle arrive dans Fichiers › Téléchargements ; de là,
+  Partager › Enregistrer la vidéo la met dans Photos. Un bouton permet
+  de revenir à la télécommande après le téléchargement.
+- TUILES DE LA TÉLÉCOMMANDE : déplacement plus fluide et plus stable,
+  grandes cases correctement affichées, bouton × de suppression en
+  petite bulle au coin.
+- WIDGET LECTURE EN COURS : la pochette s'affiche enfin (en grand sur
+  les cases hautes), le temps avance seconde par seconde, la durée de
+  Cider apparaît quand son accès externe est autorisé. Les lecteurs qui
+  ne se déclarent pas à Windows (Nuvio…) sont reconnus au son, avec
+  lecture et pause, même avec SteelSeries Sonar.
+- SOUNDBOARD : deux volumes séparés, celui entendu par les autres et
+  celui du casque.
+- CLIC NE DORT JAMAIS : nouvelle option dans les réglages de la
+  télécommande pour que la mascotte bouge sans arrêt.
+- ICÔNE DU MENU DÉMARRER : le logo revient quand l'exe a été déplacé
+  (au lieu d'une page blanche).
+- À PROPOS : lien pour signaler un bug ou proposer une idée sur GitHub.
+  Déclic est un projet personnel, gratuit, en bêta, sans garantie.
+
+VERSION 0.30.0
+--------------
+- VOICI CLIC : un petit pointeur orange en pixels devient le logo et la
+  mascotte de l'appli. Quand il bouge, des bras et des jambes lui
+  poussent : il salue, saute, fait des clins d'œil, marche, court,
+  grimpe, fait des tractions et montre du doigt. Nouvelle icône pour
+  l'appli et le téléphone. Sur iPhone et iPad, une icône déjà posée sur
+  l'écran d'accueil ne change jamais toute seule : la télécommande
+  propose de la refaire en deux gestes, réglages et pages compris.
+- CLIC SE BALADE : de temps en temps, sur le PC comme sur le
+  téléphone, il marche sur le haut des touches et des cartes, saute de
+  l'une à l'autre, grimpe le long de la barre de gauche, fait des
+  tractions sous la barre du haut, s'assoit les jambes dans le vide et
+  fait la sieste quand rien ne bouge (bonnet de nuit le soir). Il
+  réagit aussi : il vient sauter sur la touche lancée, se gratte la tête
+  en cas d'erreur, porte les fichiers envoyés, danse sur la musique et
+  montre le direct d'OBS. Il ne gêne pas : il s'écarte de ce qui se
+  clique et part dès qu'on tape. Il s'attrape et se lance, à la souris
+  ou au doigt. Pendant ses balades, sa place à côté du nom de l'appli
+  reste vide. Réglages › Apparence › Clic, la mascotte (téléphone :
+  Réglages › Clic, la mascotte) : Jamais, Parfois, Souvent ou Toujours
+  (il reste alors en permanence sur la page, d'un bloc à l'autre), ou
+  immobile.
+- CLIC DANS LE MINI-LANCEUR : perché au bout de la barre de
+  recherche, il suit des yeux ce qui est tapé et choisi, se gratte la
+  tête quand rien ne correspond, montre les calculs et tient une feuille
+  sur le texte sélectionné. En « Vivant », il se hisse sur la barre à
+  l'ouverture, saute sur la touche lancée et bâille quand rien ne se
+  passe. Réglage à part : Réglages › Apparence › Clic, la mascotte ›
+  Dans le mini-lanceur (Jamais, Discret ou Vivant).
+- ASSISTANT DE DÉMARRAGE EN SCÈNE : sur un écran assez grand, Clic
+  l'accompagne en grand : il se hisse depuis le bas de l'écran, prend
+  une manette ou un clavier selon le profil choisi, cherche le réseau
+  téléphone en main, puis saute à sa place à côté du logo.
+- NOUVELLE INTERFACE « CONSOLE » : châssis gris chaud, touches façon
+  vraies touches avec un voyant, écrans verts rétroéclairés pour
+  l'horloge, les stats, la lecture en cours, OBS, le volume… Même style
+  sur le PC, le mini-lanceur, la télécommande du téléphone et les
+  petites fenêtres (QR, appairage, partage). Les écrans voisins se
+  soudent en un seul grand écran. Les thèmes .declictheme restent pris
+  en compte.
+- COULEUR DES ÉCRANS : vert, ambre, bleu, rouge, violet ou blanc, au
+  choix pour chaque widget. Sur le PC : clic droit sur le widget (ou la
+  pastille en mode Modifier) ; sur le téléphone : appui long, puis
+  toucher le widget. Deux écrans voisins de même couleur se soudent,
+  une autre couleur les garde à part : pratique pour regrouper le
+  stream d'un côté et le PC de l'autre.
+- PLEIN ÉCRAN SUR TABLETTE ET TÉLÉPHONE : bouton en haut de Raccourcis.
+  Seulement les touches, façon Stream Deck, et l'écran ne se met plus
+  en veille. Sur iPad et Android, l'heure et la batterie disparaissent
+  aussi. Petit bouton en bas à droite pour revenir.
+- MINI-LANCEUR EN ÉCRAN : Réglages › Apparence › Thème du mini-lanceur ›
+  « Effet console » en fait un écran rétroéclairé, dans la couleur
+  choisie.
+- BATTERIES DES APPAREILS : nouveau widget (Accueil › Modifier la page ›
+  Ajouter un widget) qui montre la charge des souris et claviers
+  Logitech (récepteur Lightspeed, Bolt, Unifying ou câble) et des
+  appareils Bluetooth dont Windows connaît la batterie (casques,
+  manettes…), sans logiciel du fabricant. Un appareil éteint reste
+  affiché, grisé, avec son dernier niveau. La cloche « Prévenir sous
+  15 % » envoie une notification par décharge. Aussi sur le téléphone.
+- WIDGETS DE TOUTES LES TAILLES : un widget prend de 1 à 12 colonnes et
+  de 1 à 4 rangées, et s'adapte aux colonnes de la page. En mode
+  Modifier, les widgets restent visibles et à jour pendant le
+  rangement.
+- EXPLICATIONS DISCRÈTES : les longs textes d'aide des pages se rangent
+  derrière un « ? » à côté de leur titre. Réglages › Apparence ›
+  Explications : « Affichées » pour tout voir comme avant.
+- PETITES FENÊTRES : les touches et leur texte se règlent sur la place
+  disponible, la barre latérale passe en icônes sous 980 px de large.
+- TÉLÉPHONE ET TABLETTE : libellés des touches jamais coupés au milieu
+  d'un mot, jauges en CPU / GPU / RAM / SSD quand la place manque,
+  barre du bas plus lisible (libellés de même taille, sans
+  chevauchement sur iPhone ; centrée sur iPad), en-tête qui ne colle
+  plus à l'heure de l'iPad.
+- SOUNDBOARD : Stop centré sur toute la ligne du bas ; un fondu en bas
+  de la liste signale les sons suivants.
+- CORRECTIONS : les « : » de l'horloge et des minuteurs étaient un
+  point trop bas ; certaines touches se chevauchaient ; fermer la
+  fenêtre QR, d'appairage ou de partage pouvait bloquer la page ; un
+  casque Bluetooth pouvait apparaître en double.
+
+VERSION 0.28.0
+--------------
+- RECHERCHE QUI APPREND : chaque lancement est retenu avec son contexte
+  (l'appli où l'on travaillait, le moment de la journée). Les résultats
+  tapés et la rangée du haut de la recherche vide (désormais
+  « Suggestions » : applis ET raccourcis) montent selon ce qui sert
+  depuis l'appli active, à cette heure-ci, et récemment. Une vieille
+  habitude s'efface d'elle-même ; un résultat qui correspond exactement
+  au texte tapé reste devant. Tout reste sur le PC, sans IA, sans
+  mémoire en plus. Se coupe dans Recherche › « Suggestions en haut de
+  la recherche ».
+- LA PAGE DU TÉLÉPHONE SUIT L'APPLI ACTIVE : une page peut être liée à
+  des applis (OBS, un jeu, Photoshop…). Quand l'une passe au premier
+  plan sur le PC, les téléphones et tablettes affichent cette page,
+  puis reviennent à la page d'avant. Une page choisie à la main reste
+  affichée jusqu'au prochain changement d'appli. Pour lier : sur le
+  téléphone, appui long › Page… › « Lier à l'appli active du PC » ; sur
+  le PC, Accueil › Modifier la page. Activé par défaut ; se coupe sur
+  chaque appareil dans Réglages › « La page suit l'appli active ».
+  Deux façons de suivre, au choix pour chaque page :
+  · « au premier plan » : la page s'affiche quand on clique dans
+    l'appli, quel que soit l'écran ;
+  · « tant qu'elle est ouverte » : la page reste affichée tant que
+    l'appli tourne, même sur un autre écran et sans cliquer dedans
+    (pratique pour OBS pendant un stream). L'appli au premier plan
+    garde la priorité si sa propre page existe.
+
+VERSION 0.27.1
+--------------
+- LECTURE EN COURS : les boutons Lecture / pause, Suivant et Précédent
+  n'agissaient pas sur Brave, Chrome ou Cider. Trois voies sont
+  maintenant essayées dans l'ordre : le lecteur directement (avec
+  vérification que la lecture a bien changé d'état), puis la commande
+  multimédia de Windows (qui ne dépend pas de la fenêtre au premier
+  plan), puis la touche du clavier. Le journal (Réglages › Diagnostic)
+  note la voie prise.
+- ALLÉGER UN PDF : nouvelle étape et deux modèles pour le clic droit
+  (Galerie › PDF et documents : « Alléger un PDF », « Alléger un PDF au
+  maximum »). Scans et photos sont ramenés à une définition
+  raisonnable, le texte reste net, l'original ne bouge pas. Trois
+  niveaux ; la notification donne le gain (ex. 16,9 Mo → 451 Ko).
+- SÉPARER LES PAGES D'UN PDF : on peut choisir les pages à garder
+  (ex. 1-3, 5) ; rien d'indiqué = toutes les pages. Le modèle du clic
+  droit pose la question (le rajouter depuis la Galerie pour l'avoir).
+- TÉLÉPHONE, fichiers reçus : un PDF ou un document ouvre une fiche
+  avec « Télécharger » (il part dans Fichiers › Téléchargements) et
+  « Aperçu ». Sur iPhone (appli de l'écran d'accueil, iOS 17 ou plus),
+  « Télécharger avec Safari » en plus.
+- TÉLÉPHONE, ranger une page :
+  · l'appui long fonctionne n'importe où sur la page, plus seulement
+    sur une touche ou un widget ;
+  · plus de texte sélectionné ni de bulle « Copier » à l'appui long ;
+  · relâcher après l'appui long ne déclenche plus rien par accident ;
+  · toucher à côté des cases termine le rangement ;
+  · la poignée de taille est bien plus facile à saisir, le cadre
+    s'aimante à la grille et montre la taille exacte obtenue ; un
+    simple toucher sur la poignée ouvre la liste des tailles ;
+  · les touches aussi changent de taille : normale, 2 cases, 2 × 2.
+
+VERSION 0.27.0
+--------------
+CORRECTIONS
+- CASQUE BLUETOOTH : l'automatisation « quand un appareil se connecte »
+  ne partait plus. Windows garde le casque dans sa liste même éteint
+  et son indicateur « connecté » n'est pas fiable : Déclic compte
+  maintenant les entrées qui portent le nom choisi et réagit quand
+  elles augmentent (connexion) ou diminuent (déconnexion). La page
+  Automatisations montre ce que Windows voit en ce moment, et le
+  journal (Réglages › Diagnostic) note chaque variation.
+- LECTURE EN COURS : Lecture / pause, Suivant et Précédent pilotent
+  directement le lecteur (Spotify, navigateur…) au lieu de simuler des
+  touches du clavier ; les touches restent la solution de secours.
+
+NOUVEAU
+- PAGE AUTOMATISATIONS : tout ce qui se lance tout seul au même
+  endroit, avec un interrupteur par automatisation, le dernier
+  lancement (réussi ou en échec), « Tester », les minuteurs et rappels
+  en attente (à annuler d'un clic) et les derniers lancements
+  automatiques.
+- BARRE DE GAUCHE rangée en trois groupes : Créer (Raccourcis,
+  Automatisations, Galerie), Outils (Recherche, Presse-papier,
+  Abréviations, Rangement), Appareils (Téléphone, Partage, Connexions).
+- 19 NOUVELLES ÉTAPES : Sortie audio ou micro (choisir, suivant),
+  Volume d'une appli, Luminosité, Mode d'affichage (60 / 144 Hz,
+  définition), Placer une fenêtre (moitiés, quarts, centre, autre
+  écran), Bureaux virtuels, Souris, Taper un texte, Couleur à l'écran,
+  Attendre que… (appli, fenêtre, fichier, Internet, heure), Minuteur ou
+  rappel, Demander oui ou non, Jouer un son, Expression régulière,
+  Encoder / décoder / hacher, Tester la connexion, Lecture en cours,
+  Appli ouverte ?, Fenêtres ouvertes.
+- MOTEUR : bloc « Répéter tant que » ; case « Continuer même si cette
+  étape échoue » sur chaque étape (le message est dans {{erreur}}) ;
+  nouvelles variables {{jour}}, {{appli-active}}, {{titre-fenêtre}},
+  {{batterie}}, {{wifi}}, {{musique}}, {{utilisateur}} ; capture
+  d'écran de la fenêtre active.
+- 7 NOUVELLES AUTOMATISATIONS : sortie de veille, appli au premier
+  plan, toutes les X minutes, Internet revenu, Internet perdu,
+  changement de morceau, batterie chargée à X %. Le choix est rangé
+  par familles.
+- BOUTON À ÉTATS « Sortie audio » : un état par sortie branchée, la
+  touche montre celle qui joue.
+- WIDGET LECTURE EN COURS : pochette de l'album et barre de
+  progression, sur le PC et le téléphone.
+- GALERIE : 30 modèles de plus, dont une catégorie « Fenêtres et
+  écrans » (Casque ↔ enceintes, fenêtres côte à côte, Hz au maximum,
+  Pomodoro, minuteur rapide, pipette à couleur, sortie de veille…).
+
+PERFORMANCES
+- La recherche (mini-lanceur) cachée depuis une minute s'endort et
+  rend sa mémoire à Windows ; elle se réveille à l'ouverture. Si elle
+  tarde à s'afficher : Réglages › « Garder la recherche éveillée en
+  permanence ».
+- Au repos depuis quelques minutes, Déclic rend sa mémoire inutilisée
+  à Windows ; les sons de la soundboard non joués sont déchargés.
+- Le relevé des applis ouvertes est partagé entre les automatisations
+  et les boutons à états (un seul relevé par seconde au plus).
+- Fenêtres allégées : services de fond du moteur web coupés.
+
+VERSION 0.21.7
+--------------
+- SOUNDBOARD : le widget range les sons en grille de touches lisibles,
+  sur le PC comme sur le téléphone, avec un champ pour filtrer et Stop
+  toujours visible. Jusqu'à 300 sons (40 avant). Les noms de fichiers
+  deviennent lisibles (« mario-falling » → « Mario falling »).
+
+VERSION 0.21.6
+--------------
+- CONNEXION DISCORD (page Connexions) :
+  · CONTRÔLE DIRECT, comme Touch Portal : avec sa propre appli Discord
+    (portail développeur, 2 minutes, expliqué dans la connexion), couper
+    ou rétablir le micro et le son avec leur état réel (touche rouge
+    quand le micro est coupé), rejoindre ou quitter un salon vocal, et
+    des automatisations « micro coupé / rétabli », « salon vocal
+    rejoint / quitté ». Discord demande une seule fois d'autoriser
+    Déclic ; l'accès reste chiffré sur ce PC ;
+  · sans appli Discord : micro et son par les raccourcis clavier réglés
+    dans Discord (bascule, sans l'état) ;
+  · écrire un message ou envoyer des fichiers dans un salon (webhook du
+    salon, sans bot ni compte à donner) ;
+  · ouvrir Discord sur un salon ; automatisations à l'ouverture et à la
+    fermeture de Discord.
+  · WIDGET DISCORD personnalisable : Micro et Son (rouges quand ils
+    sont coupés), un bouton par salon vocal favori (un appui le
+    rejoint, un autre le quitte, allumé quand on y est) et Raccrocher.
+    Les salons se règlent dans la connexion (un lien par ligne).
+- SOUNDBOARD (page Connexions) : un dossier de sons (mp3, wav, m4a,
+  flac…) devient des touches, dans le widget Soundboard du PC et de la
+  télécommande, avec Stop. Chaque son part sur la sortie choisie : avec
+  un câble audio virtuel (VB-CABLE, Voicemeeter), Discord, OBS ou un jeu
+  l'entendent comme un micro ; « m'entendre aussi » le joue en même
+  temps dans le casque. Volume réglable ; action « Jouer un son » pour
+  les raccourcis et automatisations.
+- Réglages des connexions : cases à cocher, listes de choix (sorties
+  audio), bouton « Parcourir… » pour les dossiers.
+  Trois modèles dans la Galerie, rubrique Discord : « Micro Discord »,
+  « Son Discord » (en touches sur la télécommande, façon Stream Deck) et
+  « Capture → Discord ».
+
+VERSION 0.21.4
+--------------
+- PAGE PARTAGE, façon AirDrop (barre de gauche) : les PC et téléphones
+  du réseau local en tuiles. Glisser des fichiers sur un appareil, ou
+  cliquer dessus pour les choisir ; la progression et le code à vérifier
+  s'affichent sur la tuile. Le QR code « Recevoir » (pour un téléphone ou
+  un PC sans Déclic) reste visible à côté.
+- TÉLÉCOMMANDE DU TÉLÉPHONE : nouvel onglet « Partage », avec les PC
+  Déclic du Wi-Fi en tuiles. Toucher un PC (ou y glisser des photos)
+  lui envoie les fichiers : directement s'il est relié, sinon après
+  « Accepter » sur ce PC, code à l'appui.
+- Aussi accessible par « Partager des fichiers… » dans le menu de
+  l'icône Déclic, et par « Appareil du réseau (Déclic) » dans Envoyer
+  vers (clic droit sur des fichiers dans l'Explorateur, version
+  téléchargée).
+- Le partage se masque dans Réglages › Fonctionnalités, comme les autres
+  pages.
+
+VERSION 0.21.3
+--------------
+- AUTOMATISATION « APPAREIL » : elle ne part plus quand un AUTRE appareil
+  Bluetooth se connecte. Chaque automatisation suit la présence de son
+  appareil à elle ; une coupure de quelques secondes ne compte pas comme
+  un départ.
+- MINI-LANCEUR : le champ de recherche est prêt à la saisie dès
+  l'ouverture, même la première fois après le démarrage du PC. Les
+  raccourcis Internet ne montrent plus « .url » dans leur nom.
+- CHAMPS DE CHEMIN : un bouton « Parcourir… » à côté de « Choisir… »
+  ouvre l'Explorateur de Windows pour choisir un fichier, une appli ou
+  un dossier.
+- WIDGET MÉDIA : si plusieurs lecteurs sont ouverts, celui qui joue est
+  affiché (une vidéo dans le navigateur pendant qu'un autre lecteur est
+  en pause, par exemple).
+- PARTAGER SUR LE RÉSEAU LOCAL : des fichiers vers n'importe quel PC ou
+  téléphone du même réseau, sans appairage (collègue, invité, autre PC).
+  · Vers un autre PC Déclic : il apparaît tout seul dans la fenêtre
+    « Partager » ; il affiche un code à 4 chiffres et « Accepter ».
+  · Depuis un téléphone ou un PC sans Déclic : « Recevoir des fichiers »
+    affiche un QR code ; la page qui s'ouvre envoie les fichiers, et ce
+    PC demande l'accord avant de recevoir quoi que ce soit.
+  · Vers un téléphone sans Déclic : le QR code de téléchargement.
+  Onglet Téléphone › « Partager sur le réseau local », action du même
+  nom, et deux modèles dans la Galerie (dont le clic droit « Partager
+  sur le réseau »). Les fichiers reçus arrivent dans le dossier de
+  réception habituel.
+
+VERSION 0.21.2
+--------------
+- AUTOMATISATIONS EN PAUSE : bien visibles. Une automatisation en pause
+  (raccourci importé, ou mise en pause à la main) affiche un bandeau
+  « En pause » avec un bouton « Activer ». À l'import d'un fichier
+  .declic, une case permet d'activer ses automatisations tout de suite.
+- APPAREILS : un appareil au nom générique déjà présent (écouteurs USB
+  « Périphérique audio USB », par exemple) est maintenant vu à la
+  connexion, par la détection comme par les automatisations.
+- Une automatisation « appareil » sans nom d'appareil le signale.
+
+VERSION 0.21.1
+--------------
+- VERSION MICROSOFT STORE : adaptée aux règles du Store. Windows y isole
+  le dossier des données et le registre ; les icônes de raccourcis se
+  placent sur le Bureau, et l'entrée « Envoyer vers » et les entrées du
+  clic droit de l'Explorateur restent propres à la version téléchargée.
+  Les fichiers .declic s'ouvrent par double-clic dans les deux versions.
+- PASSER D'UNE VERSION À L'AUTRE : Réglages › Sauvegarde et partage ›
+  « Version Microsoft Store » (dans la version téléchargée) reprend les
+  raccourcis de la version Store ou les lui copie, avec une sauvegarde à
+  chaque fois. Un message prévient si l'autre version a des raccourcis
+  plus récents, ou si les deux se lancent avec Windows.
+- À son premier lancement, la version Store refait les icônes du Bureau
+  pour qu'elles l'ouvrent, elle.
+
+VERSION 0.21.0
+--------------
+- MICROSOFT STORE : chaque publication produit aussi une version pour le
+  Microsoft Store (installée, signée et mise à jour par Microsoft). Rien ne
+  change pour la version téléchargée ; les deux partagent le même dossier
+  de données.
+
+VERSION 0.20.6
+--------------
+- MINI-LANCEUR : en thème normal, il s'affiche de nouveau (il restait un
+  carré blanc en 0.20.5). En thème transparent, plus de bande grise en
+  haut : la fenêtre n'a plus aucun cadre, le flou est uniforme.
+
+VERSION 0.20.5
+--------------
+- MINI-LANCEUR : plus de bande grise en haut. La fenêtre naît directement
+  sans barre de titre et la page couvre toute sa surface.
+
+VERSION 0.20.4
+--------------
+- ANTIVIRUS : la 0.20.3 préparait le mini-lanceur suivant en arrière-plan,
+  sans fenêtre visible, ce que Windows Defender a pris pour un
+  comportement suspect. C'est retiré.
+- MINI-LANCEUR TRANSPARENT : il reste en mémoire entre deux ouvertures
+  (instantané, comme en thème normal) ; la vue est prévenue quand elle
+  réapparaît et se redessine, sans carré noir.
+
+VERSION 0.20.3
+--------------
+- MINI-LANCEUR : plus de fenêtre vide en haut à gauche au lancement ; il
+  s'affiche directement à sa place, une fois prêt. En thème transparent,
+  la fenêtre suivante se prépare en arrière-plan après chaque fermeture :
+  l'ouverture redevient quasi immédiate.
+- MINI-LANCEUR TRANSPARENT : plus de bande de couleur différente en haut,
+  le flou est uniforme sur toute la fenêtre.
+- ACCUEIL : revenir sur l'Accueil depuis une autre section ne redessine
+  plus les touches et les widgets quand rien n'a changé (plus de saccade).
+
+VERSION 0.20.2
+--------------
+- ANTIVIRUS : Déclic fait moins de choses inhabituelles pour Windows.
+  - Mini-lanceur en thème transparent : plus de navigateur à part ni
+    d'options spéciales. Il est simplement recréé à chaque ouverture
+    (toujours bien dessiné, à peine plus long à apparaître).
+  - Thèmes Verre et Mica : uniquement par les fonctions officielles de
+    Windows 11 (version 22H2 ou plus récente). Sous Windows 10, ces thèmes
+    restent opaques, avec leurs couleurs.
+  - Applis épinglées : la fermeture se demande directement à la fenêtre,
+    comme le bouton ×, sans lancer de commande système.
+
+VERSION 0.20.0
+--------------
+- TÉLÉPHONE : le QR code de connexion ne bute plus sur Safari quand
+  celui-ci tente d'abord une connexion sécurisée (https) : Déclic la
+  refuse aussitôt et Safari revient tout seul à l'adresse normale. Une
+  aide rappelle aussi que l'adresse commence par http://.
+- PARTAGE DE CONNEXION : le pont marche aussi quand le PC utilise le
+  partage de connexion du téléphone (aide dans l'onglet Téléphone).
+- FICHIERS REÇUS : le dossier où arrivent les fichiers du téléphone se
+  choisit dans l'onglet Téléphone (Téléchargements par défaut).
+- RACCOURCIS CLAVIER : la saisie d'une combinaison suit la disposition du
+  clavier active au moment de la frappe (AZERTY, QWERTY, QWERTZ…, même
+  après un changement par Win + Espace). En AZERTY, la touche A donne
+  bien A (et non Q), et M est reconnue. Les combinaisons enregistrées avant restent telles quelles :
+  les refaire si elles ne tombent pas sur la bonne touche.
+- INSÉRER UNE VARIABLE : cliquer sur « Résultat », « Presse-papier »…
+  remplit à nouveau les champs avec un bouton « Choisir… » (Ouvrir,
+  chemins, dossiers, applis à fermer).
+- TOUCHE WINDOWS : le journal note quand la surveillance du clavier
+  démarre et la première ouverture du mini-lanceur par la touche
+  Windows, pour comprendre les cas où elle ne répond pas.
+
+VERSION 0.19.9
+--------------
+- PRESSE-PAPIER : correction d'un blocage rare où Ctrl+C / Ctrl+V (et
+  copier-coller à la souris) cessaient de marcher dans tout Windows
+  quelques minutes après le démarrage de Déclic. Fermer Déclic le
+  débloquait. Déclic ouvre et referme désormais le presse-papier au même
+  endroit et un accès à la fois.
+
+VERSION 0.19.8
+--------------
+- ANTIVIRUS : Déclic ressemble moins à un programme suspect aux yeux de
+  Windows Defender (qui pouvait le mettre en quarantaine sous le nom
+  « Bearfoos!ml », une fausse alerte). L'exe porte ses vraies
+  informations (nom, éditeur, numéro de version) ; le lancement au
+  démarrage et l'entrée du menu Démarrer sont écrits directement, sans
+  passer par des commandes système, et seulement s'ils manquent ; le nom
+  du Wi-Fi est lu par Windows sans lancer de programme à chaque fois.
+- Si l'alerte revient : Sécurité Windows › Protection contre les virus et
+  menaces › Historique de protection › l'alerte › Actions › Restaurer.
+  Les raccourcis et réglages ne sont jamais touchés.
+
+VERSION 0.19.7
+--------------
+- ACCUEIL SUR LE PC : ranger les touches et les widgets est aussi fluide
+  que sur le téléphone. La touche suit la souris, les autres glissent
+  vers leur nouvelle place, elle se pose en douceur ; la page défile
+  près des bords ; Échap annule ; Alt + flèches au clavier. Ajouter,
+  retirer ou agrandir un widget est animé aussi.
+- THÈME VERRE : le mini-lanceur ne reste plus en carré noir à la
+  réouverture. Les fenêtres par-dessus (ajouter un widget, réglages,
+  messages) restent opaques et lisibles, avec le fond assombri derrière.
+- MÉMOIRE : Déclic consomme nettement moins (index des fichiers plus
+  compact, cache d'icônes plafonné, mémoire rendue après chaque
+  indexation). Environ 40 % de moins mesuré pendant nos tests.
+- VPN : Déclic ne passe pas par le VPN et ne le ralentit pas. Le QR code
+  montre l'adresse de la maison même avec un VPN actif ; une aide dans
+  l'onglet Téléphone rappelle d'autoriser le « réseau local » dans le VPN.
+
+VERSION 0.19.6
+--------------
+- TÉLÉPHONE ET TABLETTE : les widgets (lecture en cours, performances…),
+  les pages et l'alimentation remarchent quand la télécommande passe par
+  le nom du PC (« nom.local ») ou pilote un autre PC : depuis la 0.19, le
+  navigateur bloquait ces appels.
+- THÈME VERRE : la fenêtre n'a plus de fond à elle ; seule la page,
+  transparente, se pose sur le flou de Windows. Le journal note ce que
+  Windows et la vue répondent, pour le diagnostic.
+- LECTURE EN COURS : si Windows ne répond pas, Déclic réessaie chaque
+  minute au lieu d'abandonner jusqu'au redémarrage, et note l'erreur.
+- Quelques messages d'erreur restaient en français dans l'interface en
+  anglais.
+
+VERSION 0.19.5
+--------------
+- THÈME VERRE : la fenêtre et le mini-lanceur laissent vraiment voir ce
+  qu'il y a derrière (fenêtres, jeu, bureau), flouté, avec une teinte
+  légère. Marche aussi sous Windows 10 (version 1803 et plus). Mica garde
+  la teinte du fond d'écran (Windows 11).
+- APPLIS ÉPINGLÉES : un vrai interrupteur. Un appui ouvre l'appli (la
+  touche passe au vert), un nouvel appui la ferme comme son bouton ×
+  (la touche repasse au gris). Une appli qui se cache dans la zone de
+  notification (Discord, Steam…) est fermée pour de bon ; une appli qui
+  demande d'enregistrer reste ouverte, avec un message. Les touches
+  existantes sont mises à jour.
+- TAILLE DES WIDGETS : en glissant le rond bleu, un cadre suit la souris
+  ou le doigt en continu et annonce la taille (Petit, Moyen, Grand,
+  Bandeau, Très grand) ; aller jusqu'au bord droit donne toute la ligne,
+  quelle que soit la place de départ du widget.
+
+VERSION 0.19
+------------
+- PLUSIEURS APPAREILS : un téléphone et une tablette (iPad, Android)
+  peuvent piloter le même PC, et chacun a ses propres pages : ordre des
+  touches, colonnes en portrait et en paysage, taille des widgets, pages
+  à lui. En paysage, une tablette affiche bien plus de touches. Ranger
+  sur un appareil ne change plus le PC. Liste des appareils (renommer,
+  oublier) dans l'onglet Téléphone.
+- WIDGETS FAÇON IPHONE : cinq tailles (petit, moyen, grand, bandeau,
+  très grand), à choisir en touchant le widget ou en glissant le rond
+  bleu de son coin, sur le PC comme sur chaque appareil, indépendamment.
+  Nouveaux widgets Horloge (avec un autre fuseau horaire au choix) et
+  Date. « Applis récentes » se retire enfin du téléphone.
+- APPLIS ÉPINGLÉES (« + Appli ») : la touche devient verte quand l'appli
+  est ouverte, grise sinon, toujours avec son icône. Un appui l'ouvre, ou
+  la met au premier plan si elle tourne déjà. Les touches déjà créées
+  sont converties.
+- ICÔNES D'APPLIS NETTES dans la recherche, les applis récentes et sur
+  le téléphone (taille adaptée à l'écran).
+- ÉTEINDRE OU REDÉMARRER DEPUIS LE TÉLÉPHONE : un compte à rebours avec
+  un vrai bouton Annuler, qui marche à coup sûr ; un nouvel ordre remplace
+  le précédent ; une demande ancienne n'est jamais exécutée (plus de
+  redémarrage surprise après avoir rallumé le PC). Annuler aussi depuis
+  le menu de l'icône Déclic.
+- THÈMES TRANSPARENTS (Verre, Mica) : la fenêtre laisse vraiment voir
+  le fond flouté de Windows 11 ; le contenu est moins opaque.
+- ASSISTANT IA : textes plus clairs (Ollama est une IA gratuite à
+  installer soi-même, pas présente d'office sur le PC).
+- Liste « Raccourcis de la page » : les icônes d'applis à la bonne taille.
+
+
+VERSION 0.18
+------------
+- THÈMES : Réglages › Apparence. Huit thèmes fournis (Verre, Mica, Minuit,
+  Graphite, Néon, Forêt, Papier, Lavande), un pour l'appli et un autre,
+  au choix, pour le mini-lanceur. « Créer un thème » ou « Personnaliser » :
+  couleurs, clair ou sombre, arrondi, police, avec l'aperçu en direct.
+- TRANSPARENT ET FLOUTÉ : les thèmes Verre (bureau flouté) et Mica
+  laissent voir le fond de Windows derrière la fenêtre et le mini-lanceur
+  (Windows 11 22H2 ou plus récent ; ailleurs, ils restent opaques).
+- THÈMES À PARTAGER : un fichier .declictheme (des couleurs et des
+  réglages d'affichage, rien d'autre) s'exporte, s'échange et s'importe
+  par glisser-déposer. « Format et exemple » donne la documentation.
+- EXTENSIONS DE LA RECHERCHE : une connexion peut ajouter un mot-clé au
+  mini-lanceur. Nouvelle connexion « Assistant IA » (OpenAI, Mistral, ou
+  Ollama si on l'installe sur le PC) : « ia » puis la question, Entrée, et la réponse
+  s'affiche dans la recherche ; Entrée la copie, Ctrl+Entrée la colle
+  dans l'appli d'avant. Les créateurs de connexions déclarent les leurs
+  (section « launcher », mode développeur).
+- TÉLÉPHONE : glisser pour ranger est fluide ; « + Ajouter » ouvre la
+  liste des widgets et des touches ; « Page… » règle les colonnes, une
+  disposition propre au téléphone, renomme ou crée une page réservée au
+  téléphone. Une page peut aussi n'être affichée que sur le PC.
+- TÉLÉPHONE : la bulle « Annuler » se ferme d'un glissement vers le bas
+  ou avec son ×.
+- PLEIN ÉCRAN : le contenu est centré, la Galerie occupe toute la
+  largeur, et plus aucun défilement horizontal, même en petite fenêtre.
+- RECHERCHE : les applis récentes se masquent (Recherche › « Afficher les
+  applis récentes ») et se parcourent au clavier : ↑ depuis la première
+  ligne, puis ← → et Entrée.
+
+VERSION 0.17
+------------
+- PAGES MODULABLES : chaque page de l'Accueil choisit son nombre de
+  colonnes (sur le PC, dans le mini-lanceur, et à part sur le
+  téléphone). Les widgets (lecture en cours, performances du PC) se
+  placent parmi les touches, en petit, large ou sur toute la ligne.
+- TÉLÉPHONE : un appui long sur une touche ou un widget permet de ranger
+  la page en glissant, de retirer un élément (×) ou d'ajouter un widget.
+  Une page peut avoir une disposition différente sur le téléphone.
+- NOUVEAUX WIDGETS, sur l'Accueil et le téléphone : volume, mélangeur
+  (le volume de chaque appli), OBS (scènes, enregistrement, direct),
+  variable, minuteur, météo, presse-papier et réseau (débit, Wi-Fi).
+  Les widgets à régler (ville, variable, durée) ont un ⚙ dans
+  « Modifier la page ».
+- NOUVELLES CONNEXIONS, à activer dans la page Connexions : Home
+  Assistant, Elgato Key Light, Philips Hue, Nanoleaf, WLED, Shelly, Govee,
+  VLC, Steam (lancer un jeu, savoir lequel tourne, « quand un jeu
+  démarre ») et Voicemeeter. Chacune apporte ses étapes, ses boutons à
+  états et ses widgets.
+- WEBHOOK : nouvelle automatisation « Quand son adresse web est appelée » :
+  une adresse secrète du réseau local lance le raccourci (Stream Deck,
+  Home Assistant…), avec le texte reçu dans {{entrée}}.
+- CONNEXIONS À AJOUTER SOI-MÊME : un fichier .declicplugin (glissé dans
+  Déclic, ou « Importer une connexion ») ajoute une appli pilotée par son
+  API web : ses étapes, ses états, ses boutons à états et ses widgets.
+  Avant l'ajout, Déclic montre ce qu'elle contacte ; elle ne peut joindre
+  que l'adresse de ses réglages. Pour les créer : Réglages › Avancé ›
+  Mode développeur (exemple, documentation, essai des actions, journal).
+- PAGES À PARTAGER : « Exporter la page » (dans « Modifier la page ») crée
+  un fichier .declic avec la page, ses raccourcis et sa mise en page ; à
+  l'import, la page revient telle quelle.
+- FONCTIONS À LA CARTE : Réglages › Fonctionnalités masque ce qui ne sert
+  pas (téléphone, recherche, presse-papier, abréviations, rangement,
+  connexions, boutons à états, automatisations, widgets). La page
+  disparaît et la fonction s'arrête ; rien n'est supprimé.
+- PROFILS : au premier lancement, « L'essentiel », « Jeu et stream »,
+  « Bureau et études » ou « Tout ». Ils se changent dans les réglages.
+- ÉDITEUR PLUS SIMPLE : bouton à états, clic droit et automatisations
+  rangés dans « Options avancées » tant qu'ils ne servent pas. « Ajouter
+  une étape » montre d'abord les plus utiles, des suggestions selon le
+  raccourci, et « Plus d'étapes » pour tout voir.
+- RANGEMENT DE PLUSIEURS DOSSIERS : Téléchargements, Bureau, Captures…
+  chacun ses règles (type, nom, âge, taille) et ses destinations, même
+  par année et par mois ({{année}}/{{mois}}). Rangé à la demande, dès
+  qu'un fichier arrive, ou chaque jour à une heure choisie. Un aperçu
+  montre ce qui va bouger avant de ranger, chaque dossier a son
+  historique et son « Annuler ». Des modèles tout prêts. Toujours rien
+  de supprimé.
+- APPLIS ÉPINGLÉES : « + Appli » dans Raccourcis (ou « Épingler » sur une
+  appli dans la recherche) crée une touche qui l'ouvre, avec sa vraie
+  icône. Un filtre « Applis » les regroupe.
+- APPLIS RÉCENTES : une rangée en haut du mini-lanceur (Alt+1 à 9), et
+  un widget « Applis récentes » pour l'Accueil et le téléphone.
+- FICHIERS RÉCENTS D'UNE APPLI : dans la recherche, taper « word » puis
+  Tab : les derniers documents ouverts avec Word s'affichent, prêts à
+  rouvrir (aussi Excel, PowerPoint, et toute appli d'après le type de
+  fichier).
+- BOUTON À ÉTATS « APPLI OUVERTE OU FERMÉE » : la touche suit une appli
+  (Spotify, Discord, OBS…). Un appui l'ouvre, ou la ferme si elle tourne
+  déjà, et la touche change d'apparence même si l'appli est ouverte ou
+  fermée ailleurs.
+- AVERTISSEMENTS DANS LE BOUTON À ÉTATS : un bouton aux états à soi sans
+  étape « Changer l'état du bouton » (il resterait toujours pareil), ou
+  une étape qui bascule la même chose que la source (les deux
+  s'annuleraient) sont signalés.
+- VARIABLES GARDÉES : « Définir une variable » a une case « Garder » ; la
+  valeur reste pour les autres raccourcis ({{nom}}) et le widget
+  « Variable ».
+- « FERMER UNE APPLI » accepte un chemin ou un raccourci (.lnk), avec un
+  bouton « Choisir… ». Un long chemin s'affiche aussi par son nom, plus
+  lisible.
+- PLEIN ÉCRAN : la barre de gauche et la liste des raccourcis se
+  redimensionnent en glissant leur bordure (double-clic : taille
+  d'origine), et la largeur est retenue. Réduite, la barre ne garde que
+  les icônes. Sur un grand écran, les pages, touches et widgets
+  profitent de la place.
+- CARTE GRAPHIQUE : mesurée comme le Gestionnaire des tâches (le moteur
+  le plus occupé), au lieu de 0 % en jeu.
+- CORRIGÉ : « null » affiché dans la barre des filtres ; icône lecture /
+  pause décentrée sur l'Accueil.
+- Journal : un arrêt de Déclic est noté, et un arrêt inattendu est signalé
+  au lancement suivant (utile pour le rapport de problème).
+
+VERSION 0.16
+------------
+- CORRIGÉ : « Déclic ne répond plus » en utilisant les boutons à états. La
+  lecture de l'état lecture / pause passe par un petit processus à part :
+  un souci de Windows ou d'un lecteur ne peut plus arrêter Déclic. Une
+  panne pendant une action est maintenant notée et affichée comme une
+  erreur, et un arrêt brutal laisse sa trace (crash.log, joint au rapport
+  de problème).
+- CHOISIR AU LIEU D'ÉCRIRE : à côté des champs « Quoi ouvrir », fichier,
+  dossier ou appli, un bouton « Choisir… » cherche dans l'index de la
+  recherche (applis, fichiers, dossiers), ou ouvre l'Explorateur. Plus
+  besoin de deviner un chemin.
+- FILTRES DES RACCOURCIS : Téléphone, Automatiques, À états, Clic droit,
+  Clavier, et des filtres à soi (« Jeux », « Stream »…) à créer, modifier
+  ou supprimer, avec les raccourcis à y ranger.
+- TÉLÉPHONE, PAGES : les pages de l'Accueil (Favoris, et celles créées)
+  arrivent sur la télécommande, façon Stream Deck : onglets, flèches et
+  balayage gauche / droite.
+- WIDGETS : lecture en cours (titre, artiste, précédent / lecture-pause /
+  suivant) et performances du PC (processeur, carte graphique, mémoire,
+  disque), sur la télécommande et sur l'Accueil. Chacun se masque.
+- GALERIE : une recherche, et 23 nouveaux modèles (musique et vidéo, PC et
+  Windows, texte et web : morceau suivant, volume, afficher le bureau,
+  fenêtre toujours devant, écran étendu / dupliqué, veille dans 30 min,
+  mot de passe, traduction, Maps…).
+
+
+VERSION 0.15
+------------
+- NOUVEAU, BOUTONS À ÉTATS : une touche qui montre où on en est et change
+  d'apparence avec. L'état peut venir de Windows ou d'une connexion
+  (Wi-Fi allumé ou coupé, langue du clavier, micro coupé, son coupé,
+  lecture ou pause, mode clair ou sombre, OBS qui enregistre ou diffuse) :
+  Déclic le lit, et la touche reste juste même si on change ailleurs.
+  Ou des états à soi (« Travail », « Jeu »…), retenus par Déclic.
+- Deux nouvelles étapes : « Changer l'état du bouton » (suivant, précédent
+  ou un état précis ; pour le Wi-Fi ou le clavier, Windows change vraiment)
+  et le bloc « Selon l'état du bouton », avec des étapes pour chaque état.
+  Variable {{état}} : le nom de l'état en cours.
+- APPARENCE DES TOUCHES : une image à soi (PNG, JPEG, GIF animé, WebP),
+  quelques lettres (FR, ON) ou un emoji, en plus des icônes. Chaque état
+  d'un bouton a son apparence : image, icône, couleur et nom.
+- TÉLÉCOMMANDE : les boutons à états se mettent à jour en direct, avec
+  l'indication de l'état en cours.
+- NOUVELLES ÉTAPES : Wi-Fi (allumer, couper), Micro (couper, rétablir pour
+  toutes les applis), Langue du clavier (suivante ou précise). Couper le son
+  est maintenant instantané.
+- GALERIE : catégorie « Boutons à états » (Wi-Fi, langue du clavier, micro,
+  son, lecture / pause, mode sombre, mode travail / jeu).
+
+
+VERSION 0.14
+------------
+- NOUVEAU, CONNEXIONS : Déclic pilote d'autres applis, en commençant par
+  OBS Studio (page Connexions, dans le menu de gauche). Il suffit d'activer
+  le serveur WebSocket dans OBS (Outils › Paramètres du serveur WebSocket)
+  et de recopier son mot de passe. Le mot de passe est chiffré pour le
+  compte Windows.
+- OBS, ÉTAPES DE RACCOURCI : changer de scène ; lancer, arrêter ou mettre en
+  pause l'enregistrement ; stream ; sauvegarder le replay (la vidéo devient
+  le résultat, prête à envoyer au téléphone) ; couper le micro ; volume ;
+  afficher ou masquer une source ; changer un texte à l'écran ; caméra
+  virtuelle ; capture ; et une requête libre pour les connaisseurs. Les
+  scènes et sources d'OBS sont proposées dans les champs.
+- OBS, AUTOMATISATIONS : quand la scène change, quand l'enregistrement ou le
+  stream démarre ou s'arrête, quand un replay est sauvegardé, quand une
+  source est coupée, quand OBS s'ouvre ou se ferme.
+- OBS, VARIABLES : {{obs.scene}}, {{obs.recording}}, {{obs.streaming}}…
+  dans n'importe quelle étape, et deux nouvelles conditions dans « Si » :
+  « est vrai (oui) » et « est faux ».
+- GALERIE : catégorie OBS Studio (clip sur le téléphone, lancer le live,
+  micro, fin d'enregistrement).
+- Les connexions sont pensées pour accueillir plus tard celles de la
+  communauté (format décrit dans PLUGINS.md).
+
+
+VERSION 0.13.5
+--------------
+- CORRIGÉ : dans la recherche, « Ouvrir avec… » ne faisait rien sur un
+  fichier dont le nom contient une espace. La fenêtre de Windows qui
+  propose les applis s'ouvre maintenant, au premier plan.
+
+
+VERSION 0.13.4
+--------------
+- CORRIGÉ (vraiment) : « Envoyer vers › Téléphone (Déclic) » manquait encore.
+  Relancer l'assistant, ou le passer, désactivait l'entrée sans le dire, et
+  plus rien ne la recréait. L'assistant ne la retire plus, et elle revient
+  d'elle-même au démarrage, sauf si elle a été décochée dans l'onglet
+  Téléphone.
+
+
+VERSION 0.13.3
+--------------
+- CORRIGÉ : l'entrée « Envoyer vers › Téléphone (Déclic) » de l'Explorateur
+  pouvait disparaître sans prévenir. Elle est désormais créée directement
+  par Windows (sans PowerShell), vérifiée, recréée à chaque démarrage et au
+  changement de langue. Si elle manque, l'onglet Téléphone le signale avec
+  un bouton « Réparer ». (Sous Windows 11 : clic droit › Afficher plus
+  d'options › Envoyer vers.)
+
+
+VERSION 0.13.2
+--------------
+- RECHERCHE, meilleur ordre des résultats : applis, réglages et raccourcis
+  passent devant les fichiers de même nom (« wifi » montre d'abord le
+  réglage Wi-Fi, pas une série de captures). 6 fichiers au plus dans une
+  recherche générale (« f mot » pour tous les voir), et la recherche web
+  reste visible ; sans résultat pertinent, elle passe en premier.
+- RECHERCHE : Tab ouvre les actions du résultat (emplacement, admin,
+  copier le chemin…) ; Tab ou Échap pour revenir. → marche toujours.
+
+
+VERSION 0.13.1
+--------------
+- Textes de l'appli, de la télécommande et des guides réécrits dans un
+  style impersonnel (ni « tu » ni « vous »).
+- CORRIGÉ : « [object HTMLElement] » dans l'explication de la page
+  Recherche.
+- CORRIGÉ (iPhone, appli sur l'écran d'accueil) : bande noire sous la
+  barre d'onglets sur les pages Accueil et Raccourcis.
+- CORRIGÉ : « Quoi de neuf » laissait un vide à droite de la fenêtre.
+- Icônes de la recherche : celle choisie par le raccourci passe en premier
+  (jeux Riot comme VALORANT, Steam, Epic…), puis le raccourci et le
+  programme. Les raccourcis posés sur le Bureau ont aussi leur icône.
+
+
+VERSION 0.13
+------------
+- RÉGLAGES RANGÉS par catégorie, comme les Paramètres de Windows 11 :
+  Général, Clavier et clic droit, Sauvegarde et partage, Mises à jour,
+  Diagnostic, Avancé. Une recherche en haut trouve le bon réglage.
+- Le Lanceur s'appelle désormais ACCUEIL, et le mini-lanceur, RECHERCHE.
+  La Recherche a sa page dans le menu de gauche : on peut l'essayer
+  directement, régler son raccourci, la touche Windows et les fichiers.
+- « Quoi de neuf » : après une mise à jour, une petite fenêtre montre les
+  nouveautés, avec un bouton pour les essayer.
+- Assistant de démarrage : une étape présente les trois gestes à retenir
+  (Recherche, menu du texte sélectionné, abréviations).
+- Sécurité : les noms de fichiers reçus du téléphone ne peuvent plus
+  cacher leur vraie extension (caractères d'inversion d'écriture retirés).
+- Déclic est compilé avec la dernière version de Go (corrections de
+  sécurité du réseau et du chiffrement).
+- Activité du téléphone plus lisible (nom du fichier récupéré, etc.).
+- « Signaler un problème » marche même sans dossier Bureau.
+
+
+VERSION 0.12.1
+--------------
+- Mini-lanceur : recherche de fichiers sur les autres disques. Réglages ›
+  Mini-lanceur › « Disques entiers » : cocher D:, un disque externe ou une
+  clé USB pour chercher dans tous leurs fichiers.
+- « Autres dossiers à inclure » s'ajoutent désormais aux dossiers de
+  l'utilisateur (au lieu de les remplacer), avec un bouton « Parcourir… ».
+- Nouveau : « Dossiers à exclure » (un dossier de jeux, de sauvegardes…).
+
+
+VERSION 0.12
+------------
+- MINI-LANCEUR façon Spotlight : en tapant, il trouve les applis (menu
+  Démarrer et Microsoft Store), les fichiers (Bureau, Documents,
+  Téléchargements, Images, Vidéos, Musique, OneDrive), les réglages de
+  Windows (« wifi », « bluetooth », « son »…), des commandes (verrouiller,
+  veille, vider la Corbeille…), un calcul (12*4,5), une conversion
+  (10 km en miles, 100 °F en °C), le presse-papier et le web.
+- Sur chaque résultat : Ctrl+Entrée ouvre l'emplacement du fichier,
+  Ctrl+Maj+Entrée lance en administrateur, Maj+Entrée (ou →) montre
+  toutes les actions : Ouvrir avec, copier le chemin ou le fichier,
+  envoyer au téléphone, et les raccourcis Déclic du clic droit.
+- CLIC DROIT sur un résultat : le vrai menu de l'Explorateur Windows
+  (Ouvrir avec, Envoyer vers, 7-Zip, Propriétés… et les entrées Déclic).
+- TOUCHE WINDOWS : en option (Réglages › Mini-lanceur), la touche
+  Windows seule ouvre le mini-lanceur à la place du menu Démarrer. Les
+  combinaisons (Win+E, Win+D…) ne changent pas.
+- Préfixes : « f » fichiers, « cb » presse-papier, « yt » YouTube,
+  « w » Wikipédia, « maps », « tr » traduction, « gh » GitHub, « = » calcul.
+- Les applis lancées souvent remontent en tête.
+
+
+VERSION 0.11
+------------
+- ENGLISH : Déclic parle aussi anglais. Par défaut il suit la langue de
+  Windows ; Réglages › Langue pour choisir. La télécommande suit la langue
+  du téléphone. Les variables s'écrivent dans les deux langues
+  ({{résultat}} = {{result}}, {{entrée}} = {{input}}…).
+- La météo, les notifications et les noms des raccourcis de la Galerie
+  sont aussi traduits.
+
+
+VERSION 0.10.1
+--------------
+- Menu du texte sélectionné : nouveau raccourci par défaut, Ctrl+Alt+X
+  (Ctrl+Maj+Espace était pris par certains navigateurs, dont Brave). Un
+  raccourci déjà personnalisé est gardé.
+- CORRIGÉ : dans Brave, Chrome ou Edge (recherche Google, YouTube, tweet…),
+  le texte n'était pas remplacé et le bouton du menu du navigateur était
+  sélectionné. Déclic ne simule plus d'appui sur Alt pour revenir à la
+  fenêtre, et attend que les touches soient relâchées avant de copier.
+
+
+VERSION 0.10
+------------
+- ABRÉVIATIONS (nouvel onglet) : « ;adr » tapé n'importe où, Déclic le
+  remplace par l'adresse complète. Autant d'abréviations que nécessaire,
+  avec la date ou le presse-papier dedans ({{date}}, {{presse-papier}}).
+  Idées prêtes en un clic. Seuls les derniers caractères tapés restent en
+  mémoire, le temps de reconnaître une abréviation : rien n'est enregistré.
+- MENU DU TEXTE SÉLECTIONNÉ : sélectionner un texte n'importe où, puis
+  Ctrl+Alt+X : MAJUSCULES, minuscules, nettoyer, traduire, chercher,
+  envoyer au téléphone, QR code, compter les mots… Les transformations
+  remplacent directement le texte. Chaque raccourci peut aussi y figurer
+  (option « Dans le menu du texte sélectionné »).
+- ANDROID : la télécommande marche aussi sur les téléphones Android
+  (Chrome › ⋮ › Ajouter à l'écran d'accueil). L'onglet « iPhone » devient
+  « Téléphone ».
+- PLUSIEURS PC : sur la télécommande, toucher le nom du PC en haut ›
+  « Ajouter un PC ». Le téléphone trouve les autres PC avec Déclic sur le
+  même Wi-Fi ; sur le PC choisi, une fenêtre affiche un code à vérifier
+  avant d'autoriser. Ensuite, on passe d'un PC à l'autre d'un geste.
+- L'ADRESSE DU PC NE CASSE PLUS LA TÉLÉCOMMANDE : le PC a maintenant un nom
+  sur le réseau (declic-nom-du-pc.local). Après le scan du QR code, la
+  télécommande passe d'elle-même à ce nom, qui ne change pas quand la box
+  donne une autre adresse au PC. Si le Wi-Fi ne le permet pas, Déclic
+  prévient quand l'adresse change. Icône déjà sur l'écran d'accueil :
+  la télécommande propose une fois de la mettre à jour.
+- CORBEILLE : un raccourci supprimé reste récupérable 30 jours (Raccourcis
+  › Corbeille), et « Annuler » juste après la suppression.
+- CONTRASTE ÉLEVÉ : Déclic s'adapte aux thèmes de contraste de Windows
+  (et à « Augmenter le contraste » sur le téléphone).
+- Nom du PC sur la télécommande modifiable (onglet Téléphone).
+
+
+VERSION 0.9.4
+-------------
+- IPHONE, PRESSE-PAPIER : « Copié sur le PC » se gère comme « Reçu du
+  PC » : « Tout effacer » (les éléments épinglés sur le PC restent) et
+  glisser une ligne vers la gauche pour la retirer. 15 éléments affichés
+  d'emblée, 40 avec « Tout afficher ».
+
+
+VERSION 0.9.3
+-------------
+- AUTOMATISMES ACTIFS (Réglages) : la liste de tout ce qui se lance tout
+  seul, avec « Ouvrir » et « Couper » pour chacun.
+- IPHONE, REÇU DU PC : jusqu'à 15 envois affichés d'emblée (50 avec « Tout
+  afficher »), « Tout effacer », et glisser une ligne vers la gauche pour la
+  retirer, comme dans Mail. Aussi « Tout effacer » sur le PC.
+- CORRIGÉ : la liste des envois pouvait perdre les anciens quand deux
+  Déclic tournaient en même temps (par exemple pendant une mise à jour) ;
+  les fichiers encore présents réapparaissent tout seuls.
+- CORRIGÉ : « Dernières exécutions » pouvait rester sur « Chargement… » ;
+  en cas de souci, la raison s'affiche.
+
+
+VERSION 0.9.2
+-------------
+- L'assistant n'installe plus l'automatisme « Captures d'écran →
+  iPhone » quand on choisit « Automatiser » : chaque capture (même
+  Windows + Maj + S) partait sur l'iPhone. Il reste dans la Galerie pour
+  qui le veut. Déjà installé ? Raccourcis › « Captures d'écran
+  → iPhone » › Supprimer (ou couper son automatisation).
+
+
+VERSION 0.9.1
+-------------
+- MINI-LANCEUR PAR PAGES : il s'ouvre sur les Favoris, comme le Lanceur.
+  Tab (ou un clic sur l'onglet) passe à la page suivante, jusqu'à « Tous ».
+  Dès la première lettre tapée, la recherche porte sur tous les raccourcis.
+
+
+VERSION 0.9
+-----------
+- NOUVELLE APPARENCE : sur le PC, Déclic adopte le style de Windows 11
+  (Fluent) : fond Mica, barre de navigation, boutons, champs, interrupteurs
+  et boîtes de dialogue comme dans les Paramètres de Windows. Il suit le
+  mode clair ou sombre ET la couleur d'accent choisis dans Windows ; la
+  barre de titre suit aussi. Sur l'iPhone, la télécommande adopte le style
+  d'iOS : vraies icônes au lieu des emojis, barre d'onglets translucide,
+  couleurs système.
+- MISES À JOUR EN UN CLIC : Réglages › Mises à jour › « Installer ».
+  Déclic télécharge la nouvelle version, vérifie son empreinte, la met à la
+  place de l'ancienne et redémarre. Raccourcis et réglages conservés. Si la
+  nouvelle version ne démarre pas, l'ancienne est remise toute seule.
+  Option « Recevoir aussi les versions bêta ».
+- LISEZ-MOI raccourci : l'historique des versions est ici.
+
+
+VERSION 0.8
+----------------------
+- ASSISTANT DE DÉMARRAGE refait : choix de ce qui servirait (iPhone,
+  fichiers au clic droit, gain de temps, automatismes) et Déclic installe
+  les raccourcis qui vont avec. Le QR code de l'iPhone détecte en direct
+  quand l'iPhone est relié. À la fin : quoi essayer tout de suite.
+- REPARTIR DE ZÉRO (Réglages) : revoir l'assistant, ou réinitialiser
+  Déclic (sauvegarde automatique avant dans Documents › Déclic -
+  sauvegardes ; raccourcis gardés au choix).
+- IPHONE EN ONGLETS : Accueil (envoyer, scanner, reçu du PC), Raccourcis,
+  Presse-papier, Réglages. Une pastille signale un nouvel envoi du PC.
+- RACCOURCIS IPHONE, PAS À PAS : télécommande › Réglages › « Partager d'un
+  geste » : trois recettes (Envoyer au PC depuis Partager, comme AirDrop ;
+  presse-papier iPhone → PC ; PC → iPhone), avec l'adresse déjà remplie
+  et un bouton Copier à chaque étape. Puis Toucher le dos.
+
+
+VERSION 0.7 (ET 0.7.1)
+---------------------------------
+- 0.7.1 : scanner en couleur ou en noir et blanc, choisi tout seul page par
+  page (une feuille → noir et blanc net ; carte d'identité, passeport,
+  photo → couleur), ou imposé (Rendu : Auto, Document, Couleur). Toucher une
+  page pour la rogner : 4 coins à placer sur les bords, la page est
+  redressée ; aussi pivoter, changer l'ordre, supprimer.
+- 0.7.1 : corrigés : changer le raccourci du mini-lanceur ; « Extraire des
+  pages » (et les autres modèles du clic droit qui posent une question)
+  demande bien les pages au lieu de prendre le nom du fichier ; conversion
+  Word → PDF avec ONLYOFFICE refaite (si un dossier plein de fichiers est
+  apparu à côté du document lors d'un essai précédent, le supprimer).
+- SCANNER AVEC L'IPHONE : télécommande › « Scanner un document ».
+  Photographier les pages une à une (ou les prendre dans Photos), les ranger,
+  donner un nom (facultatif) : le PDF est créé sur le PC dans Documents ›
+  Scans. « Mode document » : fond blanc, ombres effacées, texte net.
+- QR CODES : un petit QR code s'affiche sur le PC, à scanner avec
+  l'appareil photo d'un téléphone.
+  - « Lien copié → QR code » : ouvre le lien copié sur l'iPhone.
+  - Clic droit › « QR code pour un téléphone » : n'importe quel téléphone
+    sur le même Wi-Fi télécharge le fichier (lien valable 30 min, rien à
+    installer). Plusieurs fichiers : réunis dans un .zip.
+  - « Partager le Wi-Fi » : les invités rejoignent le réseau du PC sans
+    taper le mot de passe.
+- ONLYOFFICE : « Word, Excel, PowerPoint → PDF » marche aussi avec
+  ONLYOFFICE (en plus de Microsoft Office et LibreOffice).
+
+
+VERSION 0.6
+----------------------
+- IPHONE, « Reçu du PC » : une photo ou une vidéo s'ouvre dans une
+  visionneuse (appui long sur la photo › Enregistrer dans Photos). Un PDF,
+  un Word, un Excel s'ouvre dans l'aperçu de l'iPhone (Partager ›
+  Enregistrer dans Fichiers). Fini l'écran blanc qui charge sans fin.
+- PDF (sans rien installer) : images → PDF, assembler plusieurs PDF et
+  images, séparer les pages, extraire des pages (« 1-3, 5 »), pivoter,
+  protéger par mot de passe, filigrane (copies de pièces d'identité),
+  nombre de pages. Avec le moteur de Windows : PDF → images, lire le texte
+  d'un PDF (même scanné).
+- DOCUMENTS : Word/Excel/PowerPoint → PDF (avec Office ou LibreOffice),
+  texte d'un Word, créer un Word, CSV ↔ Excel, lire un tableau (toutes les
+  lignes, une colonne, une cellule).
+- « Demander un nom de fichier » : une fenêtre pour nommer le fichier créé ;
+  vide = le nom du fichier d'origine (le premier s'il y en a plusieurs).
+- « Nettoyer un lien » : retire les traceurs (utm_, fbclid, si…).
+- NOUVELLES AUTOMATISATIONS : appareil connecté ou déconnecté (casque
+  Bluetooth, manette, souris… bouton « Détecter »), Wi-Fi rejoint ou
+  quitté, chargeur branché/débranché, batterie sous un seuil, verrouillage
+  et retour, absence prolongée, écran externe branché/débranché, nouveau
+  fichier dans un dossier, lien/texte/image/fichiers copiés.
+- GALERIE : catégories « PDF et documents » (12 modèles) et « Automatismes »
+  (14 modèles) : Images → PDF, Assembler, Copie filigranée, Casque
+  connecté, Manette → mode jeu, Batterie faible → iPhone, Captures d'écran
+  → iPhone, PDF téléchargés → Documents, Liens copiés sans pistage…
+
+
+VERSION 0.5
+----------------------
+- LANCEUR EN PAGES, façon Stream Deck : la page d'accueil « Favoris » ne
+  montre que les raccourcis choisis, dans l'ordre voulu. « Modifier la page » :
+  glisser les touches pour les ranger, × pour retirer, « Ajouter » pour en
+  choisir. D'autres pages se créent avec + (Jeux, Travail…). La recherche cherche toujours
+  dans TOUS les raccourcis ; l'onglet « Tous » les montre tous. Dans un
+  raccourci, « Pages du lanceur » l'ajoute ou le retire d'une page. Les
+  anciens groupes sont devenus des pages.
+- CLIC DROIT DANS L'EXPLORATEUR : dans un raccourci, « Clic droit sur »
+  (images, PDF, fichiers texte, tous les fichiers, dossiers, ou extensions
+  précises). Le fichier cliqué arrive dans {{entrée}}. Plusieurs fichiers
+  sélectionnés : un seul lancement avec la liste, ou un par fichier.
+  Galerie › « Clic droit sur un fichier » : Convertir en PNG, en JPEG,
+  Réduire pour envoyer, Pivoter, Copier le texte du fichier (texte reconnu
+  dans les images), Envoyer à l'iPhone, Copier le chemin.
+  Sous Windows 11, ces entrées sont dans « Afficher plus d'options » (ou
+  Maj + clic droit). Réglages › « Menu clic droit complet » les affiche
+  directement, comme sous Windows 10.
+- IPHONE : envoi par glisser-déposer refait (un envoi simple par fichier).
+  La télécommande se recharge toute seule quand Déclic est mis à jour sur
+  le PC. Si un envoi échoue, le détail est noté dans le journal du PC.
+
+
+VERSION 0.4.2 (ET 0.4.3)
+-----------------------------------
+- 0.4.3 : glisser-déposer depuis l'iPhone réparé (« multipart: NextPart: EOF ») ;
+  au démarrage de Windows, plus d'ancienne version qui s'ouvre dans le
+  navigateur, sans Ctrl+Alt+Espace, et qui fait réapparaître l'assistant.
+- ÉCHANGE PC ↔ IPHONE MIS EN AVANT : sur le PC, zone « Glisser ici → iPhone »
+  dans la barre de gauche, en haut du Lanceur et de l'onglet iPhone (on peut
+  aussi lâcher des fichiers n'importe où dans la fenêtre). Sur l'iPhone, gros
+  bouton « Envoyer au PC » tout en haut de la télécommande, suivi de « Reçu
+  du PC » (mis à jour tout seul).
+- DICTER SUR LE PC : sur la télécommande, la touche ouvre un champ SUR
+  L'IPHONE. Dictée avec le micro du clavier, puis Envoyer : le texte est tapé sur
+  le PC là où se trouve le curseur. Vaut pour tout raccourci qui commence par
+  « Demander » (petit clavier sur la touche).
+- ALIMENTATION : bouton ⏻ en haut de la télécommande : Veille, Verrouiller,
+  Redémarrer, Éteindre (15 secondes pour annuler). Désactivable dans
+  l'onglet iPhone. L'allumage à distance (Wake-on-LAN) se règle dans l'onglet
+  iPhone > « Allumer et éteindre à distance » : adresse MAC et étapes.
+- TÉLÉCOMMANDE IPHONE : plus de débordement sur les petits écrans, textes
+  longs coupés proprement, « Tout afficher », copie en un toucher.
+- SÉCURITÉ ET FIABILITÉ (audit) :
+  - le pont refuse tout appareil hors du réseau local ;
+  - les réponses aux questions ntfy ne contiennent plus le jeton ;
+  - un fichier reçu de l'iPhone n'est jamais lancé s'il s'agit d'un
+    programme (modèle « Ouvrir ce qui arrive de l'iPhone ») ;
+  - une page web ou un SVG envoyé à l'iPhone ne s'exécute plus ;
+  - images géantes ou JPEG piégés refusés au lieu de faire planter Déclic ;
+  - un fichier de réglages verrouillé (antivirus, OneDrive) ne fait plus
+    perdre les raccourcis ; un fichier abîmé est mis de côté et signalé ;
+  - « Coller un texte » remet bien une image ou des fichiers copiés ;
+  - « Pointeuse.csv » s'ouvre avec les accents dans Excel ;
+  - « Nouveau projet » accepte les apostrophes (« Projet d'Anne ») ;
+  - Minuteur : « 10 min » est compris, une durée illisible est signalée ;
+  - deux raccourcis du même nom n'écrasent plus l'icône de l'autre ;
+  - le rapport de problème masque webhooks, clés d'API et contenus copiés.
+- Nouvelle variable {{date-iso}} (2026-10-10), pratique dans les noms de
+  dossiers et de fichiers.
+
+
+VERSION 0.4.1 : IMAGES ET FICHIERS COPIÉS
+----------------------------------------------------
+- Étape « Obtenir l'image ou les fichiers copiés » : récupère ce qui a été
+  copié (Ctrl+C sur des fichiers dans l'Explorateur, image copiée dans le
+  navigateur, capture, photo reçue de l'iPhone). Une image copiée est
+  enregistrée en PNG dans Images › Presse-papier Déclic. Le résultat, ce sont
+  les chemins des fichiers, à enchaîner avec Convertir, Redimensionner,
+  Pivoter, Envoyer à l'iPhone…
+- Étape « Copier des fichiers » : remet des fichiers dans le presse-papier,
+  comme un Ctrl+C, pour les coller dans un dossier, un mail, Discord…
+- Galerie : « Image copiée → PNG », « Alléger les images copiées »,
+  « Enregistrer l'image copiée ».
+- « Envoyer à l'iPhone » (presse-papier), « Presse-papier → iPhone » et la
+  reconnaissance de texte acceptent aussi les fichiers copiés.
+
+Exemple, convertir en PNG : copier l'image ou les photos, puis lancer
+« Image copiée → PNG » (menu de l'éclair, raccourci clavier ou lanceur).
+Ctrl+V pour coller ensuite où il faut. Les originaux ne sont pas touchés.
+
+
+VERSION 0.4
+----------------------
+LOGIQUE, comme dans Raccourcis sur iPhone :
+- Si / Sinon, Répéter, Répéter avec chaque élément, Menu à plusieurs choix,
+  Arrêter le raccourci.
+- Variables ({{nom}}), Calculer, Nombre aléatoire, Date et heure.
+- Listes : découper, combiner, trier, compter, prendre un élément.
+- Lire une donnée JSON (réponses d'API web).
+- Dans une répétition : {{élément}} et {{indice}}.
+
+FICHIERS ET IMAGES :
+- Copier ou déplacer (jamais d'écrasement), renommer, mettre à la Corbeille
+  (jamais de suppression définitive), créer un dossier, lister un dossier,
+  infos d'un fichier, zip et dézip, choisir des fichiers, afficher dans
+  l'Explorateur.
+- Redimensionner, convertir (JPEG/PNG), pivoter des images (copies à côté
+  des originaux, photos d'iPhone remises dans le bon sens).
+
+WINDOWS :
+- Volume précis, couper le son, mode sombre/clair, fond d'écran, fenêtres
+  (bureau, fermer, agrandir, premier plan, appli active), pages des
+  Paramètres, infos du PC (batterie, mémoire, disque, IP…), lire à voix
+  haute, vider la Corbeille, réveiller un autre PC (Wake-on-LAN), ouvrir
+  en administrateur.
+
+WEB : météo (sans compte), télécharger un fichier, message Discord.
+
+IPHONE :
+- « Demander sur l'iPhone » : une notification avec des boutons (Oui/Non…)
+  dont la réponse revient au PC. Nécessite ntfy et le Wi-Fi de la maison.
+- ADRESSE DE CONNEXION : une seule adresse à coller dans les raccourcis iOS,
+  plus besoin d'en-tête X-Token. Onglet iPhone sur le PC, ou rubrique
+  « Configurer l'iPhone » de la télécommande. Les anciens raccourcis iOS
+  (avec l'en-tête X-Token) continuent de fonctionner.
+
+PARTAGE : bouton « Partager » d'un raccourci = fichier .declic. Double-clic
+sur un .declic (ou glisser dans la fenêtre) pour l'importer. Par sécurité,
+un raccourci importé arrive avec ses automatisations désactivées et sans
+accès iPhone, et Déclic affiche ce qu'il est capable de faire.
+
+BÊTA : Réglages > « Signaler un problème » crée un rapport sur le bureau
+(journal, réglages SANS le jeton ni le sujet ntfy, liste des raccourcis),
+à envoyer avec quelques mots sur ce qui s'est passé.

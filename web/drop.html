@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Envoyer à {{PC}}</title>
+<style>
+  :root {
+    --bg: #f2f2f7; --surface: #fff; --ink: #1c1c1e; --muted: #6c6c70; --line: #d8d8dc; --accent: #007aff; --accent-ink: #fff; --danger: #d70015;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Roboto, system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #000; --surface: #1c1c1e; --ink: #fff; --muted: #a1a1a6; --line: #38383a; --accent: #0a84ff; --danger: #ff6961; }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.4 var(--font); min-height: 100vh; display: flex; justify-content: center;
+    padding: max(24px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+  main { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 16px; }
+  h1 { margin: 8px 0 0; font-size: 26px; line-height: 1.2; overflow-wrap: anywhere; }
+  p { margin: 0; color: var(--muted); }
+  .card { background: var(--surface); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  label.pick { display: flex; align-items: center; justify-content: center; min-height: 120px; border: 2px dashed var(--line); border-radius: 12px; color: var(--accent); font-weight: 600; cursor: pointer; text-align: center; padding: 12px; }
+  label.pick.over { border-color: var(--accent); }
+  input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  ul { list-style: none; margin: 0; padding: 0; font-size: 14px; max-height: 40vh; overflow: auto; }
+  li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  li:last-child { border-bottom: 0; }
+  li span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  li span:last-child { color: var(--muted); flex: none; }
+  .field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--muted); }
+  .field input { font: inherit; font-size: 16px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  button { font: inherit; font-weight: 600; border: 0; border-radius: 12px; min-height: 50px; padding: 0 18px; background: var(--accent); color: var(--accent-ink); cursor: pointer; }
+  button:disabled { opacity: .45; }
+  button.ghost { background: transparent; color: var(--accent); }
+  .code { font-size: 48px; font-weight: 700; letter-spacing: .2em; text-align: center; color: var(--ink); }
+  progress { width: 100%; height: 8px; accent-color: var(--accent); }
+  .err { color: var(--danger); }
+  [hidden] { display: none !important; }
+</style>
+<link rel="stylesheet" href="/static/console-mini.css">
+</head>
+<body>
+<main>
+  <h1>Envoyer à « {{PC}} »</h1>
+  <p id="lead">Choisir les fichiers à envoyer. Le PC demande l'accord avant de les recevoir.</p>
+
+  <section class="card" id="pickCard">
+    <label class="pick" id="drop" for="files">Choisir des fichiers, photos ou vidéos</label>
+    <input type="file" id="files" multiple>
+    <ul id="list" hidden></ul>
+    <label class="field">Nom de cet appareil (affiché sur le PC)
+      <input id="from" maxlength="40" autocomplete="off">
+    </label>
+    <button class="primary" id="send" disabled>Envoyer</button>
+  </section>
+
+  <section class="card" id="waitCard" hidden>
+    <p id="waitText">Sur le PC, vérifier que ce code s'affiche, puis accepter :</p>
+    <div class="code" id="code"></div>
+    <progress id="bar" max="1" value="0" hidden></progress>
+    <p id="msg" aria-live="polite"></p>
+    <button class="ghost" id="again" hidden>Envoyer d'autres fichiers</button>
+  </section>
+</main>
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+let chosen = [];
+function size(n) { const u = ["octets", "Ko", "Mo", "Go"]; let i = 0; while (n >= 1024 && i < 3) { n /= 1024; i++; } return (i ? n.toFixed(n < 10 ? 1 : 0) : n) + " " + u[i]; }
+function guessName() {
+  const ua = navigator.userAgent;
+  if (/iPhone/.test(ua)) return "iPhone";
+  if (/iPad/.test(ua)) return "iPad";
+  if (/Android/.test(ua)) return "Téléphone Android";
+  if (/Windows/.test(ua)) return "PC Windows";
+  if (/Macintosh/.test(ua)) return "Mac";
+  return "Un appareil";
+}
+try { $("#from").value = localStorage.getItem("declic-drop-name") || guessName(); } catch (_) { $("#from").value = guessName(); }
+
+function setFiles(list) {
+  chosen = Array.from(list || []);
+  $("#list").hidden = !chosen.length;
+  $("#list").replaceChildren(...chosen.map((f) => {
+    const li = document.createElement("li");
+    li.append(Object.assign(document.createElement("span"), { textContent: f.name }), Object.assign(document.createElement("span"), { textContent: size(f.size) }));
+    return li;
+  }));
+  $("#send").disabled = !chosen.length;
+  $("#send").textContent = chosen.length > 1 ? `Envoyer ${chosen.length} fichiers` : "Envoyer";
+}
+$("#files").addEventListener("change", (e) => setFiles(e.target.files));
+const dz = $("#drop");
+dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("over"); });
+dz.addEventListener("dragleave", () => dz.classList.remove("over"));
+dz.addEventListener("drop", (e) => { e.preventDefault(); dz.classList.remove("over"); setFiles(e.dataTransfer.files); });
+
+function fail(text) {
+  $("#code").textContent = ""; $("#bar").hidden = true; $("#waitText").hidden = true;
+  $("#msg").textContent = text; $("#msg").className = "err"; $("#again").hidden = false;
+}
+$("#again").addEventListener("click", () => {
+  $("#waitCard").hidden = true; $("#pickCard").hidden = false; $("#msg").className = ""; $("#msg").textContent = "";
+  $("#waitText").hidden = false; $("#again").hidden = true; setFiles([]); $("#files").value = "";
+});
+
+$("#send").addEventListener("click", async () => {
+  const from = $("#from").value.trim() || guessName();
+  try { localStorage.setItem("declic-drop-name", from); } catch (_) {}
+  $("#pickCard").hidden = true; $("#waitCard").hidden = false; $("#code").textContent = "…"; $("#msg").textContent = "";
+  let offer;
+  try {
+    const r = await fetch("/drop/offer", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ from, files: chosen.map((f) => ({ name: f.name, size: f.size })) }) });
+    if (!r.ok) throw new Error(await r.text());
+    offer = await r.json();
+  } catch (e) { fail(e.message || "Le PC ne répond pas."); return; }
+  $("#code").textContent = offer.code;
+  $("#msg").textContent = "En attente de la réponse sur le PC…";
+  const until = Date.now() + 130000;
+  let state = "pending";
+  while (Date.now() < until) {
+    await new Promise((r) => setTimeout(r, 1000));
+    try { state = (await (await fetch("/drop/offer/" + offer.id, { cache: "no-store" })).json()).state; } catch (_) { continue; }
+    if (state !== "pending") break;
+  }
+  if (state === "refused") { fail("Refusé sur le PC."); return; }
+  if (state !== "ok") { fail("Pas de réponse du PC : recommencer."); return; }
+  // Accepté : envoi, avec la progression.
+  $("#waitText").hidden = true; $("#code").textContent = ""; $("#bar").hidden = false;
+  const fd = new FormData();
+  for (const f of chosen) fd.append("file", f, f.name);
+  const total = chosen.reduce((s, f) => s + f.size, 0);
+  const xhr = new XMLHttpRequest();
+  xhr.open("POST", "/drop/" + offer.id);
+  xhr.upload.onprogress = (e) => { if (e.lengthComputable) { $("#bar").value = e.loaded / e.total; $("#msg").textContent = `Envoi : ${size(Math.min(e.loaded, total))} sur ${size(total)}`; } };
+  xhr.onload = () => {
+    $("#bar").hidden = true;
+    if (xhr.status === 200) { $("#msg").textContent = chosen.length > 1 ? `${chosen.length} fichiers envoyés ✓` : "Fichier envoyé ✓"; $("#again").hidden = false; }
+    else fail(xhr.responseText || "Envoi impossible.");
+  };
+  xhr.onerror = () => fail("Envoi coupé : vérifier le Wi-Fi, puis recommencer.");
+  xhr.send(fd);
+});
+</script>
+</body>
+</html>

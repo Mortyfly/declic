@@ -1,0 +1,33 @@
+{
+  "id": "nanoleaf", "name": "Nanoleaf", "version": "1.0", "author": "Déclic",
+  "description": "Panneaux Nanoleaf : allumer, luminosité, effets.",
+  "glyph": "lightbulb", "color": "#3EB54A",
+  "help": "Jeton : maintenir le bouton marche des panneaux 5 à 7 secondes (la lumière clignote), puis lancer l'étape « Obtenir un jeton (Nanoleaf) » dans les 30 secondes et coller le résultat dans « Jeton ».",
+  "settings": [
+    { "key": "host", "label": "Adresse", "kind": "text", "default": "192.168.1.80" },
+    { "key": "token", "label": "Jeton", "kind": "password" }
+  ],
+  "http": { "base": "http://{{host}}:16021", "every": 5 },
+  "actions": [
+    { "id": "pair", "name": "Obtenir un jeton (Nanoleaf)", "description": "Après un appui long sur le bouton des panneaux : le jeton devient le résultat.", "produces": true,
+      "request": { "method": "POST", "path": "/api/v1/new", "result": "auth_token" } },
+    { "id": "on", "name": "Allumer (Nanoleaf)", "description": "Allume les panneaux.",
+      "request": { "method": "PUT", "path": "/api/v1/{{token}}/state", "body": "{\"on\": {\"value\": true}}" } },
+    { "id": "off", "name": "Éteindre (Nanoleaf)", "description": "Éteint les panneaux.",
+      "request": { "method": "PUT", "path": "/api/v1/{{token}}/state", "body": "{\"on\": {\"value\": false}}" } },
+    { "id": "brightness", "name": "Luminosité (Nanoleaf)", "description": "De 0 à 100 %.", "summary": "{brightness} %",
+      "fields": [ { "key": "brightness", "label": "Luminosité (%)", "kind": "text", "template": true, "default": "60" } ],
+      "request": { "method": "PUT", "path": "/api/v1/{{token}}/state", "body": "{\"brightness\": {\"value\": {{brightness}}}}" } },
+    { "id": "effect", "name": "Effet (Nanoleaf)", "description": "Lance un effet enregistré.", "summary": "{effect}",
+      "fields": [ { "key": "effect", "label": "Effet", "kind": "text", "template": true, "suggest": "effects" } ],
+      "request": { "method": "PUT", "path": "/api/v1/{{token}}/effects", "body": "{\"select\": \"{{effect}}\"}" } }
+  ],
+  "states": [
+    { "id": "on", "name": "Panneaux allumés", "kind": "bool", "onName": "Nanoleaf", "offName": "Nanoleaf", "onColor": "#3EB54A", "glyph": "lightbulb",
+      "poll": { "path": "/api/v1/{{token}}/state/on", "value": "value" },
+      "setOn": { "action": "on" }, "setOff": { "action": "off" } },
+    { "id": "effect", "name": "Effet en cours", "kind": "text", "poll": { "path": "/api/v1/{{token}}/effects/select", "value": "." } }
+  ],
+  "options": { "effects": { "path": "/api/v1/{{token}}/effects/effectsList", "list": "" } },
+  "widgets": [ { "id": "panneaux", "name": "Nanoleaf", "kind": "toggle", "state": "on", "glyph": "lightbulb" } ]
+}

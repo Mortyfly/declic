@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Paquet Microsoft Store de Déclic. Le workflow « Publier une version »
+  remplace 0.0.0.0 par le numéro publié (ex. 0.21.0 → 0.21.0.0).
+  Identité : valeurs de Partner Center › Gestion des produits › Identité du produit.
+-->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap uap3 desktop rescap">
+
+  <Identity
+    Name="MortyFly.Dclic"
+    Publisher="CN=A4AB3F2B-1026-4598-B558-D2CD2CA4F72C"
+    Version="0.0.0.0"
+    ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>Déclic</DisplayName>
+    <PublisherDisplayName>MortyFly</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+    <Description>Raccourcis pour Windows, avec la télécommande du téléphone.</Description>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="fr-FR" />
+    <Resource Language="en-US" />
+  </Resources>
+
+  <Applications>
+    <Application Id="Declic" Executable="Declic.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="Déclic"
+        Description="Raccourcis pour Windows, avec la télécommande du téléphone."
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" />
+      </uap:VisualElements>
+      <Extensions>
+        <!-- Alias « Declic.exe » : chemin stable pour les icônes de raccourcis
+             du Bureau (le dossier du paquet change à chaque mise à jour). -->
+        <uap3:Extension Category="windows.appExecutionAlias" Executable="Declic.exe" EntryPoint="Windows.FullTrustApplication">
+          <uap3:AppExecutionAlias>
+            <desktop:ExecutionAlias Alias="Declic.exe" />
+          </uap3:AppExecutionAlias>
+        </uap3:Extension>
+        <!-- Fichiers .declic (raccourcis partagés) : double-clic pour les
+             importer. -->
+        <uap3:Extension Category="windows.fileTypeAssociation">
+          <uap3:FileTypeAssociation Name="declic" Parameters="import &quot;%1&quot;">
+            <uap:DisplayName>Raccourci Déclic</uap:DisplayName>
+            <uap:Logo>Assets\StoreLogo.png</uap:Logo>
+            <uap:SupportedFileTypes>
+              <uap:FileType>.declic</uap:FileType>
+            </uap:SupportedFileTypes>
+          </uap3:FileTypeAssociation>
+        </uap3:Extension>
+        <!-- Lancement à l'ouverture de session, réglable dans Paramètres ›
+             Applications › Démarrage. -->
+        <desktop:Extension Category="windows.startupTask" Executable="Declic.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="DeclicStartup" Enabled="true" DisplayName="Déclic" />
+        </desktop:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <Capability Name="internetClient" />
+    <Capability Name="privateNetworkClientServer" />
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

@@ -1,0 +1,195 @@
+DÉCLIC (bêta) — Raccourcis pour Windows + pont téléphone
+========================================================
+
+Un seul fichier, Declic.exe, sans installation ni compte. Rien ne passe par
+Internet : le PC et le téléphone se parlent sur le Wi-Fi de la maison.
+
+
+EN 3 ÉTAPES
+-----------
+1. Ranger Declic.exe dans un dossier (par exemple Documents\Declic) et
+   double-cliquer dessus. Windows prévient : « Informations
+   complémentaires » › « Exécuter quand même ».
+2. L'assistant demande ce qui servirait et installe les raccourcis qui
+   vont avec. Pour le téléphone : viser le QR code avec l'appareil photo,
+   Déclic voit tout de suite quand le téléphone est relié.
+3. À essayer : Ctrl+Alt+Espace (recherche), clic droit sur une image ›
+   Déclic, ou « Envoyer au PC » sur le téléphone.
+
+Un souci, ou envie de tout reprendre ? Réglages › Avancé › « Repartir de
+zéro ».
+In English? Déclic follows the Windows language; Settings › General ›
+Language.
+
+
+1. INSTALLER
+------------
+- Extraire le .zip (clic droit › Extraire tout), puis ranger Declic.exe
+  dans un dossier fixe. Pas de lancement depuis le .zip : les icônes et
+  le menu clic droit pointent vers son emplacement.
+- Le pare-feu demande l'accès au réseau : cocher « Réseaux privés ». C'est
+  ce qui permet au téléphone de joindre le PC.
+- Fermer la fenêtre ne quitte pas Déclic : il reste près de l'horloge
+  (petit pointeur orange). Clic droit dessus pour le menu et « Quitter
+  Déclic ».
+- UN SEUL Declic.exe sur le PC. Si une ancienne version tourne encore, la
+  nouvelle la ferme, prend sa place et indique où se trouve l'ancien
+  fichier à supprimer.
+
+
+2. METTRE À JOUR
+----------------
+Réglages › Mises à jour › « Installer ». Déclic télécharge la nouvelle
+version, vérifie qu'elle est intacte, remplace Declic.exe et redémarre.
+Raccourcis et réglages ne bougent pas (ils sont dans %APPDATA%\Declic).
+Déclic prévient aussi tout seul quand une version sort, et montre ses
+nouveautés après l'installation.
+
+Depuis la 0.8.1 ou avant : une dernière fois à la main. Quitter Déclic,
+remplacer Declic.exe au même endroit, le relancer.
+
+
+3. LES BASES
+------------
+- ACCUEIL : un clic sur une touche lance le raccourci. Des pages comme
+  sur un Stream Deck : « Favoris » d'abord, puis les pages personnelles.
+- RECHERCHE : Ctrl+Alt+Espace, depuis n'importe où (ou la touche Windows
+  seule, à activer dans la page Recherche). Elle s'ouvre sur les Favoris ;
+  Tab pour changer de page. Quelques lettres suffisent : applis, fichiers,
+  raccourcis Déclic, réglages de Windows, calculs (12*4,5 ou
+  « 10 km en miles »), recherche web. Entrée ouvre, Ctrl+Entrée ouvre
+  l'emplacement du fichier, Ctrl+Maj+Entrée lance en administrateur,
+  Tab (ou →) montre toutes les actions, le clic droit affiche le vrai
+  menu de Windows. « f mot » ne cherche que les fichiers, « cb mot » dans
+  le presse-papier, « yt mot » sur YouTube. Autres disques (D:, disque
+  externe) : page Recherche › Disques entiers.
+- RACCOURCIS : chaque raccourci enchaîne des étapes de haut en bas. Le
+  résultat d'une étape passe à la suivante avec {{résultat}}.
+- GALERIE : des modèles prêts à l'emploi, à ajouter en un clic puis à
+  modifier.
+- CLIC DROIT : un raccourci peut apparaître dans le menu clic droit des
+  fichiers (images, PDF, documents…) : Images → PDF, assembler des PDF,
+  Word → PDF, convertir en PNG, copier le texte…
+- PAGES ET WIDGETS : chaque page de l'Accueil choisit ses colonnes et
+  mélange touches et widgets (lecture en cours, performances du PC,
+  volume, mélangeur, OBS, minuteur, météo, réseau, applis récentes,
+  batteries des souris, claviers et casques…), de 1 à 12 colonnes sur 1
+  à 4 rangées. « Modifier la page » pour ranger, régler, exporter. Clic
+  droit sur un widget : couleur de son écran. Les pages se
+  retrouvent sur le téléphone : balayer pour changer, appui long pour
+  ranger, bouton plein écran pour n'avoir que les touches (l'écran
+  reste allumé).
+- À LA CARTE : Réglages › Fonctionnalités masque ce qui ne sert pas.
+- BOUTONS À ÉTATS : une touche qui montre l'état (Wi-Fi, langue du
+  clavier, micro, son, lecture, OBS, ou des états à soi) et change
+  d'apparence avec, sur le PC comme sur le téléphone. Section « Bouton à
+  états » d'un raccourci, ou Galerie › Boutons à états. Images, emoji et
+  texte possibles sur toutes les touches (clic sur l'icône du raccourci).
+- CONNEXIONS : Déclic pilote d'autres applis : OBS Studio, Home
+  Assistant, Philips Hue, Elgato, Nanoleaf, WLED, Shelly, Govee, VLC,
+  Steam, Voicemeeter. Leurs actions sont des étapes de raccourci, leurs
+  événements des automatisations. D'autres s'ajoutent avec un fichier
+  .declicplugin (glisser dans Déclic).
+- RANGEMENT : plusieurs dossiers, chacun ses règles (type, nom, âge,
+  taille), avec aperçu et annulation. Rien n'est jamais supprimé.
+- AUTOMATISMES : un raccourci peut se lancer tout seul (démarrage, heure,
+  appli ouverte, appareil Bluetooth ou USB branché, Wi-Fi, secteur ou
+  batterie, verrouillage, lien copié, fichier arrivé dans un dossier,
+  adresse web appelée…).
+- ABRÉVIATIONS : « ;adr » tapé n'importe où devient l'adresse complète.
+  Onglet Abréviations : les abréviations personnelles, et des idées en un
+  clic.
+- TEXTE SÉLECTIONNÉ : sélectionner un texte, puis Ctrl+Alt+X :
+  majuscules, nettoyer, traduire, chercher, envoyer au téléphone…
+- CORBEILLE : un raccourci supprimé se récupère pendant 30 jours.
+- CLIC, LA MASCOTTE : de temps en temps, Clic se balade sur les touches
+  et les cartes, grimpe, fait des tractions, fait la sieste quand rien
+  ne bouge et réagit aux raccourcis lancés. Il s'écarte de ce qui se
+  clique, part dès qu'on tape, et s'attrape pour le lancer. Pendant ses
+  balades, sa place à côté du nom de l'appli reste vide. Réglages ›
+  Apparence › Clic, la mascotte : Jamais, Parfois, Souvent ou Toujours
+  (il reste alors en permanence et passe d'un bloc à l'autre), ou
+  immobile. Sur le téléphone : Réglages › Clic, la mascotte (option
+  « Ne dort jamais » pour qu'il bouge sans arrêt). Dans le mini-lanceur,
+  il se perche au bout de la barre de recherche (réglage à part :
+  Jamais, Discret ou Vivant).
+- Autres façons de lancer : raccourci clavier, icône Windows (bureau, menu
+  Démarrer, barre des tâches), menu de l'icône près de l'horloge,
+  téléphone.
+
+
+4. TÉLÉPHONE (IPHONE OU ANDROID)
+--------------------------------
+- Onglet Téléphone : scanner le QR code avec l'appareil photo, puis
+  ajouter la télécommande à l'écran d'accueil (iPhone : Safari › Partager
+  › « Sur l'écran d'accueil » ; Android : Chrome › ⋮ › « Ajouter à l'écran
+  d'accueil »). Au programme : envoyer photos et fichiers au PC, scanner
+  un document en PDF, recevoir ce que le PC envoie, lancer les raccourcis,
+  presse-papier partagé, éteindre ou mettre en veille le PC.
+- PLUSIEURS PC : toucher le nom du PC en haut de la télécommande ›
+  « Ajouter un PC ». Sur l'autre PC, une fenêtre affiche un code : vérifier
+  qu'il est identique, puis autoriser.
+- La télécommande joint le PC par son nom (declic-nom-du-pc.local) : elle
+  continue de marcher quand la box change l'adresse du PC.
+- iPhone, encore plus vite : télécommande › Réglages › « Partager d'un
+  geste » : trois raccourcis à créer une fois dans l'appli Raccourcis
+  (Envoyer au PC depuis Partager, comme AirDrop ; presse-papier dans les
+  deux sens). Ensuite : Toucher le dos ou bouton Action.
+- Notifications sur le téléphone (facultatif) : télécommande › Réglages ›
+  Notifications › « Activer sur ce téléphone ». Sur iPhone, ajouter la page
+  « Déclic Notifs » à l'écran d'accueil, l'ouvrir de là et toucher
+  « Activer ». Son icône peut ensuite aller sur une page masquée de l'écran
+  d'accueil : les notifications arrivent quand même, même hors de la
+  maison. Messages chiffrés, sans compte. (L'appli ntfy reste possible.)
+
+
+5. SI QUELQUE CHOSE NE MARCHE PAS
+---------------------------------
+- Téléphone « PC injoignable » : même Wi-Fi ? Déclic lancé ? Réseau Wi-Fi
+  du PC en « Privé » (Paramètres › Réseau et Internet › Wi-Fi › le réseau
+  utilisé) ?
+- Une icône ne fait rien : raccourci › « Icône Windows créée » › « Tester
+  l'icône ». Voir aussi Réglages › Diagnostic › Dernières exécutions.
+- Raccourci clavier refusé : la combinaison est prise par Windows ou une
+  autre appli, en choisir une autre.
+- Une abréviation ne se remplace pas : elle doit être tapée d'un trait
+  (pas de clic entre deux lettres). Les applis lancées en administrateur
+  ne laissent pas Déclic écrire dedans.
+- SIGNALER UN PROBLÈME : Réglages › Diagnostic › « Signaler un problème »
+  crée un rapport (journal, réglages SANS le jeton ni les mots de passe,
+  liste des raccourcis), à envoyer avec quelques mots sur ce qui s'est
+  passé, sur https://github.com/Mortyfly/declic-versions/issues (lien
+  aussi dans Réglages › Avancé › À propos). Déclic est un projet
+  personnel, gratuit, en bêta et sans garantie : les réponses peuvent
+  prendre un peu de temps.
+
+
+6. VIE PRIVÉE
+-------------
+Déclic ne crée aucun compte et n'envoie rien à personne. Exceptions, et
+seulement en cas d'utilisation : les notifications vers le téléphone
+(chiffrées, acheminées par le service d'Apple ou de Google sans pouvoir y
+être lues ; ou par ntfy.sh si ntfy est réglé), la
+météo (open-meteo.com), l'adresse IP publique (ipify.org), les requêtes
+web ajoutées dans un raccourci, les connexions activées (elles ne
+joignent que l'adresse de leurs réglages ; Govee passe par son service en
+ligne), et la recherche de mises à jour (GitHub).
+La recherche de fichiers garde seulement les noms des fichiers, en
+mémoire, sur le PC.
+
+
+7. RETIRER DÉCLIC
+-----------------
+Réglages › Avancé › « Retirer Déclic de ce PC » : démarrage avec Windows,
+entrée du menu Démarrer, « Envoyer vers », menus clic droit et icônes des
+raccourcis sont retirés, une sauvegarde est faite (Documents › Déclic -
+sauvegardes), puis Déclic se ferme et ouvre son dossier : supprimer
+Declic.exe pour terminer. En option, réglages et raccourcis partent à la
+corbeille (sinon ils restent dans %APPDATA%\Declic). Les fichiers reçus
+du téléphone ne bougent pas.
+
+
+Nouveautés de chaque version : NOUVEAUTES.txt.
+Licence : Déclic est un logiciel libre sous GNU GPL v3 (ou toute version
+ultérieure). Il intègre d'autres logiciels libres (pdfcpu, go-webview2,
+Fluent UI System Icons…), voir LICENCES-TIERS.txt.

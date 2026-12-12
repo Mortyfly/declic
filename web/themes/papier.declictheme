@@ -1,0 +1,16 @@
+{
+  "id": "papier",
+  "name": "Papier",
+  "author": "Déclic",
+  "version": "1.0",
+  "description": "Crème et brun, doux pour les yeux.",
+  "base": "light",
+  "colors": {
+    "accent": "#a0522d",
+    "background": "#f4ecd8",
+    "surface": "#fbf6ea",
+    "text": "#3b2f20",
+    "muted": "#76664f",
+    "line": "#e3d6bb"
+  }
+}

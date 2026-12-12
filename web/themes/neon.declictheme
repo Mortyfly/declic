@@ -1,0 +1,17 @@
+{
+  "id": "neon",
+  "name": "Néon",
+  "author": "Déclic",
+  "version": "1.0",
+  "description": "Violet sombre et rose vif, pour le stream.",
+  "base": "dark",
+  "colors": {
+    "accent": "#ff4fd8",
+    "background": "#1a1028",
+    "surface": "#251739",
+    "text": "#f5e9ff",
+    "muted": "#b9a3d6",
+    "line": "#3a2754"
+  },
+  "radius": 12
+}

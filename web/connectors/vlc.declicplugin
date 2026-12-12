@@ -1,0 +1,37 @@
+{
+  "id": "vlc", "name": "VLC", "version": "1.0", "author": "Déclic",
+  "description": "Lecture, pause, piste suivante, volume et plein écran dans VLC.",
+  "glyph": "play", "color": "#FF8800",
+  "help": "Dans VLC : Outils › Préférences › Afficher les paramètres « Tous » › Interface › Interfaces principales : cocher « Web » ; puis Interfaces principales › Lua : choisir un mot de passe. Redémarrer VLC.",
+  "settings": [
+    { "key": "host", "label": "Adresse", "kind": "text", "default": "127.0.0.1:8080" },
+    { "key": "password", "label": "Mot de passe Lua de VLC", "kind": "password" }
+  ],
+  "http": { "base": "http://{{host}}", "basicUser": "", "basicPass": "{{password}}", "every": 2 },
+  "actions": [
+    { "id": "pause", "name": "Lecture / pause (VLC)", "description": "Met en pause ou reprend.", "request": { "path": "/requests/status.json?command=pl_pause" } },
+    { "id": "next", "name": "Suivant (VLC)", "description": "Élément suivant de la liste de lecture.", "request": { "path": "/requests/status.json?command=pl_next" } },
+    { "id": "previous", "name": "Précédent (VLC)", "description": "Élément précédent.", "request": { "path": "/requests/status.json?command=pl_previous" } },
+    { "id": "stop", "name": "Arrêter (VLC)", "description": "Arrête la lecture.", "request": { "path": "/requests/status.json?command=pl_stop" } },
+    { "id": "fullscreen", "name": "Plein écran (VLC)", "description": "Passe en plein écran, ou en sort.", "request": { "path": "/requests/status.json?command=fullscreen" } },
+    { "id": "volume", "name": "Volume (VLC)", "description": "De 0 à 512 (256 = 100 %), ou +20, -20.", "summary": "{val}",
+      "fields": [ { "key": "val", "label": "Volume", "kind": "text", "template": true, "default": "+20" } ],
+      "request": { "path": "/requests/status.json?command=volume&val={{val}}" } },
+    { "id": "seek", "name": "Avancer ou reculer (VLC)", "description": "Par exemple +10 ou -10 (secondes).", "summary": "{val}",
+      "fields": [ { "key": "val", "label": "Décalage (secondes)", "kind": "text", "template": true, "default": "+10" } ],
+      "request": { "path": "/requests/status.json?command=seek&val={{val}}" } },
+    { "id": "title", "name": "Titre en cours (VLC)", "description": "Le titre ou le nom du fichier lu.", "produces": true,
+      "request": { "path": "/requests/status.json", "result": "information.category.meta.filename" } }
+  ],
+  "states": [
+    { "id": "playing", "name": "En lecture", "kind": "bool", "onName": "Pause", "offName": "Lecture", "onColor": "#FF8800", "glyph": "play",
+      "poll": { "path": "/requests/status.json", "value": "state", "on": "playing" },
+      "setOn": { "action": "pause" }, "setOff": { "action": "pause" } },
+    { "id": "file", "name": "Fichier lu", "kind": "text", "poll": { "path": "/requests/status.json", "value": "information.category.meta.filename" } }
+  ],
+  "widgets": [
+    { "id": "lecture", "name": "VLC", "kind": "buttons", "glyph": "play",
+      "buttons": [ { "label": "⏮", "action": "previous" }, { "label": "⏯", "action": "pause" }, { "label": "⏭", "action": "next" } ] },
+    { "id": "fichier", "name": "VLC lit", "kind": "value", "state": "file" }
+  ]
+}

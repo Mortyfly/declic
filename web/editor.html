@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="declic-secret" content="{{SECRET}}">
+<title>Déclic</title>
+<link rel="icon" href="/static/icon-64.png?v=2">
+<link rel="stylesheet" href="/static/editor.css">
+<link rel="stylesheet" href="/static/console.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" aria-label="Navigation">
+    <div class="brand"><img src="/static/icon-64.png" alt="" width="28" height="28"><span>Déclic</span></div>
+    <button class="navitem" data-tab="launcher" aria-current="page"><span class="ico" aria-hidden="true">&#xE80F;</span><span>Accueil</span></button>
+    <div class="nav-group"><span>Créer</span></div>
+    <button class="navitem" data-tab="shortcuts"><span class="ico" aria-hidden="true">&#xE945;</span><span>Raccourcis</span></button>
+    <button class="navitem" data-tab="automations"><span class="ico" aria-hidden="true">&#xE916;</span><span>Automatisations</span></button>
+    <button class="navitem" data-tab="gallery"><span class="ico" aria-hidden="true">&#xE734;</span><span>Galerie</span></button>
+    <div class="nav-group"><span>Outils</span></div>
+    <button class="navitem" data-tab="search"><span class="ico" aria-hidden="true">&#xE721;</span><span>Recherche</span></button>
+    <button class="navitem" data-tab="clipboard"><span class="ico" aria-hidden="true">&#xE77F;</span><span>Presse-papier</span></button>
+    <button class="navitem" data-tab="abbrevs"><span class="ico" aria-hidden="true">&#xE765;</span><span>Abréviations</span></button>
+    <button class="navitem" data-tab="sort"><span class="ico" aria-hidden="true">&#xE896;</span><span>Rangement</span></button>
+    <div class="nav-group"><span>Appareils</span></div>
+    <button class="navitem" data-tab="bridge"><span class="ico" aria-hidden="true">&#xE8EA;</span><span>Téléphone</span></button>
+    <button class="navitem" data-tab="share"><span class="ico" aria-hidden="true">&#xE72D;</span><span>Partage</span></button>
+    <button class="navitem" data-tab="connections"><span class="ico" aria-hidden="true">&#xE71B;</span><span>Connexions</span></button>
+    <div class="nav-spacer"></div>
+    <button class="nav-drop" id="navDrop" title="Glisser des fichiers ici (ou n'importe où) pour les envoyer au téléphone. Clic pour les choisir."><span class="ico" aria-hidden="true">&#xE8EA;</span><span>Glisser ici<br>→ téléphone</span></button>
+    <button class="navitem" data-tab="settings"><span class="ico" aria-hidden="true">&#xE713;</span><span>Réglages</span></button>
+    <button class="nav-status" id="navStatus" data-tab="bridge" title="État de la connexion au téléphone"></button>
+  </nav>
+
+  <div class="main">
+    <div class="banner" id="banner" hidden></div>
+    <div class="save-state" id="saveState" aria-live="polite"></div>
+
+    <section class="view" id="view-launcher"></section>
+    <section class="view" id="view-shortcuts" hidden>
+      <aside class="library">
+        <div class="library-head">
+          <input type="search" id="search" placeholder="Rechercher" aria-label="Rechercher un raccourci">
+          <button class="btn primary" id="newShortcut" title="Nouveau raccourci (Ctrl+N)">Nouveau</button>
+          <button class="icon-btn" id="importBtn" title="Importer un fichier .declic" aria-label="Importer un fichier .declic">&#xE8B5;</button>
+        </div>
+        <div class="lib-filters" id="libFilters" role="toolbar" aria-label="Filtres"></div>
+        <div class="keys" id="keys"></div>
+        <div class="library-hint"><span>Clic pour modifier, double-clic pour lancer. Glisser pour réordonner.</span>
+          <button class="btn small ghost" id="trashBtn" hidden><span class="ico" aria-hidden="true">&#xE74D;</span><span id="trashLabel">Corbeille</span></button></div>
+      </aside>
+      <div class="editor" id="editor"></div>
+    </section>
+    <section class="view" id="view-automations" hidden></section>
+    <section class="view" id="view-search" hidden></section>
+    <section class="view" id="view-share" hidden></section>
+    <section class="view" id="view-connections" hidden></section>
+    <section class="view" id="view-gallery" hidden></section>
+    <section class="view" id="view-bridge" hidden></section>
+    <section class="view" id="view-clipboard" hidden></section>
+    <section class="view" id="view-abbrevs" hidden></section>
+    <section class="view" id="view-sort" hidden></section>
+    <section class="view" id="view-settings" hidden></section>
+  </div>
+</div>
+
+<div class="varbar" id="varbar" hidden></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<dialog id="dialog"></dialog>
+<div class="onboarding" id="onboarding" hidden></div>
+<div class="dropveil" id="dropveil" hidden><div><span class="ico" aria-hidden="true">&#xE8EA;</span><span>Lâche pour envoyer au téléphone<small>Un fichier .declic est importé comme raccourci.</small></span></div></div>
+
+<script src="/static/mascot.js"></script>
+<script src="/static/mascot-roam.js"></script>
+<script src="/static/qrcode.js"></script>
+<script src="/static/editor.js"></script>
+<script src="/static/editor2.js"></script>
+<script src="/static/editor4.js"></script>
+<script src="/static/editor3.js"></script>
+<script src="/static/editor5.js"></script>
+<script src="/static/editor6.js"></script>
+<script src="/static/editor7.js"></script>
+<script src="/static/editor8.js"></script>
+<script src="/static/editor9.js"></script>
+<script src="/static/editor10.js"></script>
+<script src="/static/editor11.js"></script>
+<script src="/static/editor12.js"></script>
+<script src="/static/editor13.js"></script>
+<script src="/static/editor14.js"></script>
+<script src="/static/editor15.js"></script>
+</body>
+</html>

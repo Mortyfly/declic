@@ -1,0 +1,181 @@
+# Créer une connexion pour Déclic
+
+Une connexion permet à Déclic de piloter une appli ou un appareil : ses
+**actions** deviennent des étapes de raccourci, ses **états** des variables
+(`{{id.état}}`) et des boutons à états, ses **widgets** des cases de
+l'Accueil et du téléphone.
+
+Une connexion « web » est **un seul fichier JSON** (`.declicplugin`), sans
+programme : Déclic envoie les requêtes qu'il décrit, uniquement à l'adresse
+indiquée dans ses réglages. Elle convient à toute appli qui a une API HTTP
+locale ou en ligne : Home Assistant, WLED, Shelly, Elgato, VLC, Philips Hue…
+
+## Essayer
+
+1. Réglages › Avancé › **Mode développeur**.
+2. Page Connexions › « Essayer un manifeste » : coller le JSON, « Vérifier »,
+   puis « Installer ».
+3. Activer la connexion, remplir ses réglages, puis « Outils développeur » :
+   choisir une action, ses paramètres, « Essayer ». La réponse brute et le
+   journal (états, erreurs) s'affichent.
+4. Partager : le fichier `.declicplugin` s'installe par glisser-déposer dans
+   Déclic, ou par « Importer une connexion ».
+
+## Le manifeste
+
+```json
+{
+  "id": "ma-lampe",
+  "name": "Ma lampe",
+  "version": "1.0",
+  "author": "Pseudo",
+  "description": "Ce que fait la connexion, en une phrase.",
+  "glyph": "bolt",
+  "color": "#FF9500",
+  "help": "Comment préparer l'appli (activer l'API, trouver l'adresse…).",
+  "settings": [ … ],
+  "http": { … },
+  "actions": [ … ],
+  "states": [ … ],
+  "options": { … },
+  "widgets": [ … ],
+  "launcher": [ … ]
+}
+```
+
+- `id` : minuscules, chiffres, tirets (2 à 30). Une action `power` devient
+  l'étape `ma-lampe.power`, un état `on` la variable `{{ma-lampe.on}}`.
+- `glyph` : une icône de Déclic (bolt, play, mic, wifi, video, home…).
+
+### Réglages
+
+```json
+"settings": [
+  { "key": "host", "label": "Adresse", "kind": "text", "default": "192.168.1.50" },
+  { "key": "token", "label": "Jeton", "kind": "password", "help": "Profil › Jetons." }
+]
+```
+
+`kind` : `text`, `number`, `password` (chiffré pour le compte Windows,
+jamais réaffiché). Chaque réglage s'utilise ensuite comme `{{host}}`,
+`{{token}}`.
+
+### Adresse de l'appli
+
+```json
+"http": {
+  "base": "http://{{host}}:8123",
+  "headers": { "Authorization": "Bearer {{token}}" },
+  "timeout": 5,
+  "every": 5,
+  "check": "/api/",
+  "insecure": false
+}
+```
+
+- `base` : seule adresse contactée (http ou https). Une requête ne peut pas
+  sortir de cette adresse.
+- `every` : relecture des états, en secondes. `check` : chemin lu pour
+  savoir si l'appli répond quand la connexion n'a pas d'état.
+- `insecure: true` : accepte un certificat auto-signé (appareil du réseau
+  local).
+
+### Actions
+
+```json
+{ "id": "toggle", "name": "Basculer une lumière", "description": "…",
+  "summary": "{entity}",
+  "fields": [ { "key": "entity", "label": "Lumière", "kind": "text", "template": true, "suggest": "lights" } ],
+  "request": { "method": "POST", "path": "/api/services/light/toggle",
+               "body": "{\"entity_id\": \"{{entity}}\"}", "result": "0.entity_id" },
+  "produces": true }
+```
+
+- Champs : `text`, `textarea`, `number`, `select` (avec `options`), `bool`.
+  `template: true` accepte les variables du raccourci ; `suggest` propose une
+  liste lue dans l'appli (voir `options`).
+- `request.path` et `body` reçoivent `{{champ}}` et `{{réglage}}`.
+  Dans un corps JSON, `"{{x}}"` entre guillemets reçoit le texte échappé ;
+  hors guillemets, `{{x}}` donne un nombre, `true`, `false` ou un texte entre
+  guillemets.
+- `result` : chemin JSON de la valeur rendue (`data.0.name`, `[].id` pour une
+  liste) ; sans `result`, le texte de la réponse. Avec `produces: true`, il
+  devient `{{résultat}}`.
+
+### États
+
+```json
+{ "id": "on", "name": "Lumière allumée", "kind": "bool",
+  "poll": { "path": "/api/states/{{entity}}", "value": "state", "on": "on" },
+  "onName": "Allumée", "offName": "Éteinte", "onColor": "#FFCC00", "glyph": "bolt",
+  "setOn": { "action": "toggle" }, "setOff": { "action": "toggle" } }
+```
+
+- `kind` : `bool` (oui / non) ou `text`.
+- `poll.value` : chemin JSON ; `poll.on` : la valeur qui veut dire « oui »
+  (sinon true, on, 1, yes).
+- Avec `setOn` / `setOff`, l'état devient une source de **bouton à états**.
+
+### Listes de choix
+
+```json
+"options": { "lights": { "path": "/api/states", "list": "[].entity_id" } }
+```
+
+### Widgets
+
+Déclic dessine les widgets (aucun code d'affichage) :
+
+```json
+"widgets": [
+  { "id": "lampe", "name": "Salon", "kind": "toggle", "state": "on" },
+  { "id": "temp", "name": "Température", "kind": "value", "state": "temp", "unit": "°C" },
+  { "id": "scenes", "name": "Ambiances", "kind": "buttons",
+    "buttons": [ { "label": "Film", "action": "scene", "params": { "scene": "film" } } ] }
+]
+```
+
+- `toggle` : un état `bool` et ses `setOn` / `setOff`.
+- `value` : la valeur d'un état.
+- `buttons` : chaque bouton appelle une action avec ses paramètres.
+
+Les widgets s'ajoutent dans Accueil › Modifier la page › Ajouter un widget,
+et apparaissent aussi sur le téléphone.
+
+### Mini-lanceur
+
+Un mot-clé dans la recherche (Ctrl+Espace) appelle une action ; la réponse
+s'affiche dans le mini-lanceur, prête à copier ou à coller :
+
+```json
+"launcher": [
+  { "id": "ask", "keyword": "ia", "name": "Demander à l'IA",
+    "hint": "« ia » puis la question, puis Entrée",
+    "action": "ask", "param": "prompt", "mode": "answer" },
+  { "id": "find", "keyword": "wiki", "name": "Wikipédia",
+    "action": "search", "param": "q", "mode": "list",
+    "list": { "title": "title", "sub": "description", "url": "url" } }
+]
+```
+
+- `keyword` : le mot tapé en premier (« ia comment ça va ») ; le reste de la
+  saisie devient le champ `param` de l'action.
+- `mode: "answer"` : le résultat de l'action (`result`) est affiché en texte.
+  Entrée copie, Ctrl+Entrée colle dans l'appli d'avant.
+- `mode: "list"` : le résultat est un tableau JSON ; `list` dit quels champs
+  donnent le titre, la ligne du dessous, l'adresse (http/https seulement) ou le
+  texte à copier.
+- Le mot-clé n'est actif que si la connexion est activée. La liste des mots-clés
+  est visible dans Réglages › Recherche.
+
+La connexion « Assistant IA » (`ia`) fournie avec Déclic en est un exemple
+complet : OpenAI, Mistral ou Ollama (à installer soi-même), avec l'adresse et la clé en réglages.
+
+## Bonnes pratiques
+
+- Textes en français, impersonnels (« Choisir la lumière », pas « Choisis »).
+- Une erreur claire vaut mieux qu'un silence : Déclic affiche le code et le
+  début de la réponse de l'appli.
+- Ne jamais mettre de jeton dans le fichier : un réglage `password`.
+
+L'exemple `exemple.declicplugin` (ruban WLED) montre tout cela.

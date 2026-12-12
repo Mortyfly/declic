@@ -1,0 +1,16 @@
+{
+  "id": "foret",
+  "name": "Forêt",
+  "author": "Déclic",
+  "version": "1.0",
+  "description": "Vert sombre, reposant.",
+  "base": "dark",
+  "colors": {
+    "accent": "#4cc38a",
+    "background": "#122019",
+    "surface": "#1b2b22",
+    "text": "#e6f2ea",
+    "muted": "#9db8a6",
+    "line": "#2a4033"
+  }
+}

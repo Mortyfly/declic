@@ -1,0 +1,32 @@
+{
+  "id": "govee", "name": "Govee", "version": "1.0", "author": "Déclic",
+  "description": "Lampes et rubans Govee, par la clé API Govee (en ligne).",
+  "glyph": "lightbulb", "color": "#E31B23",
+  "help": "Clé API : appli Govee › Profil › roue dentée › « Apply for API Key » (reçue par e-mail). Appareil et modèle : étape « Lister les appareils (Govee) », ou la liste proposée dans les champs.",
+  "settings": [
+    { "key": "key", "label": "Clé API Govee", "kind": "password" },
+    { "key": "device", "label": "Appareil (adresse MAC)", "kind": "text", "help": "Par exemple AB:CD:EF:12:34:56:78:90." },
+    { "key": "model", "label": "Modèle", "kind": "text", "help": "Par exemple H6159." }
+  ],
+  "http": { "base": "https://developer-api.govee.com", "headers": { "Govee-API-Key": "{{key}}" }, "every": 60, "check": "/v1/devices" },
+  "actions": [
+    { "id": "devices", "name": "Lister les appareils (Govee)", "description": "Les appareils du compte, avec leur modèle.", "produces": true,
+      "request": { "path": "/v1/devices", "result": "data.devices" } },
+    { "id": "power", "name": "Allumer ou éteindre (Govee)", "description": "L'appareil des réglages.", "summary": "{on}",
+      "fields": [ { "key": "on", "label": "Action", "kind": "select", "default": "on", "options": [ { "value": "on", "label": "Allumer" }, { "value": "off", "label": "Éteindre" } ] } ],
+      "request": { "method": "PUT", "path": "/v1/devices/control", "body": "{\"device\": \"{{device}}\", \"model\": \"{{model}}\", \"cmd\": {\"name\": \"turn\", \"value\": \"{{on}}\"}}" } },
+    { "id": "brightness", "name": "Luminosité (Govee)", "description": "De 1 à 100 %.", "summary": "{bri} %",
+      "fields": [ { "key": "bri", "label": "Luminosité (%)", "kind": "text", "template": true, "default": "60" } ],
+      "request": { "method": "PUT", "path": "/v1/devices/control", "body": "{\"device\": \"{{device}}\", \"model\": \"{{model}}\", \"cmd\": {\"name\": \"brightness\", \"value\": {{bri}}}}" } },
+    { "id": "color", "name": "Couleur (Govee)", "description": "Rouge, vert, bleu, de 0 à 255.", "summary": "{r} {g} {b}",
+      "fields": [ { "key": "r", "label": "Rouge", "kind": "text", "template": true, "default": "255" },
+                  { "key": "g", "label": "Vert", "kind": "text", "template": true, "default": "120" },
+                  { "key": "b", "label": "Bleu", "kind": "text", "template": true, "default": "0" } ],
+      "request": { "method": "PUT", "path": "/v1/devices/control", "body": "{\"device\": \"{{device}}\", \"model\": \"{{model}}\", \"cmd\": {\"name\": \"color\", \"value\": {\"r\": {{r}}, \"g\": {{g}}, \"b\": {{b}}}}}" } }
+  ],
+  "states": [],
+  "widgets": [
+    { "id": "lampe", "name": "Govee", "kind": "buttons",
+      "buttons": [ { "label": "Allumer", "action": "power", "params": { "on": "on" } }, { "label": "Éteindre", "action": "power", "params": { "on": "off" } } ] }
+  ]
+}

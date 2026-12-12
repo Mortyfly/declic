@@ -1,0 +1,33 @@
+{
+  "id": "elgato", "name": "Elgato Key Light", "version": "1.0", "author": "Déclic",
+  "description": "Allumer, éteindre et régler une lampe Elgato (Key Light, Ring Light…).",
+  "glyph": "lightbulb", "color": "#1D1D1F",
+  "help": "Dans Elgato Control Center : roue dentée de la lampe › Paramètres, noter son adresse IP.",
+  "settings": [ { "key": "host", "label": "Adresse de la lampe", "kind": "text", "default": "192.168.1.60", "help": "L'adresse IP (le port 9123 est ajouté)." } ],
+  "http": { "base": "http://{{host}}:9123", "every": 4 },
+  "actions": [
+    { "id": "on", "name": "Allumer la lampe", "description": "Allume la lampe Elgato.",
+      "request": { "method": "PUT", "path": "/elgato/lights", "body": "{\"numberOfLights\": 1, \"lights\": [{\"on\": 1}]}" } },
+    { "id": "off", "name": "Éteindre la lampe", "description": "Éteint la lampe Elgato.",
+      "request": { "method": "PUT", "path": "/elgato/lights", "body": "{\"numberOfLights\": 1, \"lights\": [{\"on\": 0}]}" } },
+    { "id": "brightness", "name": "Luminosité de la lampe", "description": "De 3 à 100 %.", "summary": "{brightness} %",
+      "fields": [ { "key": "brightness", "label": "Luminosité (%)", "kind": "text", "template": true, "default": "50" } ],
+      "request": { "method": "PUT", "path": "/elgato/lights", "body": "{\"numberOfLights\": 1, \"lights\": [{\"on\": 1, \"brightness\": {{brightness}}}]}" } },
+    { "id": "temperature", "name": "Couleur de la lumière", "description": "De 143 (froide) à 344 (chaude).", "summary": "{temperature}",
+      "fields": [ { "key": "temperature", "label": "Température (143 froide à 344 chaude)", "kind": "text", "template": true, "default": "250" } ],
+      "request": { "method": "PUT", "path": "/elgato/lights", "body": "{\"numberOfLights\": 1, \"lights\": [{\"temperature\": {{temperature}}}]}" } }
+  ],
+  "states": [
+    { "id": "on", "name": "Lampe allumée", "kind": "bool", "onName": "Lampe", "offName": "Lampe", "onColor": "#FFCC00", "glyph": "lightbulb",
+      "poll": { "path": "/elgato/lights", "value": "lights.0.on", "on": "1" },
+      "setOn": { "action": "on" }, "setOff": { "action": "off" } },
+    { "id": "brightness", "name": "Luminosité", "kind": "text", "poll": { "path": "/elgato/lights", "value": "lights.0.brightness" } }
+  ],
+  "widgets": [
+    { "id": "lampe", "name": "Lampe", "kind": "toggle", "state": "on", "glyph": "lightbulb" },
+    { "id": "luminosite", "name": "Luminosité", "kind": "buttons",
+      "buttons": [ { "label": "25 %", "action": "brightness", "params": { "brightness": "25" } },
+                   { "label": "50 %", "action": "brightness", "params": { "brightness": "50" } },
+                   { "label": "100 %", "action": "brightness", "params": { "brightness": "100" } } ] }
+  ]
+}

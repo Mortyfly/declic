@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="declic-secret" content="{{SECRET}}">
+<title>Déclic — Partager sur le réseau</title>
+<style>
+  :root {
+    --bg: #f3f3f3; --surface: #fbfbfb; --ink: #1a1a1a; --muted: #5f5f5f; --line: #e5e5e5; --line2: #cccccc;
+    --accent: var(--sys-accent, #005fb8); --accent-ink: #fff; --danger: #c42b1c;
+    --font: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #202020; --surface: #2d2d2d; --ink: #fff; --muted: #c5c5c5; --line: #3a3a3a; --line2: #303030; --accent: var(--sys-accent-dark, #60cdff); --accent-ink: #000; --danger: #ff99a4; color-scheme: dark; }
+  }
+  @media (forced-colors: active) { button.primary { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; } }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--ink); font: 14px/20px var(--font); display: flex; flex-direction: column; padding: 28px 24px 22px; gap: 14px; -webkit-font-smoothing: antialiased; }
+  h1 { margin: 0; font: 600 20px/28px var(--font); }
+  p { margin: 0; color: var(--muted); }
+  .code { margin: 18px 0 6px; font: 600 56px/1 "Segoe UI Variable Display", var(--font); letter-spacing: .18em; text-align: center; color: var(--ink); }
+  .row { display: flex; gap: 8px; margin-top: auto; }
+  button { flex: 1; border: 1px solid var(--line); border-bottom-color: var(--line2); background: var(--surface); color: var(--ink); border-radius: 4px; min-height: 32px; padding: 4px 16px 5px; font: 400 14px var(--font); cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .done { text-align: center; font-weight: 600; }
+</style>
+<style>
+  .files { margin: 0; padding: 8px 10px; list-style: none; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; max-height: 132px; overflow: auto; font-size: 13px; }
+  .files li { display: flex; gap: 10px; justify-content: space-between; padding: 2px 0; }
+  .files li span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .files li span:last-child { color: var(--muted); flex: none; }
+  .code { margin: 6px 0 0; font-size: 44px; }
+</style>
+<style>
+  body { padding: 22px 22px 18px; gap: 12px; }
+  section { display: flex; flex-direction: column; gap: 8px; }
+  #recv { align-items: center; gap: 10px; }
+  h2 { margin: 6px 0 0; font: 600 14px/20px var(--font); }
+  .list { display: flex; flex-direction: column; gap: 6px; }
+  .dev { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 10px 12px; min-height: 48px; }
+  .dev b { font-weight: 600; display: block; }
+  .dev small { color: var(--muted); display: block; font-size: 12px; }
+  .dev svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .empty { font-size: 13px; }
+  .status { padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; display: flex; flex-direction: column; gap: 8px; }
+  .status .code { margin: 0; font-size: 36px; }
+  progress { width: 100%; height: 6px; accent-color: var(--accent); }
+  .qr { background: #fff; border-radius: 8px; padding: 12px; width: min(100%, 260px); aspect-ratio: 1; border: 1px solid var(--line); }
+  .qr svg { width: 100%; height: 100%; display: block; }
+  .url { font: 12.5px ui-monospace, Consolas, monospace; text-align: center; user-select: all; overflow-wrap: anywhere; }
+  [hidden] { display: none !important; }
+</style>
+<link rel="stylesheet" href="/static/console-mini.css">
+</head>
+<body>
+<h1 id="title">Partager sur le réseau</h1>
+<p id="lead"></p>
+<ul class="files" id="files" hidden></ul>
+
+<section id="send" hidden>
+  <h2>PC avec Déclic sur ce réseau</h2>
+  <div class="list" id="peers"><p class="empty">Recherche…</p></div>
+  <div class="status" id="status" hidden>
+    <p id="stText"></p>
+    <div class="code" id="stCode"></div>
+    <progress id="stBar" max="1" value="0" hidden></progress>
+  </div>
+  <h2>Téléphone ou PC sans Déclic</h2>
+  <div class="list"><button class="dev" id="qrBtn"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v1M14 20h1M18 18h3v3"/></svg><span><b>QR code de téléchargement</b><small>À scanner avec l'appareil photo, même Wi-Fi, lien valable 30 min</small></span></button></div>
+</section>
+
+<section id="recv" hidden>
+  <div class="qr" id="qr"></div>
+  <p class="url" id="url"></p>
+</section>
+
+<div class="row"><button class="primary" id="close">Fermer</button></div>
+<script src="/static/qrcode.js"></script>
+<script>
+"use strict";
+const SECRET = document.querySelector('meta[name="declic-secret"]').content;
+const $ = (s) => document.querySelector(s);
+const id = new URLSearchParams(location.search).get("id");
+// « closeWin » et pas « close » : sinon la fonction remplace window.close et s'appelle elle-même.
+function closeWin() { if (window.declicClose) window.declicClose(); else window.close(); }
+$("#close").addEventListener("click", closeWin);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeWin(); });
+function size(n) { const u = ["octets", "Ko", "Mo", "Go"]; let i = 0; while (n >= 1024 && i < 3) { n /= 1024; i++; } return (i ? n.toFixed(n < 10 ? 1 : 0) : n) + " " + u[i]; }
+async function api(method, path, body) {
+  const r = await fetch("/api/share/" + encodeURIComponent(id) + (path || ""), { method, headers: { "X-Declic-Secret": SECRET, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+  const t = await r.text();
+  if (!r.ok) { let m = t; try { m = JSON.parse(t).error || t; } catch (_) {} throw new Error(m); }
+  return t ? JSON.parse(t) : {};
+}
+const ICON_PC = '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></svg>';
+let busy = false;
+
+function renderPeers(list) {
+  const box = $("#peers");
+  if (!list.length) {
+    box.replaceChildren(Object.assign(document.createElement("p"), { className: "empty", textContent: "Aucun autre PC Déclic visible. Sur l'autre PC : Déclic ouvert, pont téléphone actif, même réseau." }));
+    return;
+  }
+  box.replaceChildren(...list.map((p) => {
+    const b = document.createElement("button");
+    b.className = "dev"; b.disabled = busy;
+    b.innerHTML = ICON_PC + "<span><b></b><small></small></span>";
+    b.querySelector("b").textContent = p.name;
+    b.querySelector("small").textContent = p.local || p.ip;
+    b.addEventListener("click", () => send(p));
+    return b;
+  }));
+}
+async function refreshPeers(probe) {
+  try { renderPeers(await api("GET", "/peers" + (probe ? "?probe=1" : ""))); } catch (_) {}
+}
+async function send(p) {
+  busy = true; refreshPeers(false);
+  $("#status").hidden = false; $("#stCode").textContent = ""; $("#stBar").hidden = true;
+  $("#stText").textContent = `Connexion à « ${p.name} »…`;
+  try { await api("POST", "/send", { pcId: p.pcId }); } catch (e) { $("#stText").textContent = e.message; busy = false; refreshPeers(false); return; }
+  for (;;) {
+    await new Promise((r) => setTimeout(r, 500));
+    let s; try { s = await api("GET"); } catch (_) { break; }
+    if (s.state === "offering") continue;
+    if (s.state === "waiting") { $("#stText").textContent = `Sur « ${s.to} », vérifier que ce code s'affiche, puis accepter.`; $("#stCode").textContent = s.code; continue; }
+    if (s.state === "sending") {
+      $("#stCode").textContent = ""; $("#stBar").hidden = false;
+      $("#stBar").value = s.total ? s.sent / s.total : 0;
+      $("#stText").textContent = `Envoi vers « ${s.to} » : ${size(s.sent)} sur ${size(s.total)}`;
+      continue;
+    }
+    $("#stCode").textContent = ""; $("#stBar").hidden = true;
+    $("#stText").textContent = s.state === "done" ? `Envoyé à « ${s.to} » ✓` : s.msg || "Envoi impossible.";
+    break;
+  }
+  busy = false; refreshPeers(false);
+}
+
+(async () => {
+  let s;
+  try { s = await api("GET"); } catch (_) { $("#title").textContent = "Partage expiré"; return; }
+  if (!s.names.length) {
+    $("#title").textContent = "Recevoir des fichiers";
+    $("#recv").hidden = false;
+    if (!s.receive) { $("#lead").textContent = "Le PC n'est sur aucun réseau, ou le pont téléphone est coupé."; $("#qr").hidden = true; return; }
+    $("#lead").textContent = `Sur le téléphone ou l'autre PC (même réseau) : scanner ce QR code ou ouvrir l'adresse ci-dessous dans le navigateur, puis choisir les fichiers. « ${s.pc} » demande l'accord avant de recevoir quoi que ce soit.`;
+    qrcode.stringToBytes = (t) => Array.from(new TextEncoder().encode(t));
+    const q = qrcode(0, "M"); q.addData(s.receive); q.make();
+    $("#qr").innerHTML = q.createSvgTag({ cellSize: 6, margin: 0, scalable: true });
+    $("#url").textContent = s.receive;
+    return;
+  }
+  $("#title").textContent = s.names.length > 1 ? `Partager ${s.names.length} éléments` : `Partager « ${s.names[0]} »`;
+  $("#lead").textContent = "Choisir où envoyer. L'appareil qui reçoit doit accepter.";
+  if (s.names.length > 1) {
+    $("#files").hidden = false;
+    $("#files").replaceChildren(...s.names.map((n) => Object.assign(document.createElement("li"), { textContent: n })));
+  }
+  $("#send").hidden = false;
+  $("#qrBtn").addEventListener("click", async () => { try { await api("POST", "/qr"); } catch (e) { $("#status").hidden = false; $("#stText").textContent = e.message; } });
+  await refreshPeers(false);
+  await refreshPeers(true);
+  setInterval(() => { if (!busy) refreshPeers(true); }, 8000);
+})();
+</script>
+</body>
+</html>

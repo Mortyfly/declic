@@ -1,0 +1,11 @@
+{
+  "id": "mica",
+  "name": "Mica",
+  "author": "Déclic",
+  "version": "1.0",
+  "description": "Le fond Mica de Windows 11 : la couleur du fond d'écran, très légère.",
+  "base": "auto",
+  "colors": {},
+  "effect": "mica",
+  "opacity": 0.25
+}

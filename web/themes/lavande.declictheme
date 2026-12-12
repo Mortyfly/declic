@@ -1,0 +1,17 @@
+{
+  "id": "lavande",
+  "name": "Lavande",
+  "author": "Déclic",
+  "version": "1.0",
+  "description": "Clair, touches violettes.",
+  "base": "light",
+  "colors": {
+    "accent": "#7c4dff",
+    "background": "#f4f1fb",
+    "surface": "#ffffff",
+    "text": "#2a2140",
+    "muted": "#665c80",
+    "line": "#e4def3"
+  },
+  "radius": 10
+}

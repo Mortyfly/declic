@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="declic-secret" content="{{SECRET}}">
+<title>Déclic — Autoriser un téléphone</title>
+<style>
+  :root {
+    --bg: #f3f3f3; --surface: #fbfbfb; --ink: #1a1a1a; --muted: #5f5f5f; --line: #e5e5e5; --line2: #cccccc;
+    --accent: var(--sys-accent, #005fb8); --accent-ink: #fff; --danger: #c42b1c;
+    --font: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #202020; --surface: #2d2d2d; --ink: #fff; --muted: #c5c5c5; --line: #3a3a3a; --line2: #303030; --accent: var(--sys-accent-dark, #60cdff); --accent-ink: #000; --danger: #ff99a4; color-scheme: dark; }
+  }
+  @media (forced-colors: active) { button.primary { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; } }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--ink); font: 14px/20px var(--font); display: flex; flex-direction: column; padding: 28px 24px 22px; gap: 14px; -webkit-font-smoothing: antialiased; }
+  h1 { margin: 0; font: 600 20px/28px var(--font); }
+  p { margin: 0; color: var(--muted); }
+  .code { margin: 18px 0 6px; font: 600 56px/1 "Segoe UI Variable Display", var(--font); letter-spacing: .18em; text-align: center; color: var(--ink); }
+  .row { display: flex; gap: 8px; margin-top: auto; }
+  button { flex: 1; border: 1px solid var(--line); border-bottom-color: var(--line2); background: var(--surface); color: var(--ink); border-radius: 4px; min-height: 32px; padding: 4px 16px 5px; font: 400 14px var(--font); cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .done { text-align: center; font-weight: 600; }
+</style>
+<link rel="stylesheet" href="/static/console-mini.css">
+</head>
+<body>
+<h1 id="title">Un téléphone veut piloter ce PC</h1>
+<p id="lead">Vérifier que le même code s'affiche sur le téléphone, puis l'autoriser. Il pourra lancer les raccourcis et échanger des fichiers avec ce PC. Aucun ajout de ce PC en cours depuis un téléphone ? Refuser.</p>
+<div class="code" id="code" aria-live="polite">····</div>
+<p id="device" style="text-align:center"></p>
+<div class="row" id="actions">
+  <button id="no">Refuser</button>
+  <button class="primary" id="yes">Autoriser</button>
+</div>
+<script>
+"use strict";
+const SECRET = document.querySelector('meta[name="declic-secret"]').content;
+const $ = (s) => document.querySelector(s);
+const id = new URLSearchParams(location.search).get("id");
+// « closeWin » et pas « close » : sinon la fonction remplace window.close et s'appelle elle-même.
+function closeWin() { if (window.declicClose) window.declicClose(); else window.close(); }
+async function api(method, body) {
+  const r = await fetch("/api/pair/" + encodeURIComponent(id), { method, headers: { "X-Declic-Secret": SECRET, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+  if (!r.ok) throw new Error();
+  return r.json();
+}
+function finish(text) {
+  $("#actions").replaceChildren(Object.assign(document.createElement("button"), { textContent: "Fermer", onclick: closeWin }));
+  $("#lead").textContent = text; $("#lead").className = "done";
+  setTimeout(closeWin, 4000);
+}
+(async () => {
+  try {
+    const p = await api("GET");
+    $("#code").textContent = p.code;
+    $("#device").textContent = p.device + " → " + p.pc;
+  } catch (_) { $("#title").textContent = "Demande expirée"; $("#code").textContent = ""; finish("Recommencer depuis le téléphone."); return; }
+  $("#yes").addEventListener("click", async () => { try { await api("POST", { accept: true }); finish("Autorisé : le téléphone peut piloter ce PC."); } catch (_) { finish("Demande expirée : recommencer depuis le téléphone."); } });
+  $("#no").addEventListener("click", async () => { try { await api("POST", { accept: false }); } catch (_) {} finish("Refusé."); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("#no").click(); });
+})();
+</script>
+</body>
+</html>

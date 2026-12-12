@@ -1,0 +1,83 @@
+/* Style Console des petites fenêtres (QR, appairage, dépôt, partage) :
+   mêmes matières que l'appli, sans le reste de l'interface. Chargé après le
+   style propre à chaque page, qu'il remplace. */
+@font-face { font-family: "Barlow"; font-weight: 400; font-display: swap; src: url(/static/fonts/barlow-400.woff2) format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 500; font-display: swap; src: url(/static/fonts/barlow-500.woff2) format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 600 700; font-display: swap; src: url(/static/fonts/barlow-600.woff2) format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 400 500; font-display: swap; src: url(/static/fonts/barlow-condensed-500.woff2) format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 600; font-display: swap; src: url(/static/fonts/barlow-condensed-600.woff2) format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 700 900; font-display: swap; src: url(/static/fonts/barlow-condensed-700.woff2) format("woff2"); }
+@font-face { font-family: "Doto"; font-weight: 100 900; font-display: swap; src: url(/static/fonts/doto.woff2) format("woff2"); }
+
+:root {
+  --bg: #d9d6cf; --surface: #f4f2ed; --ink: #23211c; --muted: #6c675d; --line: #c6c1b7; --line2: #c6c1b7;
+  --accent: #ff6a13; --accent-ink: #1e1206; --danger: #c4321b;
+  --cap-hi: rgba(255, 255, 255, .75); --edge: #a39d91; --groove: #c9c5bd; --field: #e7e4dd;
+  --well: inset 0 2px 3px rgba(0, 0, 0, .16), inset 0 0 0 1px rgba(0, 0, 0, .05), 0 1px 0 rgba(255, 255, 255, .5);
+  --font: "Barlow", "Segoe UI Variable Text", "Segoe UI", -apple-system, system-ui, sans-serif;
+  --label: "Barlow Condensed", "Bahnschrift", "Segoe UI", -apple-system, system-ui, sans-serif;
+  --lcd-font: "Doto", "Cascadia Mono", ui-monospace, monospace;
+  --lcd-bg: #182119; --lcd-ink: #c9f6cc; --lcd-dim: #6a8a6e; --lcd-bezel: #0c0e0c;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #232321; --surface: #3b3b38; --ink: #edebe5; --muted: #9b978d; --line: #161615; --line2: #161615;
+    --accent: #ff7426; --danger: #ff7a62; --cap-hi: rgba(255, 255, 255, .08); --edge: #141413; --groove: #1b1b1a; --field: #1e1e1c;
+    --well: inset 0 2px 4px rgba(0, 0, 0, .5), inset 0 0 0 1px rgba(0, 0, 0, .35), 0 1px 0 rgba(255, 255, 255, .05);
+    color-scheme: dark; }
+}
+:root { --cap-2: color-mix(in srgb, var(--surface) 92%, var(--ink)); }
+
+body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.4; -webkit-font-smoothing: antialiased; }
+h1 { font: 700 22px/1.15 var(--label); text-transform: uppercase; letter-spacing: .04em; }
+h2 { font: 600 12px/1.2 var(--label); text-transform: uppercase; letter-spacing: .16em; color: var(--muted); }
+p, .sub { color: var(--muted); }
+
+/* Touches */
+button { font: 600 14px/1 var(--label); text-transform: uppercase; letter-spacing: .06em; color: var(--ink);
+  border: 0; border-radius: 9px; min-height: 40px; padding: 0 16px; margin-bottom: 3px;
+  background: linear-gradient(180deg, var(--surface), var(--cap-2));
+  box-shadow: inset 0 1px 0 var(--cap-hi), 0 3px 0 var(--edge), 0 4px 7px rgba(0, 0, 0, .14);
+  transition: transform .06s, box-shadow .06s; }
+button:hover { filter: none; background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 94%, #fff), var(--surface)); }
+button:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 1px 0 var(--cap-hi), 0 1px 0 var(--edge); }
+button.primary { background: var(--accent); color: var(--accent-ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 3px 0 color-mix(in srgb, var(--accent) 50%, #000), 0 4px 8px rgba(0, 0, 0, .16); }
+button.primary:active:not(:disabled) { box-shadow: 0 1px 0 color-mix(in srgb, var(--accent) 50%, #000); }
+button.ghost { background: none; box-shadow: none; color: var(--accent); }
+button:disabled { opacity: .45; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* Code à comparer, minuteur : sur un écran */
+.code { font-family: var(--lcd-font); font-weight: 800; letter-spacing: .14em; color: var(--lcd-ink); background: var(--lcd-bg);
+  border: 5px solid var(--lcd-bezel); border-radius: 13px; padding: 14px 10px; text-shadow: 0 0 12px rgba(201, 246, 204, .4);
+  box-shadow: inset 0 0 22px rgba(0, 0, 0, .45); }
+.status .code { padding: 8px; }
+.code:empty { display: none; }
+.timer { color: var(--accent); font-family: var(--label); letter-spacing: .04em; }
+
+/* Plaques et champs */
+.card, .status { background: var(--surface); border: 0; border-radius: 13px; box-shadow: inset 0 1px 0 var(--cap-hi), 0 1px 0 var(--edge), 0 2px 5px rgba(0, 0, 0, .12); }
+.files { background: var(--field); border: 0; border-radius: 9px; box-shadow: var(--well); }
+label.pick { border: 0; border-radius: 11px; background: var(--field); box-shadow: var(--well); color: var(--ink);
+  font: 600 16px var(--label); text-transform: uppercase; letter-spacing: .06em; }
+label.pick.over { box-shadow: var(--well), 0 0 0 2px var(--accent); }
+.field input { background: var(--field); border: 0; border-radius: 9px; box-shadow: var(--well); color: var(--ink); }
+.field input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+li { border-bottom-color: color-mix(in srgb, var(--line) 60%, transparent); }
+progress { accent-color: var(--accent); }
+.err { color: var(--danger); }
+.content, .url { font-family: "Cascadia Mono", ui-monospace, monospace; }
+
+/* QR code : dans un cadre, comme une étiquette collée sur le boîtier */
+.qr { border: 0; border-radius: 12px; box-shadow: 0 0 0 5px var(--surface), 0 0 0 6px var(--edge), 0 6px 14px rgba(0, 0, 0, .18); }
+
+/* Appareils voisins (partage) : de grandes touches */
+.dev { text-transform: none; letter-spacing: 0; font-family: var(--font); font-weight: 500; font-size: 14px; min-height: 52px; }
+.dev b { font: 600 15px var(--label); text-transform: uppercase; letter-spacing: .04em; }
+
+@media (forced-colors: active) {
+  button, .code, .card, .status, .files, label.pick, .field input { forced-color-adjust: auto; box-shadow: none; border: 1px solid CanvasText; }
+  button.primary { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
+}
+@media (prefers-reduced-motion: reduce) { button { transition: none; } }

@@ -1,0 +1,11 @@
+{
+  "id": "verre",
+  "name": "Verre",
+  "author": "Déclic",
+  "version": "1.0",
+  "description": "Le bureau flouté derrière la fenêtre, clair ou sombre comme Windows.",
+  "base": "auto",
+  "colors": {},
+  "effect": "acrylic",
+  "opacity": 0.3
+}

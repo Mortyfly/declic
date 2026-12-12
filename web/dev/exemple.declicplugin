@@ -1,0 +1,46 @@
+{
+  "id": "exemple-wled",
+  "name": "Ruban LED (exemple)",
+  "version": "1.0",
+  "author": "Déclic",
+  "description": "Exemple de connexion « web » : allume, éteint et colore un ruban WLED.",
+  "glyph": "bolt",
+  "color": "#FF9500",
+  "help": "Dans l'appli WLED : Config › WiFi Setup, noter l'adresse IP du ruban.",
+  "link": "https://kno.wled.ge/interfaces/json-api/",
+  "settings": [
+    { "key": "host", "label": "Adresse du ruban", "kind": "text", "default": "192.168.1.50", "help": "IP ou nom (wled.local)." }
+  ],
+  "http": {
+    "base": "http://{{host}}",
+    "every": 5
+  },
+  "actions": [
+    { "id": "power", "name": "Allumer ou éteindre", "description": "Allume, éteint ou bascule le ruban.", "summary": "{on}",
+      "fields": [ { "key": "on", "label": "Action", "kind": "select", "default": "t",
+                    "options": [ { "value": "t", "label": "Basculer" }, { "value": "true", "label": "Allumer" }, { "value": "false", "label": "Éteindre" } ] } ],
+      "request": { "method": "POST", "path": "/json/state", "body": "{\"on\": {{on}}}" } },
+    { "id": "brightness", "name": "Luminosité", "description": "De 0 à 255.", "summary": "{bri}",
+      "fields": [ { "key": "bri", "label": "Luminosité (0 à 255)", "kind": "text", "template": true, "default": "128" } ],
+      "request": { "method": "POST", "path": "/json/state", "body": "{\"bri\": {{bri}}}" } },
+    { "id": "preset", "name": "Préréglage", "description": "Lance un préréglage enregistré dans WLED.", "summary": "n° {ps}",
+      "fields": [ { "key": "ps", "label": "Numéro du préréglage", "kind": "text", "template": true, "default": "1" } ],
+      "request": { "method": "POST", "path": "/json/state", "body": "{\"ps\": {{ps}}}" } },
+    { "id": "info", "name": "Nom du ruban", "description": "Le nom donné au ruban dans WLED.", "produces": true,
+      "request": { "path": "/json/info", "result": "name" } }
+  ],
+  "states": [
+    { "id": "on", "name": "Ruban allumé", "kind": "bool", "onName": "Allumé", "offName": "Éteint", "onColor": "#FF9500", "glyph": "bolt",
+      "poll": { "path": "/json/state", "value": "on" },
+      "setOn": { "action": "power", "params": { "on": "true" } },
+      "setOff": { "action": "power", "params": { "on": "false" } } },
+    { "id": "bri", "name": "Luminosité", "kind": "text", "poll": { "path": "/json/state", "value": "bri" } }
+  ],
+  "widgets": [
+    { "id": "lampe", "name": "Ruban", "kind": "toggle", "state": "on" },
+    { "id": "luminosite", "name": "Luminosité", "kind": "value", "state": "bri", "unit": "/ 255" },
+    { "id": "ambiances", "name": "Ambiances", "kind": "buttons",
+      "buttons": [ { "label": "Lecture", "action": "preset", "params": { "ps": "1" } },
+                   { "label": "Film", "action": "preset", "params": { "ps": "2" } } ] }
+  ]
+}

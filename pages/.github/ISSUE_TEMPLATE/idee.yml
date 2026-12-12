@@ -1,0 +1,11 @@
+name: Proposer une idée / Suggest an idea
+description: Une fonction, une connexion à une appli, une amélioration. / A feature, an app connection, an improvement.
+labels: [idée]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: L'idée / The idea
+      description: Ce qu'elle permettrait de faire, et dans quelle situation. / What it would allow, and when.
+    validations:
+      required: true
