@@ -5,8 +5,8 @@ Une fois en place (20 minutes, une seule fois), publier une version se fait en 3
 ## Mise en place (une fois)
 
 1. **Compte GitHub** : crée-le sur github.com (gratuit).
-2. **Dépôt du code, privé** : « New repository », nom `declic`, coche **Private**. Envoie-y tout le dossier du code source (le plus simple : GitHub Desktop, « Add local repository », puis « Publish »).
-3. **Dépôt des versions, public** : « New repository », nom `declic-versions`, coche **Public**, coche « Add a README ». Le code reste privé ; seuls les `Declic.exe` publiés y apparaissent. Les PC des utilisateurs y cherchent les mises à jour (un dépôt privé leur serait invisible).
+2. **Dépôt du code, public** : « New repository », nom `declic`, coche **Public** (logiciel libre, licence GPL v3). Envoie-y tout le dossier du code source (le plus simple : GitHub Desktop, « Add local repository », puis « Publish »).
+3. **Dépôt des versions, public** : « New repository », nom `declic-versions`, coche **Public**, coche « Add a README ». Seuls les `Declic.exe` publiés, la présentation et la page des notifications y apparaissent. Les PC des utilisateurs y cherchent les mises à jour (un dépôt privé leur serait invisible).
 4. **Clé de publication** : avatar › Settings › Developer settings › Personal access tokens › **Fine-grained tokens** › Generate new token.
    - Repository access : *Only select repositories* › `declic-versions`.
    - Permissions › Repository permissions › **Contents : Read and write**.
