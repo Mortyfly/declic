@@ -215,7 +215,7 @@ func (o *Outbox) AddFile(path string) (OutItem, error) {
 		return OutItem{}, errors.New("fichier introuvable : " + path)
 	}
 	if st.IsDir() {
-		return OutItem{}, errors.New("les dossiers ne peuvent pas être envoyés (compresse-le d'abord) : " + filepath.Base(path))
+		return OutItem{}, errors.New("les dossiers ne peuvent pas être envoyés (le compresser d'abord) : " + filepath.Base(path))
 	}
 	f, err := os.Open(path)
 	if err != nil {

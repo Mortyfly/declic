@@ -176,7 +176,7 @@ func installUpdate(ctx context.Context, exe string) (string, string, error) {
 	bin, ok := rel.asset(exeAsset)
 	sum, ok2 := rel.asset(exeAsset + ".sha256")
 	if !ok || !ok2 {
-		return "", "", errors.New("cette version n'a pas de Declic.exe vérifiable : télécharge-la depuis la page de la version")
+		return "", "", errors.New("cette version n'a pas de Declic.exe vérifiable : la télécharger depuis la page de la version")
 	}
 	want, err := fetchText(ctx, sum.URL)
 	if err != nil {

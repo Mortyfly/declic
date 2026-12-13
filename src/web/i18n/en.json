@@ -3249,7 +3249,7 @@
  "ce texte n'est pas de l'hexadécimal": "this text is not hexadecimal",
  "ce texte n'est pas du Base64": "this text is not Base64",
  "cellule « {} » invalide (exemple : B3)": "invalid cell “{}” (example: B3)",
- "cette version n'a pas de Declic.exe vérifiable : télécharge-la depuis la page de la version": "this version has no verifiable Declic.exe: download it from the release page",
+ "cette version n'a pas de Declic.exe vérifiable : la télécharger depuis la page de la version": "this version has no verifiable Declic.exe: download it from the release page",
  "changement de langue refusé : %v": "language change refused: %v",
  "changement de langue refusé : {}": "language change refused: {}",
  "changement du Wi-Fi impossible : %v": "can't change Wi-Fi: %v",
@@ -3492,7 +3492,7 @@
  "lecture de la capture impossible": "cannot read the capture",
  "lecture du PDF impossible : {}": "cannot read the PDF: {}",
  "lecture impossible : {}": "cannot read: {}",
- "les dossiers ne peuvent pas être envoyés (compresse-le d'abord) :": "folders can't be sent (compress it first):",
+ "les dossiers ne peuvent pas être envoyés (le compresser d'abord) :": "folders can't be sent (compress it first):",
  "les mises à jour passent par le Microsoft Store": "updates come through the Microsoft Store",
  "les raccourcis en touches : un clic les lance. La Galerie en propose plein d'autres.": "your shortcuts as keys: one click runs them. The Gallery has plenty more.",
  "libres": "free",
@@ -4079,5 +4079,7 @@
  "changer le fond d'écran": "change the wallpaper",
  "changer le mode d'alimentation": "change the power plan",
  "utiliser des connexions": "use connections",
- "trop de redirections": "too many redirects"
+ "trop de redirections": "too many redirects",
+ "Sujet trop facile à deviner : en générer un au hasard.": "Topic too easy to guess: generate a random one.",
+ "Générer": "Generate"
 }

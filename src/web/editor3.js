@@ -225,7 +225,16 @@ function renderBridge() {
   const topic = h("input", { type: "text", value: cfg.ntfyTopic || "", spellcheck: "false", "aria-label": "Sujet ntfy" });
   let topicTimer;
   const saveTopic = () => { clearTimeout(topicTimer); return saveConfig({ ntfyTopic: topic.value.trim() }); };
-  topic.addEventListener("input", () => { clearTimeout(topicTimer); topicTimer = setTimeout(saveTopic, 500); });
+  // Un sujet facile à deviner (un prénom…) laisse n'importe qui lire les notifications sur ntfy.sh.
+  const topicWarn = h("p", { class: "warn", style: { margin: 0 } }, "Sujet trop facile à deviner : en générer un au hasard.");
+  const checkTopic = () => { const v = topic.value.trim(); topicWarn.hidden = !v || (v.length >= 16 && /\d/.test(v)); };
+  const genTopic = h("button", { class: "btn", type: "button", onclick: () => {
+    const b = crypto.getRandomValues(new Uint8Array(10));
+    topic.value = "declic-" + Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+    checkTopic(); saveTopic();
+  } }, "Générer");
+  checkTopic();
+  topic.addEventListener("input", () => { checkTopic(); clearTimeout(topicTimer); topicTimer = setTimeout(saveTopic, 500); });
   const server = h("input", { type: "text", value: cfg.ntfyServer || "https://ntfy.sh" });
   server.addEventListener("change", () => saveConfig({ ntfyServer: server.value.trim() }));
   const result = h("p", { class: "help", "aria-live": "polite" });
@@ -272,7 +281,7 @@ function renderBridge() {
       h("li", {}, h("span", {}, "Installer ", h("a", { href: NTFY_APP }, "ntfy depuis l'App Store"), " sur le téléphone.")),
       h("li", {}, h("div", { style: { display: "grid", gap: "8px" } }, h("span", {}, "Dans ntfy, toucher + et s'abonner à ce sujet (à garder secret : quiconque le connaît peut lire les notifications) :"), h("div", { class: "copyline" }, topic, h("button", { class: "btn small", onclick: async () => {
         try { await navigator.clipboard.writeText(topic.value.trim()); toast("Sujet copié."); } catch (_) { topic.select(); }
-      } }, "Copier")))),
+      } }, "Copier"), genTopic), topicWarn)),
       h("li", {}, h("div", { style: { display: "grid", gap: "8px", justifyItems: "start" } }, testBtn, result))),
     h("details", {}, h("summary", { class: "help", style: { cursor: "pointer" } }, "Serveur ntfy personnalisé"), h("label", { class: "field", style: { marginTop: "8px" } }, h("span", {}, "Adresse du serveur"), server)))));
 

@@ -313,15 +313,37 @@ func (a *App) queueImport(path string) {
 
 var redactPattern = regexp.MustCompile(`("(?:token|ntfyTopic)"\s*:\s*)"[^"]*"`)
 
+var (
+	scrubPath   = regexp.MustCompile(`/k/[0-9A-Za-z]{8,}`)
+	scrubQuery  = regexp.MustCompile(`(?i)([?&](?:key|apikey|api_key|token|access_token|auth|secret|password|pass|sig|signature|code)=)[^&\s"'<>]+`)
+	scrubBearer = regexp.MustCompile(`(?i)(bearer\s+)[A-Za-z0-9._~+/=-]{8,}`)
+)
+
+// scrubReport retire d'un fichier du rapport de problème ce qui donnerait
+// accès au PC ou à un service : jeton du téléphone, secret de l'éditeur,
+// sujet ntfy, clés passées dans les adresses, jetons « Bearer ». Le rapport
+// finit souvent joint à une Issue publique.
+func scrubReport(b []byte, secrets ...string) []byte {
+	for _, s := range secrets {
+		if len(s) >= 4 {
+			b = bytes.ReplaceAll(b, []byte(s), []byte("(masqué)"))
+		}
+	}
+	b = scrubPath.ReplaceAll(b, []byte("/k/(masqué)"))
+	b = scrubQuery.ReplaceAll(b, []byte("${1}(masqué)"))
+	return scrubBearer.ReplaceAll(b, []byte("${1}(masqué)"))
+}
+
 func (a *App) hReport(w http.ResponseWriter, r *http.Request) {
 	var body struct{ Note string }
 	_ = readJSON(r, &body)
 	var buf bytes.Buffer
 	zw := zip.NewWriter(&buf)
+	cfg0 := a.store.Config()
 	add := func(name string, data []byte) {
 		f, err := zw.Create(name)
 		if err == nil {
-			_, _ = f.Write(data)
+			_, _ = f.Write(scrubReport(data, cfg0.Token, a.secret, cfg0.NtfyTopic))
 		}
 	}
 	// Raccourcis sans leurs secrets (webhooks, en-têtes avec clés d'API…).

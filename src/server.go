@@ -17,6 +17,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"slices"
 	"sort"
 	"strconv"
@@ -640,6 +641,7 @@ func (a *App) startEditorServer() error {
 				return
 			}
 			defer recoverHTTP(w, r)
+			noFraming(w)
 			noteActivity()
 			mux.ServeHTTP(w, r)
 		}),
@@ -1250,6 +1252,7 @@ func (b *Bridge) Apply() {
 	routes := b.routes()
 	b.srv = &http.Server{Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		defer recoverHTTP(w, r)
+		noFraming(w)
 		noteActivity()
 		routes.ServeHTTP(w, r)
 	}), ReadHeaderTimeout: 15 * time.Second}
@@ -2128,6 +2131,7 @@ func (b *Bridge) saveStream(dir, name string, rdr io.Reader) (string, error) {
 		_ = os.Remove(p)
 		return "", err
 	}
+	markFromInternet(p)
 	return filepath.Base(p), nil
 }
 
@@ -2572,4 +2576,21 @@ type hookWindow struct {
 
 func subtleEq(a, b string) bool {
 	return len(a) == len(b) && subtle.ConstantTimeCompare([]byte(a), []byte(b)) == 1
+}
+
+// noFraming : aucune page de Declic ne peut être affichée dans un cadre d'un
+// autre site (sinon un site piégé pourrait la cacher et détourner les clics).
+func noFraming(w http.ResponseWriter) {
+	w.Header().Set("X-Frame-Options", "DENY")
+	w.Header().Set("Content-Security-Policy", "frame-ancestors 'none'")
+}
+
+// markFromInternet pose sur un fichier reçu d'un autre appareil la marque
+// « provient d'Internet » de Windows : à l'ouverture d'un programme reçu,
+// SmartScreen et Office avertissent comme pour un téléchargement.
+func markFromInternet(p string) {
+	if runtime.GOOS != "windows" {
+		return
+	}
+	_ = os.WriteFile(p+":Zone.Identifier", []byte("[ZoneTransfer]\r\nZoneId=3\r\n"), 0o644)
 }

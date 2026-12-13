@@ -273,6 +273,7 @@ func (b *Bridge) receiveDrop(r *http.Request, o *dropOffer) ([]string, error) {
 			_ = os.Remove(p)
 			return names, err
 		}
+		markFromInternet(p)
 		names = append(names, filepath.Base(p))
 	}
 	if len(names) == 0 {
