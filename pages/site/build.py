@@ -61,8 +61,8 @@ T = {
   "dl": "Télécharger pour Windows", "watch": "Voir la vidéo",
   "meta": [("free", "Gratuit et libre (GPL)"), ("phone", "iPhone, iPad, Android"), ("user", "Aucun compte"), ("lang", "Français · English")],
   "f1": ("Télécommande", "Rien à installer sur le tél."), "f2": "Recherche", "f2k": ["Ctrl", "Alt", "Espace"], "f3": ("Notification", "Rendu terminé ✓"),
-  "man": "L'iPhone a Raccourcis. Le PC, *jamais.* Jusqu'à *Declic.*",
-  "manafter": "Même idée : empiler des étapes, appuyer sur un bouton, et le PC fait le reste. En prime, le téléphone devient la télécommande du PC.",
+  "man": "Des raccourcis pour le *PC.* Un clic, et *Declic* fait le reste.",
+  "manafter": "Empiler quelques étapes, les lancer d'un bouton ou d'un raccourci clavier. En prime, le téléphone devient la télécommande du PC.",
   "storyk": "Ce que ça fait", "storyh": "Quatre super-pouvoirs.",
   "ch": [
    ("Télécommande", "Le téléphone devient un Stream Deck.", "Touches et écrans vivants : musique en cours, scènes OBS, volume, performances du PC. Un QR code à viser, et c'est parti. Rien à installer sur le téléphone.", ["iPhone, iPad et Android", "Des pages à composer librement", "Plein écran sur tablette"]),
@@ -125,8 +125,8 @@ T = {
   "dl": "Download for Windows", "watch": "Watch the video",
   "meta": [("free", "Free & open source (GPL)"), ("phone", "iPhone, iPad, Android"), ("user", "No account"), ("lang", "English · Français")],
   "f1": ("Remote", "Nothing to install on the phone"), "f2": "Search", "f2k": ["Ctrl", "Alt", "Space"], "f3": ("Notification", "Render done ✓"),
-  "man": "Your iPhone has Shortcuts. Your PC *never* did. Until *Declic.*",
-  "manafter": "Same idea: stack a few steps, press a button, and the PC does the rest. Bonus: your phone becomes the PC's remote.",
+  "man": "Shortcuts for your *PC.* One click, and *Declic* does the rest.",
+  "manafter": "Stack a few steps, run them from a button or a hotkey. Bonus: your phone becomes the PC's remote.",
   "storyk": "What it does", "storyh": "Four superpowers.",
   "ch": [
    ("Remote", "Your phone becomes a Stream Deck.", "Live keys and screens: what's playing, OBS scenes, volume, PC performance. Scan a QR code and you're set. Nothing to install on the phone.", ["iPhone, iPad and Android", "Pages laid out your way", "Full screen on tablets"]),
