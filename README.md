@@ -50,7 +50,7 @@ Configuration requise : Windows 10 ou 11, 64 bits. La fenêtre utilise WebView2 
 
 Declic est un logiciel libre sous licence [GNU GPL v3](LICENSE) (ou toute version ultérieure) : libre de l'utiliser, l'étudier, le modifier et le redistribuer, en gardant la même licence. Les bibliothèques intégrées gardent leurs propres licences, voir [LICENCES-TIERS.txt](LICENCES-TIERS.txt).
 
-Projet personnel, gratuit, en bêta et sans garantie. Bugs et idées : [Issues](https://github.com/Mortyfly/declic-versions/issues). Pour donner un coup de pouce : [un café sur Ko-fi](https://ko-fi.com/mortyfly) (rien de plus à débloquer, tout reste gratuit).
+Projet personnel, gratuit, en bêta et sans garantie. Bugs et idées : [Issues](https://github.com/Mortyfly/declic-versions/issues). Pour dire merci : [un café sur Ko-fi](https://ko-fi.com/mortyfly), du montant de son choix (rien à débloquer, tout reste gratuit).
 
 ## Compiler
 
@@ -111,5 +111,5 @@ their own. Interface in English and French.
 - [Download Declic for Windows](https://github.com/Mortyfly/declic-versions/releases/latest/download/Declic.exe) · [Website and 78-second video](https://mortyfly.github.io/declic-versions/en/)
 - This repository holds the source code; releases and automatic updates come from [Mortyfly/declic-versions](https://github.com/Mortyfly/declic-versions/releases/latest).
 - Build: `./build.sh` (Go 1.24+, dependencies vendored). Bugs and ideas: [Issues](https://github.com/Mortyfly/declic-versions/issues).
-- Support: [a coffee on Ko-fi](https://ko-fi.com/mortyfly) (nothing extra to unlock).
+- Say thanks: [a coffee on Ko-fi](https://ko-fi.com/mortyfly), any amount (nothing to unlock, everything stays free).
 

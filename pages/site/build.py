@@ -90,7 +90,7 @@ T = {
   "req": "Windows 10 ou 11 (64 bits). Téléphone : iPhone, iPad ou Android, sur le même Wi-Fi que le PC.",
   "fk": "Questions", "fh": "Bonnes questions.",
   "faq": [
-   ("C'est vraiment gratuit ?", "Oui. Pas d'abonnement, pas de pub, pas de compte. Declic est un logiciel libre (licence GNU GPL v3) : le code est public sur GitHub. Pour donner un coup de pouce, un café sur Ko-fi (ko-fi.com/mortyfly) aide, sans rien débloquer de plus : tout reste gratuit."),
+   ("C'est vraiment gratuit ?", "Oui. Pas d'abonnement, pas de pub, pas de compte. Declic est un logiciel libre (licence GNU GPL v3) : le code est public sur GitHub. Pour remercier, un café sur Ko-fi (ko-fi.com/mortyfly), du montant de son choix, selon l'envie et les moyens : rien à débloquer, juste un merci."),
    ("Pourquoi Windows affiche un avertissement ?", "Le fichier n'est pas encore signé numériquement, et SmartScreen se méfie de tout ce qui est nouveau. Le code est public, chaque version est compilée par GitHub, et l'empreinte SHA-256 est publiée à côté de l'exe."),
    ("Faut-il installer une appli sur le téléphone ?", "Non. La télécommande s'ouvre dans le navigateur après avoir visé un QR code, et peut s'ajouter à l'écran d'accueil comme une appli."),
    ("Les données partent où ?", "Nulle part. Raccourcis et réglages restent sur le PC, et le téléphone se connecte directement au PC sur le réseau local. Seules les notifications choisies passent, chiffrées, par le service de notifications d'Apple ou de Google."),
@@ -99,7 +99,7 @@ T = {
   ],
   "fin": ["Prêt ?", '<span class="o">Declic.</span>'], "finsub": "Gratuit, léger, sans compte. Un fichier, et le PC répond au doigt et à l'œil.", "src": "Code source",
   "foot": "Declic est un projet personnel de MortyFly : gratuit, en bêta et sans garantie. Les noms d'applis tierces appartiennent à leurs propriétaires.",
-  "fl": [("Soutenir sur Ko-fi", KOFI), ("Toutes les versions", REL), ("Code source", SRC), ("Signaler un bug", ISS), ("Confidentialité", PRIV), ("Licence GPL v3", LIC)],
+  "fl": [("Dire merci sur Ko-fi", KOFI), ("Toutes les versions", REL), ("Code source", SRC), ("Signaler un bug", ISS), ("Confidentialité", PRIV), ("Licence GPL v3", LIC)],
  },
  "en": {
   "title": "Declic: shortcuts, phone remote and automations for Windows",
@@ -149,7 +149,7 @@ T = {
   "req": "Windows 10 or 11 (64-bit). Phone: iPhone, iPad or Android, on the same Wi-Fi as the PC.",
   "fk": "FAQ", "fh": "Good questions.",
   "faq": [
-   ("Is it really free?", "Yes. No subscription, no ads, no account. Declic is free software (GNU GPL v3): the code is public on GitHub. To chip in, a coffee on Ko-fi (ko-fi.com/mortyfly) helps; it unlocks nothing extra, everything stays free."),
+   ("Is it really free?", "Yes. No subscription, no ads, no account. Declic is free software (GNU GPL v3): the code is public on GitHub. To say thanks, a coffee on Ko-fi (ko-fi.com/mortyfly), any amount, whatever feels right: nothing to unlock, just a thank-you."),
    ("Why does Windows show a warning?", "The file isn't digitally signed yet, and SmartScreen distrusts anything new. The code is public, every version is built by GitHub, and the SHA-256 fingerprint is published next to the exe."),
    ("Do I need an app on my phone?", "No. The remote opens in the browser after scanning a QR code, and can be added to the home screen like an app."),
    ("Where does my data go?", "Nowhere. Shortcuts and settings stay on the PC, and the phone connects straight to the PC over the local network. Only the notifications you choose go through Apple's or Google's push service, encrypted."),
@@ -158,7 +158,7 @@ T = {
   ],
   "fin": ["Ready?", '<span class="o">Declic.</span>'], "finsub": "Free, light, no account. One file, and your PC does as it's told.", "src": "Source code",
   "foot": "Declic is a personal project by MortyFly: free, in beta and without warranty. Third-party app names belong to their owners.",
-  "fl": [("Support on Ko-fi", KOFI), ("All releases", REL), ("Source code", SRC), ("Report a bug", ISS), ("Privacy (in French)", PRIV), ("GPL v3 license", LIC)],
+  "fl": [("Say thanks on Ko-fi", KOFI), ("All releases", REL), ("Source code", SRC), ("Report a bug", ISS), ("Privacy (in French)", PRIV), ("GPL v3 license", LIC)],
  },
 }
 
