@@ -2,6 +2,12 @@ DECLIC — NOUVEAUTÉS, VERSION PAR VERSION
 ========================================
 
 
+VERSION 0.33.1
+--------------
+- OFFRIR UN CAFÉ : une petite ligne en bas de la barre de gauche (et un
+  bouton dans Réglages › À propos) ouvre la page Ko-fi de Declic. Declic
+  reste gratuit et complet : rien à débloquer, aucun rappel.
+
 VERSION 0.33.0
 --------------
 - NOUVEAU NOM, SANS ACCENT : Déclic devient Declic, partout (appli,
