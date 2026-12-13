@@ -181,7 +181,11 @@ func TestPushPage(t *testing.T) {
 	old := updateRepo
 	defer func() { updateRepo = old }()
 	updateRepo = "Mortyfly/declic-versions"
-	if got := pushPage(); got != "https://mortyfly.github.io/declic-versions/notif/" {
+	if got := pushPage(); got != "https://declic.run/notif/" {
+		t.Fatal(got)
+	}
+	updateRepo = "Quelqu-un/autre-depot"
+	if got := pushPage(); got != "https://quelqu-un.github.io/autre-depot/notif/" {
 		t.Fatal(got)
 	}
 }

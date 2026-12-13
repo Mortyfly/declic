@@ -19,7 +19,7 @@ PRIV = "https://github.com/Mortyfly/declic-versions/blob/main/CONFIDENTIALITE.md
 PRIV_EN = "https://github.com/Mortyfly/declic-versions/blob/main/PRIVACY.md"
 SIGN = "https://github.com/Mortyfly/declic-versions/blob/main/CODE_SIGNING_POLICY.md"
 LIC = "https://github.com/Mortyfly/declic/blob/main/LICENSE"
-SITE = "https://mortyfly.github.io/declic-versions/"
+SITE = "https://declic.run/"
 KOFI = "https://ko-fi.com/mortyfly"
 
 # Logo : la grille du corps de Clic (web/mascot.js, FRONT), yeux compris.

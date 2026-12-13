@@ -38,7 +38,7 @@ Si c'est rouge, ouvrir l'exécution pour lire l'étape en échec : le plus souve
 
 ## Site de présentation
 
-Le site (https://mortyfly.github.io/declic-versions/) est servi par GitHub Pages depuis le dépôt `declic-versions`. Sa source est dans `pages/site/` : `build.py` (textes FR et EN, structure), `site.css`, `site.js` ; Clic vient tel quel de `web/mascot.js`.
+Le site (https://declic.run/) est servi par GitHub Pages depuis le dépôt `declic-versions`. Sa source est dans `pages/site/` : `build.py` (textes FR et EN, structure), `site.css`, `site.js` ; Clic vient tel quel de `web/mascot.js`.
 
 1. Cloner `declic-versions`, puis : `python pages/site/build.py CHEMIN/declic-versions`.
 2. Vérifier en local (`python -m http.server` dans ce dossier), puis commiter et pousser `declic-versions`.

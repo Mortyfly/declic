@@ -74,6 +74,10 @@ const defaultPushRepo = "Mortyfly/declic-versions"
 // pushPageURL : la page HTTPS d'inscription (modifiable à la compilation).
 var pushPageURL = ""
 
+// defaultPushPage : la page d'inscription du dépôt des versions officiel, sur
+// le domaine du site (l'ancienne adresse github.io y redirige).
+const defaultPushPage = "https://declic.run/notif/"
+
 func pushPage() string {
 	if pushPageURL != "" {
 		return pushPageURL
@@ -81,6 +85,9 @@ func pushPage() string {
 	repo := updateRepo
 	if repo == "" {
 		repo = defaultPushRepo
+	}
+	if repo == defaultPushRepo {
+		return defaultPushPage
 	}
 	owner, name, ok := strings.Cut(repo, "/")
 	if !ok {

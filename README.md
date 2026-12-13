@@ -5,8 +5,8 @@
 **Raccourcis, télécommande et automatisations pour Windows, avec le téléphone en renfort (iPhone, iPad, Android).**
 
 <p align="center">
-  <a href="https://mortyfly.github.io/declic-versions/"><img src="https://raw.githubusercontent.com/Mortyfly/declic-versions/main/video/apercu-fr.jpg" alt="Présentation vidéo de Declic (78 s)" width="100%"></a><br>
-  <sub>▶ Présentation en vidéo (78 s) et captures : <a href="https://mortyfly.github.io/declic-versions/">le site de Declic</a></sub>
+  <a href="https://declic.run/"><img src="https://raw.githubusercontent.com/Mortyfly/declic-versions/main/video/apercu-fr.jpg" alt="Présentation vidéo de Declic (78 s)" width="100%"></a><br>
+  <sub>▶ Présentation en vidéo (78 s) et captures : <a href="https://declic.run/">le site de Declic</a></sub>
 </p>
 
 <p align="center">
@@ -108,7 +108,7 @@ Bibliothèques tierces : [go-webview2](https://github.com/jchv/go-webview2) (MIT
 remote, search from the keyboard, share the clipboard and files with the phone, and let automations run on
 their own. Interface in English and French.
 
-- [Download Declic for Windows](https://github.com/Mortyfly/declic-versions/releases/latest/download/Declic.exe) · [Website and 78-second video](https://mortyfly.github.io/declic-versions/en/)
+- [Download Declic for Windows](https://github.com/Mortyfly/declic-versions/releases/latest/download/Declic.exe) · [Website and 78-second video](https://declic.run/en/)
 - This repository holds the source code; releases and automatic updates come from [Mortyfly/declic-versions](https://github.com/Mortyfly/declic-versions/releases/latest).
 - Build: `./build.sh` (Go 1.24+, dependencies vendored). Bugs and ideas: [Issues](https://github.com/Mortyfly/declic-versions/issues).
 - If it's useful: [a coffee on Ko-fi](https://ko-fi.com/mortyfly), any amount.
