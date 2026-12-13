@@ -50,7 +50,7 @@ type sensors struct {
 	devInit   bool
 	devices   map[string]int
 	devTrig   map[string]*devTrigState // par automatisation « appareil »
-	v27       *sensors27
+	sys       *systemSensors
 	ssidInit  bool
 	ssid      string
 	folders   map[string]*folderMemo

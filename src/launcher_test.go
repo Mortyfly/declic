@@ -53,6 +53,7 @@ func TestLnkIcon(t *testing.T) {
 }
 
 func TestLnkTarget(t *testing.T) {
+	parseLnk := func(b []byte) string { s, _ := parseLnkFull(b); return s }
 	if got := parseLnk(lnkBytes(`C:\Program Files\Appli\appli.exe`)); got != `C:\Program Files\Appli\appli.exe` {
 		t.Fatalf("cible : %q", got)
 	}

@@ -1,6 +1,6 @@
 package main
 
-// Modèles de la 0.27 : ils montrent ce que les nouvelles étapes et les
+// Modèles « système » : ils montrent ce que les nouvelles étapes et les
 // nouveaux déclencheurs permettent (sortie audio, fenêtres, écran, minuteurs,
 // attente, Internet, lecture en cours).
 

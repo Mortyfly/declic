@@ -20,7 +20,7 @@ import (
 // Une connexion se décrit par un manifeste : ce qu'elle apporte (actions =
 // étapes de raccourci, états = variables, événements = automatisations) et
 // ses réglages. Le même format servira aux plugins de la communauté
-// (plugin.json, voir PLUGINS.md) ; les connexions intégrées le déclarent en Go.
+// (plugin.json, voir docs/PLUGINS.md) ; les connexions intégrées le déclarent en Go.
 
 type PluginManifest struct {
 	ID          string         `json:"id"` // minuscules, chiffres et tirets : « obs »

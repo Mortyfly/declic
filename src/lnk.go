@@ -25,11 +25,6 @@ func lnkInfo(path string) (target, icon string) {
 	return parseLnkFull(b)
 }
 
-func parseLnk(b []byte) string {
-	t, _ := parseLnkFull(b)
-	return t
-}
-
 func parseLnkFull(b []byte) (string, string) {
 	if len(b) < 0x4C || binary.LittleEndian.Uint32(b) != 0x4C {
 		return "", ""

@@ -9,7 +9,7 @@ import (
 )
 
 // ---------------------------------------------------------------------------
-// Déclencheurs ajoutés en 0.27 : réveil du PC, appli au premier plan,
+// Déclencheurs « système » : réveil du PC, appli au premier plan,
 // intervalle régulier, Internet revenu ou perdu, changement de morceau,
 // batterie chargée. Comme les autres, ils ne coûtent rien tant qu'aucune
 // automatisation active ne les utilise.
@@ -28,8 +28,8 @@ func init() {
 	}
 }
 
-// sensors27 : mémoire de ces déclencheurs.
-type sensors27 struct {
+// systemSensors : mémoire de ces déclencheurs.
+type systemSensors struct {
 	lastTick  time.Time
 	focus     string
 	focusInit bool
@@ -42,21 +42,21 @@ type sensors27 struct {
 	battFull  map[string]bool
 }
 
-func (a *Automations) s27() *sensors27 {
+func (a *Automations) sensorsSys() *systemSensors {
 	s := a.sense()
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if s.v27 == nil {
-		s.v27 = &sensors27{interval: map[string]time.Time{}, battFull: map[string]bool{}}
+	if s.sys == nil {
+		s.sys = &systemSensors{interval: map[string]time.Time{}, battFull: map[string]bool{}}
 	}
-	return s.v27
+	return s.sys
 }
 
 // checkWake : un trou de plus de 45 s entre deux relevés (qui ont lieu
 // toutes les 3 s) : le PC dormait.
 func (a *Automations) checkWake(now time.Time) {
 	now = now.Round(0) // heure de l'horloge : le compteur interne s'arrête pendant la veille
-	v := a.s27()
+	v := a.sensorsSys()
 	s := a.sense()
 	s.mu.Lock()
 	last := v.lastTick
@@ -76,7 +76,7 @@ func (a *Automations) checkWake(now time.Time) {
 
 // checkFocus : l'appli au premier plan a changé.
 func (a *Automations) checkFocus() {
-	v := a.s27()
+	v := a.sensorsSys()
 	s := a.sense()
 	if !a.needs("app_focus") {
 		s.mu.Lock()
@@ -103,7 +103,7 @@ func (a *Automations) checkInterval(now time.Time) {
 	if !a.needs("interval") {
 		return
 	}
-	v := a.s27()
+	v := a.sensorsSys()
 	s := a.sense()
 	seen := map[string]bool{}
 	a.fireEach("interval", func(t Trigger, i int, sc *Shortcut) (string, bool) {
@@ -137,7 +137,7 @@ func (a *Automations) checkInterval(now time.Time) {
 
 // checkOnline : Internet perdu ou revenu, confirmé sur deux relevés.
 func (a *Automations) checkOnline() {
-	v := a.s27()
+	v := a.sensorsSys()
 	s := a.sense()
 	if !a.needs("online", "offline") {
 		s.mu.Lock()
@@ -175,7 +175,7 @@ func (a *Automations) checkOnline() {
 
 // checkMedia : un nouveau morceau (ou une nouvelle vidéo) est en lecture.
 func (a *Automations) checkMedia() {
-	v := a.s27()
+	v := a.sensorsSys()
 	s := a.sense()
 	if !a.needs("media_change") {
 		s.mu.Lock()
@@ -210,7 +210,7 @@ func (a *Automations) checkBatteryFull() {
 		return
 	}
 	st := plat.Sense()
-	v := a.s27()
+	v := a.sensorsSys()
 	s := a.sense()
 	a.fireEach("battery_full", func(t Trigger, i int, sc *Shortcut) (string, bool) {
 		lvl := t.Level

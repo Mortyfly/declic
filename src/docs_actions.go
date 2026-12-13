@@ -497,5 +497,5 @@ func (e *Engine) execDocs(a Action, def *ActionDef, rc *runCtx) (string, error) 
 	case "url_clean":
 		return cleanURLs(val("text")), nil
 	}
-	return e.execV27(a, def, rc)
+	return e.execSystem(a, def, rc)
 }

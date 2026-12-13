@@ -427,16 +427,6 @@ func (b *buttonStore) Set(sc *Shortcut, id string) error {
 	return err
 }
 
-// Remove oublie l'état retenu d'un raccourci supprimé.
-func (b *buttonStore) Remove(id string) {
-	b.mu.Lock()
-	defer b.mu.Unlock()
-	if _, ok := b.memo[id]; ok {
-		delete(b.memo, id)
-		b.saveLocked()
-	}
-}
-
 // ButtonFace : ce qu'une touche affiche maintenant.
 type ButtonFace struct {
 	State string `json:"state,omitempty"`

@@ -7,7 +7,7 @@ import (
 
 // Sous Wine : les nouvelles fonctions Windows ne plantent pas et les
 // structures ont la taille attendue par Windows.
-func TestV27WindowsNoCrash(t *testing.T) {
+func TestSystemWindowsNoCrash(t *testing.T) {
 	if n := unsafe.Sizeof(devMode{}); n != 220 {
 		t.Fatalf("DEVMODEW : %d octets, 220 attendus", n)
 	}

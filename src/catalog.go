@@ -1,6 +1,6 @@
 package main
 
-// Catalogue étendu (0.4) : logique, listes, fichiers, images, Windows, web, iPhone.
+// Catalogue des étapes : logique, listes, fichiers, images, Windows, web, iPhone.
 
 const (
 	catLogic  = "Logique"
@@ -349,7 +349,7 @@ func init() {
 	catalog = append(catalog, catalogDocs...)
 	catalog = append(catalog, catalogQR...)
 	catalog = append(catalog, catalogLAN...)
-	catalog = append(catalog, catalogV27...)
+	catalog = append(catalog, catalogSystem...)
 	catalog = append(catalog, catalogButtons...)
 	catalog = append(catalog, pluginCatalog()...)
 	for i := range catalog {

@@ -24,13 +24,13 @@ import (
 )
 
 // ---------------------------------------------------------------------------
-// Actions ajoutées en 0.27 : sortie audio, volume par appli, luminosité,
+// Actions « système » : sortie audio, volume par appli, luminosité,
 // affichage, placement des fenêtres, bureaux virtuels, souris, frappe,
 // couleur à l'écran ; attendre qu'une chose arrive, minuteurs et rappels,
 // confirmation, expressions régulières, encodage, test de connexion, lecture
 // en cours, jouer un son.
 
-var catalogV27 = []ActionDef{
+var catalogSystem = []ActionDef{
 	// ------------------------------------------------------------ Système
 	{Type: "audio_device", Name: "Sortie audio ou micro", Category: catSystem, Glyph: "headphone",
 		Description: "Change le périphérique audio par défaut de Windows (casque, enceintes, écran…), passe au suivant, ou donne celui en cours.",
@@ -329,7 +329,7 @@ func online(ctx context.Context, host string) bool {
 	return dialCheck(ctx, "1.1.1.1:443") || dialCheck(ctx, "8.8.8.8:53")
 }
 
-func (e *Engine) execV27(a Action, def *ActionDef, rc *runCtx) (string, error) {
+func (e *Engine) execSystem(a Action, def *ActionDef, rc *runCtx) (string, error) {
 	raw := func(k string) string { return param(a, def, k) }
 	val := func(k string) string { return rc.expand(raw(k)) }
 	num := func(k string, d float64) float64 {

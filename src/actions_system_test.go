@@ -18,7 +18,7 @@ func runSteps(t *testing.T, app *App, steps ...Action) RunReport {
 	return app.engine.Run(&Shortcut{ID: "t-" + randomHex(3), Name: "test", Actions: steps}, "", "test")
 }
 
-func TestV27TextAndLogic(t *testing.T) {
+func TestSystemTextAndLogic(t *testing.T) {
 	app, p := setup(t)
 	for _, c := range []struct {
 		name string
@@ -92,7 +92,7 @@ func TestV27TextAndLogic(t *testing.T) {
 	}
 }
 
-func TestV27System(t *testing.T) {
+func TestSystemSystem(t *testing.T) {
 	app, p := setup(t)
 	has := func(s string) bool {
 		for _, e := range p.EventsCopy() {
@@ -169,7 +169,7 @@ func TestV27System(t *testing.T) {
 	}
 }
 
-func TestV27WaitForAndNet(t *testing.T) {
+func TestSystemWaitForAndNet(t *testing.T) {
 	app, p := setup(t)
 	old := dialCheck
 	up := true
@@ -216,7 +216,7 @@ func TestV27WaitForAndNet(t *testing.T) {
 	}
 }
 
-func TestV27Reminders(t *testing.T) {
+func TestSystemReminders(t *testing.T) {
 	app, _ := setup(t)
 	dir := t.TempDir()
 	var mu sync.Mutex
@@ -261,7 +261,7 @@ func TestV27Reminders(t *testing.T) {
 	}
 }
 
-func TestV27Triggers(t *testing.T) {
+func TestSystemTriggers(t *testing.T) {
 	app, p := setup(t)
 	app.auto = NewAutomations(app)
 	a := app.auto

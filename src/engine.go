@@ -919,7 +919,7 @@ func (e *Engine) exec(a Action, def *ActionDef, rc *runCtx) (string, error) {
 		}
 		return r.Result, nil
 	}
-	return e.execMore(a, def, rc)
+	return e.execCore(a, def, rc)
 }
 
 func firstLines(s string, n int) string {

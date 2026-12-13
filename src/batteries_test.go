@@ -154,18 +154,18 @@ func TestBatteriesWidgetRegistered(t *testing.T) {
 	if !isWidgetItem("w:batteries") {
 		t.Fatal("widget absent de widgetKinds")
 	}
-	b, err := webFS.ReadFile("web/editor8.js")
+	b, err := webFS.ReadFile("web/editor-buttons.js")
 	if err != nil {
 		t.Fatal(err)
 	}
 	if !strings.Contains(string(b), "batteries: { name:") {
-		t.Fatal("widget absent de WIDGETS (editor8.js)")
+		t.Fatal("widget absent de WIDGETS (editor-buttons.js)")
 	}
 }
 
 // Chaque widget de l'interface est accepté par le serveur, et inversement.
 func TestWidgetListsMatch(t *testing.T) {
-	b, err := webFS.ReadFile("web/editor8.js")
+	b, err := webFS.ReadFile("web/editor-buttons.js")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -11,8 +11,9 @@ import (
 	"time"
 )
 
-// execMore exécute les actions ajoutées en 0.4.
-func (e *Engine) execMore(a Action, def *ActionDef, rc *runCtx) (string, error) {
+// execCore exécute les actions courantes : variables, listes, fichiers,
+// images, réglages Windows, web et téléphone.
+func (e *Engine) execCore(a Action, def *ActionDef, rc *runCtx) (string, error) {
 	raw := func(k string) string { return param(a, def, k) }
 	val := func(k string) string { return rc.expand(raw(k)) }
 	num := func(k string, d float64) float64 {
