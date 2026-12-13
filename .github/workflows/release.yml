@@ -74,7 +74,7 @@ jobs:
           git tag "v$V"
           git push origin HEAD "v$V"
       - name: Publication
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
           # Les exe sont publiés dans un dépôt à part (variable RELEASES_REPO +
           # secret RELEASES_TOKEN), sinon ici même. Les PC y cherchent les mises à jour.
@@ -100,7 +100,7 @@ jobs:
         # Avec un dépôt de versions à part : une page ici aussi, qui renvoie au
         # téléchargement (GitHub y joint l'archive du code source).
         if: ${{ vars.RELEASES_REPO != '' && vars.RELEASES_REPO != github.repository }}
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
           tag_name: v${{ inputs.version }}
           name: Declic ${{ inputs.version }}

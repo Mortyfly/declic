@@ -513,8 +513,8 @@ func jsonString(v any) string {
 }
 
 var (
-	pluginHTTPClient         = &http.Client{Timeout: 65 * time.Second}
-	pluginHTTPClientInsecure = &http.Client{Timeout: 65 * time.Second, Transport: &http.Transport{
+	pluginHTTPClient         = &http.Client{Timeout: 65 * time.Second, CheckRedirect: sameHostRedirect}
+	pluginHTTPClientInsecure = &http.Client{Timeout: 65 * time.Second, CheckRedirect: sameHostRedirect, Transport: &http.Transport{
 		Proxy:           http.ProxyFromEnvironment,
 		TLSClientConfig: &tls.Config{InsecureSkipVerify: true}, // appareils du réseau local, certificat auto-signé
 	}}
@@ -683,5 +683,17 @@ func uninstallPlugin(id string) error {
 		return err
 	}
 	_ = os.Remove(filepath.Join(pluginsDir(), id+".declicplugin"))
+	return nil
+}
+
+// sameHostRedirect : une connexion ne suit pas une redirection vers une autre
+// adresse que celle de ses réglages.
+func sameHostRedirect(req *http.Request, via []*http.Request) error {
+	if len(via) >= 10 {
+		return errors.New(T("trop de redirections"))
+	}
+	if req.URL.Host != via[0].URL.Host {
+		return errors.New(T("adresse refusée : la connexion ne peut contacter que l'appli de ses réglages"))
+	}
 	return nil
 }

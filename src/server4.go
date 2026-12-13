@@ -111,21 +111,35 @@ func (a *App) hExport(w http.ResponseWriter, r *http.Request) {
 
 // Ce qu'un raccourci importé peut faire de sensible : affiché avant l'ajout.
 var riskLabels = map[string]string{
-	"run":         "exécuter des commandes",
-	"kill":        "fermer des applis",
-	"file_trash":  "mettre des fichiers à la Corbeille",
-	"file_copy":   "copier ou déplacer des fichiers",
-	"file_rename": "renommer des fichiers",
-	"empty_trash": "vider la Corbeille",
-	"system":      "verrouiller, mettre en veille ou éteindre le PC",
-	"http":        "contacter des sites web",
-	"download":    "télécharger des fichiers",
-	"discord":     "publier sur Discord",
-	"open":        "ouvrir des programmes ou des sites",
-	"keys":        "simuler des touches du clavier",
-	"paste_text":  "taper du texte",
-	"send_iphone": "envoyer des fichiers au téléphone",
+	"run":            "exécuter des commandes",
+	"kill":           "fermer des applis",
+	"file_trash":     "mettre des fichiers à la Corbeille",
+	"file_copy":      "copier ou déplacer des fichiers",
+	"file_rename":    "renommer des fichiers",
+	"empty_trash":    "vider la Corbeille",
+	"system":         "verrouiller, mettre en veille ou éteindre le PC",
+	"http":           "contacter des sites web",
+	"download":       "télécharger des fichiers",
+	"discord":        "publier sur Discord",
+	"open":           "ouvrir des programmes ou des sites",
+	"keys":           "simuler des touches du clavier",
+	"paste_text":     "taper du texte",
+	"send_iphone":    "envoyer des fichiers au téléphone",
+	"file_append":    "écrire dans des fichiers",
+	"unzip":          "écrire dans des fichiers",
+	"zip":            "écrire dans des fichiers",
+	"mkdir":          "créer des dossiers",
+	"sort_downloads": "copier ou déplacer des fichiers",
+	"type_text":      "taper du texte",
+	"mouse":          "contrôler la souris",
+	"ntfy":           "envoyer des messages sur Internet",
+	"webhook":        "contacter des sites web",
+	"wallpaper":      "changer le fond d'écran",
+	"powerplan":      "changer le mode d'alimentation",
 }
+
+// riskConnection : étape d'une connexion (« id.action »).
+const riskConnection = "utiliser des connexions"
 
 type importItem struct {
 	Name     string   `json:"name"`
@@ -182,7 +196,11 @@ func previewImport(list []*Shortcut) []importItem {
 		seen := map[string]bool{}
 		it := importItem{Name: sc.Name, Steps: len(sc.Actions), Triggers: len(sc.Triggers), Risks: []string{}}
 		for _, act := range sc.Actions {
-			if l, ok := riskLabels[act.Type]; ok && !seen[l] {
+			l, ok := riskLabels[act.Type]
+			if !ok && strings.Contains(act.Type, ".") {
+				l, ok = riskConnection, true
+			}
+			if ok && !seen[l] {
 				seen[l] = true
 				it.Risks = append(it.Risks, l)
 			}

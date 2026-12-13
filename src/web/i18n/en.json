@@ -4071,5 +4071,13 @@
  "Declic se ferme ensuite ; le relancer remet tout en place.": "Declic then closes; starting it again puts everything back.",
  "Mettre aussi les réglages et les raccourcis à la corbeille": "Also move settings and shortcuts to the Recycle Bin",
  "La version Microsoft Store se désinstalle depuis Paramètres de Windows › Applications.": "The Microsoft Store version is uninstalled from Windows Settings › Apps.",
- "sauvegarde impossible, rien n'a été retiré : ": "backup failed, nothing was removed: "
+ "sauvegarde impossible, rien n'a été retiré : ": "backup failed, nothing was removed: ",
+ "écrire dans des fichiers": "write to files",
+ "créer des dossiers": "create folders",
+ "contrôler la souris": "control the mouse",
+ "envoyer des messages sur Internet": "send messages over the internet",
+ "changer le fond d'écran": "change the wallpaper",
+ "changer le mode d'alimentation": "change the power plan",
+ "utiliser des connexions": "use connections",
+ "trop de redirections": "too many redirects"
 }

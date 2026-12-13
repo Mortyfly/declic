@@ -186,3 +186,24 @@ func TestBuiltinConnectorsValid(t *testing.T) {
 		t.Fatal("étapes Home Assistant absentes du catalogue")
 	}
 }
+
+func TestPluginRedirectStaysOnHost(t *testing.T) {
+	other := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("fuite")) }))
+	defer other.Close()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, other.URL+"/x", http.StatusFound)
+	}))
+	defer srv.Close()
+	req, _ := http.NewRequest("GET", srv.URL+"/a", nil)
+	if resp, err := pluginHTTPClient.Do(req); err == nil {
+		resp.Body.Close()
+		t.Fatal("redirection vers une autre adresse suivie")
+	}
+}
+
+func TestImportRisksCoverFilesAndConnections(t *testing.T) {
+	pv := previewImport([]*Shortcut{{Name: "x", Actions: []Action{{Type: "file_append"}, {Type: "ntfy"}, {Type: "wled.power"}}}})
+	if len(pv[0].Risks) != 3 {
+		t.Fatalf("%v", pv[0].Risks)
+	}
+}
