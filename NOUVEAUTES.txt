@@ -2,6 +2,34 @@ DECLIC — NOUVEAUTÉS, VERSION PAR VERSION
 ========================================
 
 
+VERSION 0.34.0
+--------------
+- SÉCURITÉ DES COMMANDES : dans « Exécuter une commande », une variable
+  (presse-papier, titre de fenêtre, texte du téléphone…) reste toujours
+  du texte et ne peut plus lancer de commande cachée. Les scripts
+  habituels ne changent pas. Seul cas à revoir : une variable qui
+  contenait volontairement une commande entière. Avec l'Invite de
+  commandes, un « ! » écrit dans un script qui utilise des variables
+  n'est plus affiché.
+- RACCOURCIS PARTAGÉS : avant l'import, la liste de ce que le raccourci
+  peut faire est complète (écrire dans des fichiers, taper du texte,
+  contrôler la souris, envoyer des messages sur Internet, utiliser des
+  connexions…).
+- FICHIERS REÇUS : les fichiers reçus du téléphone, d'un autre PC ou
+  téléchargés par un raccourci portent la marque « provient d'Internet »
+  de Windows, qui avertit avant d'ouvrir un programme.
+- RAPPORT DE PROBLÈME : le jeton du téléphone, les clés et les mots de
+  passe en sont retirés, même dans le journal.
+- PROTECTION DE L'ÉDITEUR : aucun site web ne peut plus afficher les
+  pages de Declic dans un cadre caché.
+- NOTIFICATIONS AVEC NTFY : bouton « Générer » pour un sujet impossible à
+  deviner, et avertissement si le sujet est trop simple.
+- CONNEXIONS : guide et exemple en anglais quand l'interface est en
+  anglais ; une connexion ne suit plus un renvoi vers un autre site.
+- NOTIFICATIONS SUR LE TÉLÉPHONE : la page d'inscription passe sur
+  declic.run/notif (les téléphones déjà inscrits continuent de
+  fonctionner).
+
 VERSION 0.33.1
 --------------
 - OFFRIR UN CAFÉ : une petite ligne en bas de la barre de gauche (et un
