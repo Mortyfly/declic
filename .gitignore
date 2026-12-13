@@ -4,3 +4,4 @@ dist/
 
 # graphify (graphe de connaissances local)
 graphify-out/
+__pycache__/

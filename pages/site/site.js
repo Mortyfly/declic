@@ -110,7 +110,13 @@
     const r = c.getBoundingClientRect();
     c.style.setProperty("--x", (e.clientX - r.left) + "px");
     c.style.setProperty("--y", (e.clientY - r.top) + "px");
+    // Légère inclinaison 3D vers le pointeur (une fois la carte apparue).
+    if (!reduce && c.classList.contains("in")) {
+      const px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5;
+      c.style.transform = `perspective(900px) rotateX(${(-py * 6).toFixed(2)}deg) rotateY(${(px * 8).toFixed(2)}deg) translateZ(0)`;
+    }
   }));
+  $$(".card").forEach((c) => c.addEventListener("pointerleave", () => { c.style.transform = ""; }));
 
   // ------------------------------------------------------ apparitions, chiffres
   const io = new IntersectionObserver((es) => es.forEach((e) => {
@@ -263,6 +269,12 @@
     $$(".final .btn.main").forEach((a) => a.addEventListener("pointerenter", () => flip(finalClic)));
   }
 
+  // Les écrans recréés (ui.js) font réagir Clic.
+  addEventListener("declic:tap", (ev) => { if (heroClic && ev.detail.user) gesture(heroClic, ["nod", "hop", "wink"][Math.floor(Math.random() * 3)]); });
+  addEventListener("declic:done", () => storyClic && storyClic._vis && gesture(storyClic, "happy"));
+  addEventListener("declic:calc", () => storyClic && storyClic._vis && gesture(storyClic, "up"));
+  addEventListener("declic:sent", () => storyClic && storyClic._vis && gesture(storyClic, "hop"));
+
   // Téléchargement : confettis en triangles et tout le monde est content.
   $$("a[data-dl]").forEach((a) => a.addEventListener("click", (e) => {
     confetti(e.clientX, e.clientY);
@@ -347,7 +359,8 @@
     if (hz && track && !small()) {
       const r = hz.getBoundingClientRect();
       const p = clamp(-r.top / (r.height - vh));
-      const max = track.scrollWidth - innerWidth;
+      // scrollWidth ignore la marge de droite d'une rangée flex : on l'ajoute.
+      const max = track.scrollWidth + parseFloat(getComputedStyle(track).paddingLeft) - innerWidth;
       track.style.setProperty("--tx", (-max * p).toFixed(1) + "px");
       hz.style.setProperty("--hp2", p.toFixed(4));
       if (countEl) countEl.textContent = String(Math.min(track.children.length, Math.floor(p * track.children.length * 0.999) + 1)).padStart(2, "0");

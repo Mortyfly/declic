@@ -4,6 +4,10 @@
 # Les images (assets/shots/fr|en/1..8.webp) et les vidéos (video/) vivent dans
 # le dépôt des versions ; elles ne sont pas copiées ici.
 import html, json, os, shutil, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import mocks as MK
+# Nom affiché partout sur le site (une seule ligne à changer pour renommer).
+BRAND = "Déclic"
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
@@ -41,7 +45,7 @@ T = {
   "title": "Déclic : raccourcis, télécommande et automatisations pour Windows",
   "desc": "Le PC à portée de clic : raccourcis sans code, téléphone en télécommande façon Stream Deck, recherche au clavier, automatisations. Gratuit, libre, sans compte.",
   "nav": ["Fonctions", "Vidéo", "Installer", "Questions"], "navdl": "Télécharger", "other": "English",
-  "eyebrow": "Bêta gratuite · Windows 10 & 11",
+  "eyebrow": "Bêta gratuite · Windows 10 & 11", "tryme": "Toucher une touche du téléphone : le PC répond.",
   "h1": ["Le PC", "à portée", 'de <span class="o">clic</span>.'],
   "lead": "Raccourcis sans code, <b>télécommande sur le téléphone</b>, recherche au clavier et automatisations. Tout dans une seule appli légère, sans compte ni abonnement.",
   "dl": "Télécharger pour Windows", "watch": "Voir la vidéo",
@@ -72,7 +76,7 @@ T = {
   "ocr": ("Texte d'une image", "Copier le texte d'une capture d'écran. Hors ligne, en un geste."),
   "pcs": ("Plusieurs PC", "Une seule télécommande pour tous les PC de la maison."),
   "mods": ("Rien d'imposé", "Chaque fonction s'active ou se coupe d'un geste.", [("Télécommande", 1), ("Automatisations", 1), ("Connexions", 0), ("Clic, la mascotte", 1)]),
-  "priv": ("Vie privée, pour de vrai", "Raccourcis et réglages restent sur le PC. Le téléphone parle directement au PC, sur le réseau local.", ["Compte", "Statistiques", "Traceurs", "Publicité"]),
+  "priv": ("Vie privée, pour de vrai", "Raccourcis et réglages restent sur le PC. Le téléphone parle directement au PC, sur le réseau local.", ["compte à créer", "statistique envoyée", "traceur", "publicité"]),
   "vk": "En 78 secondes", "vh": "Déclic en vidéo.", "vsub": "Le tour complet, du premier clic au téléphone.", "vlab": ("Présentation de Déclic", "1 min 18 · avec le son"),
   "stats": [(80, 0, "actions à combiner"), (150, 0, "modèles prêts à l'emploi"), (1, 9, "seul fichier .exe"), (0, 10, "compte à créer")],
   "ik": "Installer", "ih": "Prêt en deux minutes.",
@@ -100,7 +104,7 @@ T = {
   "title": "Déclic: shortcuts, phone remote and automations for Windows",
   "desc": "Your PC, one click away: no-code shortcuts, your phone as a Stream Deck-style remote, keyboard search, automations. Free, open source, no account.",
   "nav": ["Features", "Video", "Install", "FAQ"], "navdl": "Download", "other": "Français",
-  "eyebrow": "Free beta · Windows 10 & 11",
+  "eyebrow": "Free beta · Windows 10 & 11", "tryme": "Tap a key on the phone: the PC responds.",
   "h1": ["Your PC,", "one click", '<span class="o">away</span>.'],
   "lead": "No-code shortcuts, <b>a remote on your phone</b>, keyboard search and automations. All in one lightweight app, with no account and no subscription.",
   "dl": "Download for Windows", "watch": "Watch the video",
@@ -131,7 +135,7 @@ T = {
   "ocr": ("Text from images", "Copy the text from a screenshot. Offline, in one move."),
   "pcs": ("Several PCs", "One remote for every PC in the house."),
   "mods": ("Nothing forced on you", "Every feature turns on or off in one tap.", [("Remote", 1), ("Automations", 1), ("Connections", 0), ("Clic, the mascot", 1)]),
-  "priv": ("Privacy, for real", "Shortcuts and settings stay on the PC. The phone talks straight to the PC over the local network.", ["Account", "Analytics", "Trackers", "Ads"]),
+  "priv": ("Privacy, for real", "Shortcuts and settings stay on the PC. The phone talks straight to the PC over the local network.", ["accounts to create", "analytics sent", "trackers", "ads"]),
   "vk": "In 78 seconds", "vh": "Déclic on video.", "vsub": "The full tour, from the first click to the phone.", "vlab": ("Déclic in action", "1 min 18 · sound on"),
   "stats": [(80, 0, "actions to combine"), (150, 0, "ready-made templates"), (1, 9, "single .exe file"), (0, 10, "accounts to create")],
   "ik": "Install", "ih": "Ready in two minutes.",
@@ -179,11 +183,14 @@ def page(k):
     chapters = "".join(f'''<article class="chapter{' on' if i == 0 else ''}">
       <div class="num">0{i + 1}</div><p class="kicker">{e(c[0])}</p><h3>{e(c[1])}</h3><p>{e(c[2])}</p>
       <ul>{''.join(f'<li>{e(x)}</li>' for x in c[3])}</ul>
-      <img class="shot-m" src="{sh}{i + 2}.webp" alt="{e(c[1])}" loading="lazy">
+      <div class="mock-slot"></div>
     </article>''' for i, c in enumerate(t["ch"]))
-    shots = "".join(f'<div class="shot{" on" if i == 0 else ""}"><img src="{sh}{i + 2}.webp" alt="" loading="lazy"></div>' for i in range(4))
+    u = MK.U[k]
+    stage = [MK.phone_stream(u), MK.editor(u, LOGO), MK.search(u), MK.share(u, LOGO)]
+    shots = "".join(f'<div class="mock shot{" on" if i == 0 else ""}" data-fit="box" data-k="{i}">{m}</div>' for i, m in enumerate(stage))
+    pmocks = [MK.connections(u), MK.automations(u), MK.profiles(u)]
     panels = "".join(f'''<div class="panel"><div><div class="num" style="font:400 30px/1 Doto,monospace;color:var(--o);margin-bottom:12px">0{i + 1}</div><h3>{e(p[0])}</h3><p>{e(p[1])}</p>
-      <div class="tags">{''.join(f'<span>{e(x)}</span>' for x in p[2])}</div></div><img src="{sh}{i + 6}.webp" alt="{e(p[0])}" loading="lazy"></div>''' for i, p in enumerate(t["pn"]))
+      <div class="tags">{''.join(f'<span>{e(x)}</span>' for x in p[2])}</div></div><div class="pmock mock">{pmocks[i]}</div></div>''' for i, p in enumerate(t["pn"]))
     mrow = lambda items, rev: f'<div class="mrow{" rev" if rev else ""}">' + "".join(f"<span><i></i>{e(x)}</span>" for x in items * 2) + "</div>"
     nt = t["notif"]
     toasts = "".join(f'<div class="toast"><div class="ap">{LOGO}</div><div><b>Déclic</b><small>{e(a)}</small></div><time>{e(b)}</time></div>' for a, b in nt[2])
@@ -192,7 +199,9 @@ def page(k):
     steps = "".join(f'<div class="step" data-n="{i + 1}" data-reveal><h3>{e(a)}</h3><p>{b}</p></div>' for i, (a, b) in enumerate(t["steps"]))
     faq = "".join(f'<details><summary>{e(q)}</summary><div class="ans"><p>{e(a)}</p></div></details>' for q, a in t["faq"])
     fin = "<br>".join(t["fin"])
-    js = json.dumps({"abbr": t["abbrs"]}, ensure_ascii=False)
+    js = json.dumps({"abbr": t["abbrs"], "ui": {"osd": u["osd"], "q1": u["q1"], "q2": u["q2"], "fly": u["fly"], "now": u["now"], "conSt": u["conSt"],
+                     "autos": MK.autos_json(u), "profMods": u["profMods"]}}, ensure_ascii=False)
+    sprite = open(os.path.join(ROOT, "web", "icons.svg"), encoding="utf-8").read()
     return f'''<!DOCTYPE html>
 <html lang="{k}">
 <head>
@@ -209,8 +218,10 @@ def page(k):
 <link rel="preload" href="{r}assets/fonts/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
 {redirect}
 <link rel="stylesheet" href="{r}assets/site.css">
+<link rel="stylesheet" href="{r}assets/ui.css">
 </head>
 <body>
+{sprite}
 <header class="nav"><div class="wrap">
   <a class="logo" href="#top" aria-label="Déclic">{LOGO}<span>Déclic</span></a>
   <ul><li><a href="#features">{t["nav"][0]}</a></li><li><a href="#video">{t["nav"][1]}</a></li><li><a href="#install">{t["nav"][2]}</a></li><li><a href="#faq">{t["nav"][3]}</a></li></ul>
@@ -233,11 +244,9 @@ def page(k):
       </div>
       <div class="meta fade-in" style="--d:.85s">{meta}</div>
     </div>
-    <div class="hero-vis fade-in" style="--d:.4s">
-      <div class="tilt"><img src="{sh}1.webp" alt="{e(t["ch"][0][1])}" width="1600" height="1310" fetchpriority="high"></div>
-      <div class="float f1"><span class="ic">{I["phone"]}</span><span><b>{e(t["f1"][0])}</b><small>{e(t["f1"][1])}</small></span></div>
-      <div class="float f2"><span><b>{e(t["f2"])}</b><small>{''.join(f'<span class="kbd">{x}</span> ' for x in t["f2k"])}</small></span></div>
-      <div class="float f3"><span class="ic">{I["bell"]}</span><span><b>{e(t["f3"][0])}</b><small>{e(t["f3"][1])}</small></span></div>
+    <div class="hero-vis fade-in" style="--d:.4s" data-tilt data-rx="5" data-ry="-13">
+      <div class="scene-fit" data-fit="vh"><div class="scene">{MK.pc_desk(u, LOGO)}{MK.phone_home(u)}
+        <div class="scene-hint"><span>{e(t["tryme"])}</span></div></div></div>
     </div>
   </div>
   <div class="scroll-hint" aria-hidden="true"></div>
@@ -275,7 +284,7 @@ def page(k):
     <div class="card c-d" data-reveal style="--d:.08s"><div class="big-ic">{I["scan"]}</div><h3>{e(t["ocr"][0])}</h3><p>{e(t["ocr"][1])}</p></div>
     <div class="card c-e" data-reveal style="--d:.16s"><div class="big-ic">{I["pcs"]}</div><h3>{e(t["pcs"][0])}</h3><p>{e(t["pcs"][1])}</p></div>
     <div class="card c-f" data-reveal><h3>{e(t["mods"][0])}</h3><p>{e(t["mods"][1])}</p><div class="demo mods">{mods}</div></div>
-    <div class="card c-g" data-reveal style="--d:.08s"><h3>{e(t["priv"][0])}</h3><p>{e(t["priv"][1])}</p><div class="demo lock">{''.join(f'<span>{e(x)}</span>' for x in t["priv"][2])}</div></div>
+    <div class="card c-g" data-reveal style="--d:.08s"><h3>{e(t["priv"][0])}</h3><p>{e(t["priv"][1])}</p><div class="demo zero">{''.join(f'<div><b>0</b><span>{e(x)}</span></div>' for x in t["priv"][2])}</div></div>
   </div>
 </div></section>
 
@@ -322,6 +331,7 @@ def page(k):
 
 <script>window.SITE={js};</script>
 <script src="{r}assets/mascot.js" defer></script>
+<script src="{r}assets/ui.js" defer></script>
 <script src="{r}assets/site.js" defer></script>
 </body>
 </html>
@@ -331,8 +341,8 @@ def main(out):
     os.makedirs(os.path.join(out, "en"), exist_ok=True)
     a = os.path.join(out, "assets", "fonts"); os.makedirs(a, exist_ok=True)
     for k, p in (("fr", "index.html"), ("en", os.path.join("en", "index.html"))):
-        with open(os.path.join(out, p), "w", encoding="utf-8", newline="\n") as f: f.write(page(k))
-    for n in ("site.css", "site.js"): shutil.copy(os.path.join(HERE, n), os.path.join(out, "assets", n))
+        with open(os.path.join(out, p), "w", encoding="utf-8", newline="\n") as f: f.write(page(k).replace("Déclic", BRAND))
+    for n in ("site.css", "site.js", "ui.css", "ui.js"): shutil.copy(os.path.join(HERE, n), os.path.join(out, "assets", n))
     shutil.copy(os.path.join(ROOT, "web", "mascot.js"), os.path.join(out, "assets", "mascot.js"))
     for n in ("barlow-400", "barlow-500", "barlow-600", "barlow-condensed-600", "barlow-condensed-700", "doto"):
         shutil.copy(os.path.join(ROOT, "web", "fonts", n + ".woff2"), os.path.join(a, n + ".woff2"))
