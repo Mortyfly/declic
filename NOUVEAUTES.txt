@@ -2,6 +2,18 @@ DÉCLIC — NOUVEAUTÉS, VERSION PAR VERSION
 ========================================
 
 
+VERSION 0.32.0
+--------------
+- RETIRER DÉCLIC DE CE PC : nouvelle commande dans Réglages › Avancé.
+  Elle retire tout ce que Déclic a ajouté à Windows (démarrage avec
+  Windows, entrée du menu Démarrer, « Envoyer vers », menus clic droit,
+  icônes des raccourcis), fait une sauvegarde, puis ferme Déclic et
+  ouvre son dossier : il ne reste qu'à supprimer Declic.exe. En option,
+  réglages et raccourcis partent à la corbeille. Les fichiers reçus du
+  téléphone ne bougent pas.
+- LOGICIEL LIBRE : le code de Déclic est maintenant public, sous
+  licence GNU GPL v3 (fichier LICENSE joint à chaque version).
+
 VERSION 0.31.0
 --------------
 - NOTIFICATIONS SANS APPLI À INSTALLER : le PC prévient directement le
