@@ -379,3 +379,10 @@ html.no-clic .mascot { opacity: 0 !important; scale: .3; pointer-events: none; }
   -webkit-mask-image: radial-gradient(ellipse at 50% 100%, #000 10%, transparent 70%); mask-image: radial-gradient(ellipse at 50% 100%, #000 10%, transparent 70%); }
 @keyframes halo { 50% { opacity: .7; transform: scale(1.05); } }
 @media (prefers-reduced-motion: reduce) { .hero-vis::before { animation: none; } }
+
+/* Créer et partager */
+.comm { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 56px; }
+.comm-card { display: flex; flex-direction: column; }
+.comm-card p { color: var(--muted); flex: 1; margin: 0 0 22px; }
+.comm-card .btn { align-self: flex-start; }
+@media (max-width: 900px) { .comm { grid-template-columns: 1fr; } }

@@ -57,7 +57,7 @@ Configuration requise : Windows 10 ou 11, 64 bits. La fenêtre utilise WebView2 
 
 Declic est un logiciel libre sous licence [GNU GPL v3](LICENSE) (ou toute version ultérieure) : libre de l'utiliser, l'étudier, le modifier et le redistribuer, en gardant la même licence. Les bibliothèques intégrées gardent leurs propres licences, voir [LICENCES-TIERS.txt](LICENCES-TIERS.txt).
 
-Projet personnel, gratuit, en bêta et sans garantie. Bugs et idées : [Issues](https://github.com/Mortyfly/declic-versions/issues). S'il rend service : [un café sur Ko-fi](https://ko-fi.com/mortyfly), du montant de son choix.
+Projet personnel, gratuit, en bêta et sans garantie. Bugs : [Issues](https://github.com/Mortyfly/declic-versions/issues). Idées, raccourcis et connexions partagés : [forum](https://github.com/Mortyfly/declic-versions/discussions). Créer une connexion : [guide](src/web/dev/CONNEXIONS.md). S'il rend service : [un café sur Ko-fi](https://ko-fi.com/mortyfly), du montant de son choix.
 
 ## Compiler
 
@@ -124,6 +124,6 @@ their own. Interface in English and French.
 
 - [Download Declic for Windows](https://github.com/Mortyfly/declic-versions/releases/latest/download/Declic.exe) · [Website and 78-second video](https://declic.run/en/)
 - This repository holds the source code; releases and automatic updates come from [Mortyfly/declic-versions](https://github.com/Mortyfly/declic-versions/releases/latest).
-- Build: `./build.sh` (Go 1.24+, dependencies vendored). The app's code lives in [`src/`](src). Bugs and ideas: [Issues](https://github.com/Mortyfly/declic-versions/issues).
+- Build: `./build.sh` (Go 1.24+, dependencies vendored). The app's code lives in [`src/`](src). Bugs: [Issues](https://github.com/Mortyfly/declic-versions/issues). Ideas and shared shortcuts or connections: [forum](https://github.com/Mortyfly/declic-versions/discussions). Build a connection: [guide](src/web/dev/CONNECTIONS.md).
 - If it's useful: [a coffee on Ko-fi](https://ko-fi.com/mortyfly), any amount.
 

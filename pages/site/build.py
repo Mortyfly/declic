@@ -18,6 +18,10 @@ ISS = "https://github.com/Mortyfly/declic-versions/issues"
 PRIV = "https://github.com/Mortyfly/declic-versions/blob/main/CONFIDENTIALITE.md"
 PRIV_EN = "https://github.com/Mortyfly/declic-versions/blob/main/PRIVACY.md"
 SIGN = "https://github.com/Mortyfly/declic-versions/blob/main/CODE_SIGNING_POLICY.md"
+FORUM = "https://github.com/Mortyfly/declic-versions/discussions"
+SHOW = FORUM + "/categories/show-and-tell"
+GUIDE = {"fr": "https://github.com/Mortyfly/declic/blob/main/src/web/dev/CONNEXIONS.md",
+         "en": "https://github.com/Mortyfly/declic/blob/main/src/web/dev/CONNECTIONS.md"}
 LIC = "https://github.com/Mortyfly/declic/blob/main/LICENSE"
 SITE = "https://declic.run/"
 KOFI = "https://ko-fi.com/mortyfly"
@@ -39,6 +43,9 @@ I = {  # petites icônes (trait)
  "lang": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>',
  "bell": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0112 0c0 7 3 8 3 8H3s3-1 3-8M10 21h4"/></svg>',
  "scan": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V4h3M21 7V4h-3M3 17v3h3M21 17v3h-3M7 9h10M7 12h10M7 15h6"/></svg>',
+ "share": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8zM14 3v5h5M12 18v-6m0 0l-3 3m3-3l3 3"/></svg>',
+ "plug": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 01-12 0zM12 17v5"/></svg>',
+ "chat": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 01-11.6 7.1L4 20.5l1.4-5A8 8 0 1121 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg>',
  "pcs": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="4" width="13" height="9" rx="1.5"/><rect x="9" y="10" width="13" height="9" rx="1.5"/><path d="M6 16h1"/></svg>',
  "code": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/></svg>',
 }
@@ -90,6 +97,11 @@ T = {
    ("Viser le QR code", "L'assistant propose un profil et relie le téléphone. Les mises à jour se font ensuite en un clic, depuis l'appli."),
   ],
   "req": "Windows 10 ou 11 (64 bits). Téléphone : iPhone, iPad ou Android, sur le même Wi-Fi que le PC.",
+  "ck": "Créer et partager", "ch2": "Fait pour bricoler.",
+  "csub": "Raccourcis, connexions, idées : ce que chacun crée peut servir aux autres.",
+  "cc": [("share", "Partager ses raccourcis", "Chaque raccourci s'exporte en un fichier .declic. Un glisser-déposer sur Declic, et il est installé ailleurs.", "Voir les partages", "show"),
+         ("plug", "Créer ses connexions", "Une appli avec une API ? Un simple fichier JSON suffit pour la piloter : actions, états, widgets. Sans programme, et testable dans l'appli.", "Lire le guide", "guide"),
+         ("chat", "Le forum", "Partages, idées et questions se retrouvent sur le forum GitHub du projet. Le code source est ouvert à tous.", "Ouvrir le forum", "forum")],
   "fk": "Questions", "fh": "Bonnes questions.",
   "faq": [
    ("C'est vraiment gratuit ?", "Oui. Pas d'abonnement, pas de pub, pas de compte. Declic est un logiciel libre (licence GNU GPL v3) : le code est public sur GitHub. S'il rend service, un café sur Ko-fi (ko-fi.com/mortyfly), du montant de son choix, est une façon de dire merci."),
@@ -149,6 +161,11 @@ T = {
    ("Scan the QR code", "The assistant suggests a profile and pairs the phone. Updates then install in one click, from the app."),
   ],
   "req": "Windows 10 or 11 (64-bit). Phone: iPhone, iPad or Android, on the same Wi-Fi as the PC.",
+  "ck": "Create & share", "ch2": "Built to tinker.",
+  "csub": "Shortcuts, connections, ideas: what one person makes can help everyone.",
+  "cc": [("share", "Share your shortcuts", "Every shortcut exports to a .declic file. Drag and drop it onto Declic, and it's installed on another PC.", "See what people share", "show"),
+         ("plug", "Build your own connections", "An app with an API? A plain JSON file is enough to control it: actions, states, widgets. No program needed, and you can test it right in the app.", "Read the guide", "guide"),
+         ("chat", "The forum", "Shared shortcuts, ideas and questions all live on the project's GitHub forum. The source code is open to everyone.", "Open the forum", "forum")],
   "fk": "FAQ", "fh": "Good questions.",
   "faq": [
    ("Is it really free?", "Yes. No subscription, no ads, no account. Declic is free software (GNU GPL v3): the code is public on GitHub. If it's useful, a coffee on Ko-fi (ko-fi.com/mortyfly), any amount, is a way to say thanks."),
@@ -199,6 +216,9 @@ def page(k):
     toasts = "".join(f'<div class="toast"><div class="ap">{LOGO}</div><div><b>Declic</b><small>{e(a)}</small></div><time>{e(b)}</time></div>' for a, b in nt[2])
     mods = "".join(f'<div class="mod{" on" if on else ""}" role="switch" tabindex="0" aria-checked="{"true" if on else "false"}"{' data-k="clic"' if j == 3 else ''}><span>{e(n)}</span><span class="sw"></span></div>' for j, (n, on) in enumerate(t["mods"][2]))
     stats = "".join(f'<div class="stat" data-reveal style="--d:{i * .08}s"><b data-count="{n}" data-from="{f}">{f}</b><span>{e(x)}</span></div>' for i, (n, f, x) in enumerate(t["stats"]))
+    clinks = {"show": SHOW, "guide": GUIDE[k], "forum": FORUM}
+    comm = "".join(f'<div class="card comm-card" data-reveal style="--d:{i * .08:.2f}s"><div class="big-ic">{I[ic]}</div><h3>{e(h)}</h3><p>{e(d)}</p>'
+                   f'<a class="btn ghost sm" href="{clinks[ln]}">{e(lb)}</a></div>' for i, (ic, h, d, lb, ln) in enumerate(t["cc"]))
     steps = "".join(f'<div class="step" data-n="{i + 1}" data-reveal><h3>{e(a)}</h3><p>{b}</p></div>' for i, (a, b) in enumerate(t["steps"]))
     faq = "".join(f'<details><summary>{e(q)}</summary><div class="ans"><p>{e(a)}</p></div></details>' for q, a in t["faq"])
     fin = "<br>".join(t["fin"])
@@ -312,6 +332,13 @@ def page(k):
   <div class="steps"><div class="line"></div><span class="climber"></span>{steps}</div>
   <p class="req">{e(t["req"])}</p>
   <div class="cta" style="margin-top:30px">{dl(e(t["dl"]))}</div>
+</div></section>
+
+<section class="sec" id="community" style="padding-top:20px"><div class="wrap">
+  <p class="kicker" data-reveal>{e(t["ck"])}</p>
+  <h2 data-reveal>{e(t["ch2"])}</h2>
+  <p class="sub" data-reveal>{e(t["csub"])}</p>
+  <div class="comm">{comm}</div>
 </div></section>
 
 <section class="sec" id="faq" style="padding-top:20px"><div class="wrap">

@@ -133,11 +133,14 @@ func TestFillJSON(t *testing.T) {
 }
 
 func TestExamplePluginValid(t *testing.T) {
-	if _, err := parsePluginFile([]byte(readWeb("dev/exemple.declicplugin"))); err != nil {
-		t.Fatal(err)
-	}
-	if !strings.Contains(readWeb("dev/CONNEXIONS.md"), "widgets") {
-		t.Fatal("documentation absente")
+	for _, lang := range []string{"fr", "en"} {
+		f := devDocFiles(lang)
+		if _, err := parsePluginFile([]byte(readWeb("dev/" + f[0]))); err != nil {
+			t.Fatal(lang, err)
+		}
+		if !strings.Contains(readWeb("dev/"+f[1]), "widgets") {
+			t.Fatal("documentation absente :", lang)
+		}
 	}
 }
 

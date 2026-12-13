@@ -21,6 +21,9 @@ locale ou en ligne : Home Assistant, WLED, Shelly, Elgato, VLC, Philips Hue…
 4. Partager : le fichier `.declicplugin` s'installe par glisser-déposer dans
    Declic, ou par « Importer une connexion ».
 
+Les connexions partagées sont bienvenues sur le forum, catégorie « Show and
+tell » : https://github.com/Mortyfly/declic-versions/discussions
+
 ## Le manifeste
 
 ```json

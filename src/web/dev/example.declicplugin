@@ -1,0 +1,46 @@
+{
+  "id": "example-wled",
+  "name": "LED strip (example)",
+  "version": "1.0",
+  "author": "Declic",
+  "description": "Example \"web\" connection: turns a WLED strip on and off and changes its brightness.",
+  "glyph": "bolt",
+  "color": "#FF9500",
+  "help": "In the WLED app: Config › WiFi Setup, note the strip's IP address.",
+  "link": "https://kno.wled.ge/interfaces/json-api/",
+  "settings": [
+    { "key": "host", "label": "Strip address", "kind": "text", "default": "192.168.1.50", "help": "IP or name (wled.local)." }
+  ],
+  "http": {
+    "base": "http://{{host}}",
+    "every": 5
+  },
+  "actions": [
+    { "id": "power", "name": "Turn on or off", "description": "Turns the strip on, off, or toggles it.", "summary": "{on}",
+      "fields": [ { "key": "on", "label": "Action", "kind": "select", "default": "t",
+                    "options": [ { "value": "t", "label": "Toggle" }, { "value": "true", "label": "Turn on" }, { "value": "false", "label": "Turn off" } ] } ],
+      "request": { "method": "POST", "path": "/json/state", "body": "{\"on\": {{on}}}" } },
+    { "id": "brightness", "name": "Brightness", "description": "From 0 to 255.", "summary": "{bri}",
+      "fields": [ { "key": "bri", "label": "Brightness (0 to 255)", "kind": "text", "template": true, "default": "128" } ],
+      "request": { "method": "POST", "path": "/json/state", "body": "{\"bri\": {{bri}}}" } },
+    { "id": "preset", "name": "Preset", "description": "Runs a preset saved in WLED.", "summary": "no. {ps}",
+      "fields": [ { "key": "ps", "label": "Preset number", "kind": "text", "template": true, "default": "1" } ],
+      "request": { "method": "POST", "path": "/json/state", "body": "{\"ps\": {{ps}}}" } },
+    { "id": "info", "name": "Strip name", "description": "The name given to the strip in WLED.", "produces": true,
+      "request": { "path": "/json/info", "result": "name" } }
+  ],
+  "states": [
+    { "id": "on", "name": "Strip on", "kind": "bool", "onName": "On", "offName": "Off", "onColor": "#FF9500", "glyph": "bolt",
+      "poll": { "path": "/json/state", "value": "on" },
+      "setOn": { "action": "power", "params": { "on": "true" } },
+      "setOff": { "action": "power", "params": { "on": "false" } } },
+    { "id": "bri", "name": "Brightness", "kind": "text", "poll": { "path": "/json/state", "value": "bri" } }
+  ],
+  "widgets": [
+    { "id": "lamp", "name": "Strip", "kind": "toggle", "state": "on" },
+    { "id": "brightness", "name": "Brightness", "kind": "value", "state": "bri", "unit": "/ 255" },
+    { "id": "moods", "name": "Moods", "kind": "buttons",
+      "buttons": [ { "label": "Reading", "action": "preset", "params": { "ps": "1" } },
+                   { "label": "Movie", "action": "preset", "params": { "ps": "2" } } ] }
+  ]
+}

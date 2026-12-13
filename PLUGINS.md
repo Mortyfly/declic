@@ -83,12 +83,12 @@ développeur (Réglages › Avancé), et peuvent déclarer des **widgets**
 (`value`, `toggle`, `buttons`) que Declic dessine sur l'Accueil et le
 téléphone, et des **extensions du mini-lanceur** (section `launcher` : un
 mot-clé comme « ia » envoie la suite de la saisie à une action, la réponse
-s'affiche dans la recherche ; code dans `launcher_ext.go`).
+s'affiche dans la recherche ; code dans `src/launcher_ext.go`).
 
-La documentation complète, en français, est dans `web/dev/CONNEXIONS.md`
+La documentation complète est dans `src/web/dev/CONNEXIONS.md` (anglais : `src/web/dev/CONNECTIONS.md`)
 (aussi donnée par le bouton « Exemple et documentation » de la page
-Connexions en mode développeur), avec l'exemple `web/dev/exemple.declicplugin`.
-Le moteur est dans `plugin_http.go`.
+Connexions en mode développeur), avec l'exemple `src/web/dev/exemple.declicplugin` (anglais : `example.declicplugin`).
+Le moteur est dans `src/plugin_http.go`.
 
 ## Plus tard : connexions avec programme
 

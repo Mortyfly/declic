@@ -668,13 +668,14 @@ func (a *App) pluginRoutes(api *http.ServeMux) {
 			writeErr(w, 500, err.Error())
 			return
 		}
-		for _, f := range []string{"exemple.declicplugin", "CONNEXIONS.md"} {
+		files := devDocFiles(currentLang())
+		for _, f := range files {
 			if err := os.WriteFile(filepath.Join(dir, f), []byte(readWeb("dev/"+f)), 0o644); err != nil {
 				writeErr(w, 500, err.Error())
 				return
 			}
 		}
-		plat.Reveal(filepath.Join(dir, "CONNEXIONS.md"))
+		plat.Reveal(filepath.Join(dir, files[1]))
 		writeJSON(w, 200, map[string]string{"path": dir})
 	})
 	// Mode développeur : essayer une action et voir sa réponse brute.
@@ -897,4 +898,13 @@ func (ps *Plugins) LauncherExts() []LauncherExt {
 		}
 	}
 	return out
+}
+
+// devDocFiles : l'exemple et le guide pour créer une connexion, en français
+// ou en anglais (toute autre langue de l'interface).
+func devDocFiles(lang string) []string {
+	if lang == "fr" {
+		return []string{"exemple.declicplugin", "CONNEXIONS.md"}
+	}
+	return []string{"example.declicplugin", "CONNECTIONS.md"}
 }
