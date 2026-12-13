@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"regexp"
+	"runtime"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -20,6 +21,15 @@ import (
 // (!DECLIC_V1!, expansion retardée).
 
 const cmdDelayed = "cmd-v" // invite de commandes avec expansion retardée (/v:on)
+
+// cmdVarRef : lecture d'une variable d'environnement, après l'analyse de la
+// ligne (Windows : !X! avec /v:on ; ailleurs, pour les tests : sh et ${X}).
+var cmdVarRef = func() string {
+	if runtime.GOOS == "windows" {
+		return "!DECLIC_V%d!"
+	}
+	return "${DECLIC_V%d}"
+}()
 
 type psKind int
 
@@ -57,7 +67,7 @@ func scriptWithVars(shell, script string, value func(placeholder string) string)
 		out := varPattern.ReplaceAllStringFunc(script, func(m string) string {
 			n++
 			env = append(env, fmt.Sprintf("DECLIC_V%d=%s", n, value(m)))
-			return fmt.Sprintf("!DECLIC_V%d!", n)
+			return fmt.Sprintf(cmdVarRef, n)
 		})
 		return out, cmdDelayed, env
 	}

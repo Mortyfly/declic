@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"testing"
 )
 
@@ -28,7 +29,8 @@ func TestPSEscapePlacement(t *testing.T) {
 
 func TestCmdVarsUseEnvironment(t *testing.T) {
 	got, shell, env := scriptWithVars("cmd", `echo {{a}} & echo "{{b}}"`, func(m string) string { return "v&calc" })
-	if got != `echo !DECLIC_V1! & echo "!DECLIC_V2!"` || shell != cmdDelayed || len(env) != 2 || env[0] != "DECLIC_V1=v&calc" {
+	want := `echo ` + fmt.Sprintf(cmdVarRef, 1) + ` & echo "` + fmt.Sprintf(cmdVarRef, 2) + `"`
+	if got != want || shell != cmdDelayed || len(env) != 2 || env[0] != "DECLIC_V1=v&calc" {
 		t.Fatal(got, shell, env)
 	}
 	if s, sh, e := scriptWithVars("cmd", "echo ok", nil); s != "echo ok" || sh != "cmd" || e != nil {
