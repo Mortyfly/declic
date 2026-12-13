@@ -44,6 +44,9 @@ body::after { content: ""; position: fixed; inset: -50%; z-index: 100; pointer-e
 .nav ul a:hover { color: var(--ink); }
 .lang { color: var(--muted); text-decoration: none; font-size: 14px; border: 1px solid var(--line2); border-radius: 99px; padding: 5px 12px; transition: border-color .2s, color .2s; }
 .lang:hover { color: var(--ink); border-color: var(--o); }
+.kofi { color: var(--muted); text-decoration: none; font-size: 14px; white-space: nowrap; transition: color .2s; }
+.kofi:hover { color: var(--o); }
+@media (max-width: 560px) { .kofi { display: none; } }
 .progress { position: absolute; left: 0; bottom: -1px; height: 2px; width: 100%; transform-origin: 0 50%; transform: scaleX(var(--sp, 0)); background: linear-gradient(90deg, var(--o), var(--o2)); }
 
 /* --------------------------------------------------------------- boutons */

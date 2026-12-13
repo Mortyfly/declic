@@ -54,7 +54,7 @@ T = {
  "fr": {
   "title": "Declic : raccourcis, télécommande et automatisations pour Windows",
   "desc": "Le PC à portée de clic : raccourcis sans code, téléphone en télécommande façon Stream Deck, recherche au clavier, automatisations. Gratuit, libre, sans compte.",
-  "nav": ["Fonctions", "Vidéo", "Installer", "Questions"], "navdl": "Télécharger", "other": "English",
+  "nav": ["Fonctions", "Vidéo", "Installer", "Questions"], "navdl": "Télécharger", "other": "English", "kofi": "Dire merci sur Ko-fi",
   "eyebrow": "Bêta gratuite · Windows 10 & 11", "tryme": "Toucher une touche du téléphone : le PC répond.",
   "h1": ["Le PC", "à portée", 'de <span class="o">clic</span>.'],
   "lead": "Raccourcis sans code, <b>télécommande sur le téléphone</b>, recherche au clavier et automatisations. Tout dans une seule appli légère, sans compte ni abonnement.",
@@ -118,7 +118,7 @@ T = {
  "en": {
   "title": "Declic: shortcuts, phone remote and automations for Windows",
   "desc": "Your PC, one click away: no-code shortcuts, your phone as a Stream Deck-style remote, keyboard search, automations. Free, open source, no account.",
-  "nav": ["Features", "Video", "Install", "FAQ"], "navdl": "Download", "other": "Français",
+  "nav": ["Features", "Video", "Install", "FAQ"], "navdl": "Download", "other": "Français", "kofi": "Say thanks on Ko-fi",
   "eyebrow": "Free beta · Windows 10 & 11", "tryme": "Tap a key on the phone: the PC responds.",
   "h1": ["Your PC,", "one click", '<span class="o">away</span>.'],
   "lead": "No-code shortcuts, <b>a remote on your phone</b>, keyboard search and automations. All in one lightweight app, with no account and no subscription.",
@@ -248,6 +248,7 @@ def page(k):
 <header class="nav"><div class="wrap">
   <a class="logo" href="#top" aria-label="Declic">{LOGO}<span>Declic</span></a>
   <ul><li><a href="#features">{t["nav"][0]}</a></li><li><a href="#video">{t["nav"][1]}</a></li><li><a href="#install">{t["nav"][2]}</a></li><li><a href="#faq">{t["nav"][3]}</a></li></ul>
+  <a class="kofi" href="{KOFI}" rel="noopener" title="{t['kofi']}">♥ Ko-fi</a>
   <a class="lang" href="{other}?lang={'en' if k == 'fr' else 'fr'}" hreflang="{'en' if k == 'fr' else 'fr'}">{t["other"]}</a>
   <a class="btn main sm" href="{DL}" data-dl>{I["dl"]}<span>{t["navdl"]}</span></a>
 </div><div class="progress"></div></header>

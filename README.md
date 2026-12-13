@@ -2,12 +2,14 @@
 
 <p align="center"><b>English</b> · <a href="README.fr.md">Français</a></p>
 
+<p align="center"><a href="https://ko-fi.com/mortyfly"><img src="https://img.shields.io/badge/Ko--fi-support%20Declic-FF5E5B?logo=ko-fi&logoColor=white" alt="Support Declic on Ko-fi"></a></p>
+
 **Shortcuts, a phone remote and automations for Windows.**
 
 I wanted the iPhone Shortcuts app on my PC, plus a Stream Deck I didn't have to buy. So I built Declic: a free, open-source app in a single `Declic.exe`, no install, no account. It's in English and French.
 
 <p align="center">
-  <a href="https://declic.run/en/"><img src="https://raw.githubusercontent.com/Mortyfly/declic-versions/main/video/apercu-fr.jpg" alt="78-second video tour of Declic" width="100%"></a><br>
+  <a href="https://declic.run/en/"><img src="https://raw.githubusercontent.com/Mortyfly/declic-versions/main/video/apercu-en.jpg" alt="78-second video tour of Declic" width="100%"></a><br>
   <sub>▶ 78-second video and screenshots on <a href="https://declic.run/en/">declic.run</a></sub>
 </p>
 

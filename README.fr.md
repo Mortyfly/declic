@@ -2,6 +2,8 @@
 
 <p align="center"><a href="README.md">English</a> · <b>Français</b></p>
 
+<p align="center"><a href="https://ko-fi.com/mortyfly"><img src="https://img.shields.io/badge/Ko--fi-soutenir%20Declic-FF5E5B?logo=ko-fi&logoColor=white" alt="Soutenir Declic sur Ko-fi"></a></p>
+
 **Raccourcis, télécommande et automatisations pour Windows, avec le téléphone en renfort.**
 
 Je voulais l'appli Raccourcis de l'iPhone sur mon PC, et un Stream Deck sans avoir à en acheter un. J'ai donc fait Declic : une appli libre et gratuite qui tient dans un seul `Declic.exe`, sans installation ni compte. Elle existe en français et en anglais.
