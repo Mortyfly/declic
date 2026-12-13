@@ -15,7 +15,18 @@ function bridgeBase() {
   return ip ? `http://${ip}:${S.data.config.bridgePort}` : null;
 }
 
+// Lien discret vers la page de don (vide à la compilation ou édition Store :
+// rien n'est affiché). Pas de rappel, pas de fenêtre : une ligne en bas.
+function renderNavCoffee() {
+  const el = $("#navCoffee");
+  if (!el || !S.data) return;
+  const url = S.data.supportUrl;
+  el.hidden = !url;
+  el.onclick = url ? () => api("POST", "/api/open-url", { url }).catch((err) => toast(err.message, true)) : null;
+}
+
 function renderNavStatus() {
+  renderNavCoffee();
   const el = $("#navStatus");
   if (!el || !S.data) return;
   const on = !!(S.data.bridge && S.data.bridge.running);

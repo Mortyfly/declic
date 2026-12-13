@@ -160,6 +160,10 @@ input, textarea { font-variant-ligatures: none; font-feature-settings: "calt" 0;
 .nav-spacer { flex: 1; }
 .nav-status { display: flex; align-items: center; gap: 10px; margin-top: 4px; padding: 8px 12px; border: 0; background: none; border-radius: var(--r-s); color: var(--muted); font-size: 12px; cursor: pointer; text-align: left; }
 .nav-status:hover { color: var(--ink); background: var(--subtle-hover); }
+.nav-coffee { display: flex; align-items: center; gap: 8px; padding: 4px 12px 2px; border: 0; background: none; color: var(--muted); font-size: 12px; cursor: pointer; text-align: left; border-radius: var(--r-s); }
+.nav-coffee[hidden] { display: none; }
+.nav-coffee:hover { color: var(--ink); background: var(--subtle-hover); }
+.nav-coffee .cup { font-size: 13px; }
 
 .main { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; background: var(--layer); border-top: 1px solid var(--line); border-left: 1px solid var(--line); border-top-left-radius: 8px; overflow: hidden; }
 .view { flex: 1; min-height: 0; display: flex; }
@@ -447,7 +451,7 @@ dialog[open] { animation: dlg-in .2s cubic-bezier(.1,.9,.2,1); }
 
 @media (max-width: 980px) {
   .nav { width: 60px; padding: 14px 8px; }
-  .nav .brand > span:not(.mascot), .navitem span:not(.ico), .nav-status span:not(.status-dot) { display: none; }
+  .nav .brand > span:not(.mascot), .navitem span:not(.ico), .nav-status span:not(.status-dot), .nav-coffee span:not(.cup) { display: none; }
   .brand { padding: 4px 6px 18px; }
   .navitem { justify-content: center; padding: 10px; }
   .library { width: min(var(--lib-w, 230px), 40vw); }

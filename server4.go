@@ -386,9 +386,18 @@ func (a *App) hReport(w http.ResponseWriter, r *http.Request) {
 var updateRepo = ""
 
 // supportURL : page de don (Ko-fi, GitHub Sponsors…), fixée à la compilation.
-// Vide : rien ne s'affiche. Jamais de rappel insistant : un bouton discret
-// dans À propos, c'est tout.
+// Vide : rien ne s'affiche. Jamais de rappel insistant : une ligne discrète en
+// bas de la barre de gauche et un bouton dans À propos, c'est tout.
 var supportURL = ""
+
+// shownSupportURL : rien dans l'édition Store (règles du Store sur les liens
+// de paiement externes), sinon la page de don fixée à la compilation.
+func shownSupportURL() string {
+	if storeBuild {
+		return ""
+	}
+	return supportURL
+}
 
 type updateInfo struct {
 	Available bool   `json:"available"`

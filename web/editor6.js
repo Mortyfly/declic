@@ -82,7 +82,7 @@ function aboutCard() {
     repo ? h("p", { class: "help" }, "Declic est un projet personnel, gratuit et en bêta, fourni sans garantie. Un bug, une idée : les signaler sur GitHub.") : "",
     h("div", { class: "toolbar" },
       repo ? h("button", { class: "btn", onclick: () => open(`https://github.com/${repo}/issues`) }, "Signaler un bug ou proposer une idée") : "",
-      S.data.supportUrl ? h("button", { class: "btn", onclick: () => open(S.data.supportUrl) }, "Soutenir Declic (don)") : ""));
+      S.data.supportUrl ? h("button", { class: "btn", onclick: () => open(S.data.supportUrl) }, "Offrir un café") : ""));
 }
 
 function storeUpdateCard() {

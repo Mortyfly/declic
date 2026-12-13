@@ -673,7 +673,7 @@ func (a *App) hState(w http.ResponseWriter, r *http.Request) {
 		"pcName":       a.pcName(),
 		"connectURL":   a.connectURL(),
 		"updateRepo":   updateRepo,
-		"supportUrl":   supportURL,
+		"supportUrl":   shownSupportURL(),
 		"paletteKey":   a.store.Config().PaletteHotkey(),
 		"selectionKey": a.store.Config().SelectionHotkey(),
 		"classicMenu":  plat.ClassicMenu(),
