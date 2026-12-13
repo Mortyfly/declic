@@ -2,6 +2,16 @@ DECLIC — NOUVEAUTÉS, VERSION PAR VERSION
 ========================================
 
 
+VERSION 0.33.0
+--------------
+- NOUVEAU NOM, SANS ACCENT : Déclic devient Declic, partout (appli,
+  menu Démarrer, « Envoyer vers », site). Rien n'est à refaire : le
+  dossier du menu Démarrer est renommé avec ses icônes, et les dossiers
+  déjà créés (Captures, Presse-papier, sauvegardes) restent utilisés tels
+  quels. Les nouveaux raccourcis écrivent dans les dossiers « Declic ».
+- NOUVEAU SITE : présentation animée, avec les écrans de Declic recréés
+  et utilisables (mortyfly.github.io/declic-versions).
+
 VERSION 0.32.0
 --------------
 - RETIRER DECLIC DE CE PC : nouvelle commande dans Réglages › Avancé.
