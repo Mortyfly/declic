@@ -15,6 +15,13 @@
   <a href="https://github.com/Mortyfly/declic-versions/releases/latest">Toutes les versions</a>
 </p>
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Mortyfly/declic-versions/main/images/fr/02-telecommande.png" alt="La télécommande sur le téléphone" width="49%">
+  <img src="https://raw.githubusercontent.com/Mortyfly/declic-versions/main/images/fr/03-raccourcis.png" alt="L'éditeur de raccourcis" width="49%">
+  <img src="https://raw.githubusercontent.com/Mortyfly/declic-versions/main/images/fr/04-recherche.png" alt="La recherche au clavier" width="49%">
+  <img src="https://raw.githubusercontent.com/Mortyfly/declic-versions/main/images/fr/05-pc-telephone.png" alt="PC et téléphone" width="49%">
+</p>
+
 > Ce dépôt contient le **code source**. L'appli prête à l'emploi (`Declic.exe`) se télécharge depuis
 > [Mortyfly/declic-versions](https://github.com/Mortyfly/declic-versions/releases/latest), qui est aussi
 > l'adresse des mises à jour automatiques.
@@ -60,9 +67,11 @@ Projet personnel, gratuit, en bêta et sans garantie. Bugs et idées : [Issues](
 
 Go 1.24 ou plus récent ; les dépendances sont incluses dans `vendor/`. Publier une version (mise à jour en un clic chez les utilisateurs) : voir [PUBLIER.md](PUBLIER.md).
 
-Retoucher l'interface sans recompiler : lancer Declic avec `DECLIC_WEBDIR` pointant sur le dossier `web/` (les pages et `/static/` sont alors lus sur le disque) et, pour ne pas toucher aux vraies données, `DECLIC_DATA` sur un dossier de test. Réservé au développement.
+Retoucher l'interface sans recompiler : lancer Declic avec `DECLIC_WEBDIR` pointant sur le dossier `src/web/` (les pages et `/static/` sont alors lus sur le disque) et, pour ne pas toucher aux vraies données, `DECLIC_DATA` sur un dossier de test. Réservé au développement.
 
 ## Organisation du code
+
+Le code de l'appli est dans [`src/`](src) (les chemins du tableau sont relatifs à ce dossier). À la racine : la documentation, [`pages/`](pages) (site [declic.run](https://declic.run/) et page des notifications), [`packaging/`](packaging) (édition Microsoft Store) et `vendor/` (dépendances).
 
 | Fichier | Rôle |
 | --- | --- |
@@ -82,7 +91,7 @@ Retoucher l'interface sans recompiler : lancer Declic avec `DECLIC_WEBDIR` point
 | `server.go` | Éditeur local et pont iPhone (HTTP) |
 | `outbox.go`, `ntfy.go` | Envois vers l'iPhone, notifications ntfy (option) |
 | `webpush.go`, `push_routes.go` | Notifications web : clés du PC (VAPID), chiffrement (RFC 8291), inscription par la page HTTPS |
-| `pages/notif/` | Page « Declic Notifs » publiée sur GitHub Pages (dépôt des versions) : autorise et reçoit les notifications |
+| `../pages/notif/` | Page « Declic Notifs » publiée avec le site (declic.run/notif) : autorise et reçoit les notifications |
 | `media_fallback_windows.go` | Lecture en cours : lecteurs non déclarés à Windows (reconnus au son), durée lue chez Cider |
 | `cliphistory.go`, `sorter.go` | Historique du presse-papier, rangement |
 | `templates.go` | Galerie de modèles |
@@ -108,8 +117,13 @@ Bibliothèques tierces : [go-webview2](https://github.com/jchv/go-webview2) (MIT
 remote, search from the keyboard, share the clipboard and files with the phone, and let automations run on
 their own. Interface in English and French.
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Mortyfly/declic-versions/main/images/en/02-remote.png" alt="The phone remote" width="49%">
+  <img src="https://raw.githubusercontent.com/Mortyfly/declic-versions/main/images/en/03-shortcuts.png" alt="The shortcut editor" width="49%">
+</p>
+
 - [Download Declic for Windows](https://github.com/Mortyfly/declic-versions/releases/latest/download/Declic.exe) · [Website and 78-second video](https://declic.run/en/)
 - This repository holds the source code; releases and automatic updates come from [Mortyfly/declic-versions](https://github.com/Mortyfly/declic-versions/releases/latest).
-- Build: `./build.sh` (Go 1.24+, dependencies vendored). Bugs and ideas: [Issues](https://github.com/Mortyfly/declic-versions/issues).
+- Build: `./build.sh` (Go 1.24+, dependencies vendored). The app's code lives in [`src/`](src). Bugs and ideas: [Issues](https://github.com/Mortyfly/declic-versions/issues).
 - If it's useful: [a coffee on Ko-fi](https://ko-fi.com/mortyfly), any amount.
 

@@ -39,29 +39,29 @@ jobs:
       - name: Numéro dans le code
         env:
           V: ${{ inputs.version }}
-        run: sed -i -E "s/^const version = \"[^\"]*\"/const version = \"$V\"/" main.go && grep "const version" main.go
+        run: sed -i -E "s/^const version = \"[^\"]*\"/const version = \"$V\"/" src/main.go && grep "const version" src/main.go
       - name: Numéro dans les infos du fichier (Propriétés › Détails)
         env:
           V: ${{ inputs.version }}
         run: |
           # Un exe dont les infos de version sont justes inquiète moins les antivirus.
-          sed -i -E "s/(FILE|PRODUCT)VERSION [0-9,]+/\1VERSION ${V//./,},0/; s/\"(File|Product)Version\", \"[^\"]*\"/\"\1Version\", \"$V\"/" assets/app.rc
+          sed -i -E "s/(FILE|PRODUCT)VERSION [0-9,]+/\1VERSION ${V//./,},0/; s/\"(File|Product)Version\", \"[^\"]*\"/\"\1Version\", \"$V\"/" src/assets/app.rc
           if ! command -v x86_64-w64-mingw32-windres >/dev/null; then
             sudo apt-get update -qq && sudo apt-get install -y -qq binutils-mingw-w64-x86-64 || true
           fi
           if command -v x86_64-w64-mingw32-windres >/dev/null; then
-            (cd assets && x86_64-w64-mingw32-windres --preprocessor=cpp -c 65001 -O coff -i app.rc -o ../rsrc_windows_amd64.syso)
+            (cd src/assets && x86_64-w64-mingw32-windres --preprocessor=cpp -c 65001 -O coff -i app.rc -o ../rsrc_windows_amd64.syso)
           else
             echo "::warning::windres indisponible : les infos du fichier gardent l'ancien numéro"
-            git checkout assets/app.rc
+            git checkout src/assets/app.rc
           fi
-          grep VERSION assets/app.rc
+          grep VERSION src/assets/app.rc
       - name: Tests
         run: go test ./...
       - name: Compilation
         run: |
-          GOOS=windows GOARCH=amd64 go vet .
-          GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H windowsgui -s -w -X main.updateRepo=${{ vars.RELEASES_REPO || github.repository }} -X main.supportURL=${{ vars.SUPPORT_URL }}" -o dist/Declic.exe .
+          GOOS=windows GOARCH=amd64 go vet ./src
+          GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H windowsgui -s -w -X main.updateRepo=${{ vars.RELEASES_REPO || github.repository }} -X main.supportURL=${{ vars.SUPPORT_URL }}" -o dist/Declic.exe ./src
           (cd dist && sha256sum Declic.exe > Declic.exe.sha256)
           cp LISEZ-MOI.txt NOUVEAUTES.txt GUIDE-BETA.txt LICENCES-TIERS.txt LICENSE dist/
       - name: Enregistrement du numéro et étiquette
@@ -128,7 +128,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force pkg, dist | Out-Null
-          go build -tags store -trimpath -ldflags "-H windowsgui -s -w" -o pkg/Declic.exe .
+          go build -tags store -trimpath -ldflags "-H windowsgui -s -w" -o pkg/Declic.exe ./src
           if ($LASTEXITCODE -ne 0) { exit 1 }
       - name: Paquet MSIX
         shell: pwsh

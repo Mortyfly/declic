@@ -20,10 +20,10 @@ jobs:
       - name: Tests
         run: go test ./...
       - name: Vérification Windows
-        run: GOOS=windows GOARCH=amd64 go vet .
+        run: GOOS=windows GOARCH=amd64 go vet ./src
       - name: Compilation de Declic.exe
         run: |
-          GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H windowsgui -s -w -X main.updateRepo=${{ vars.RELEASES_REPO || github.repository }} -X main.supportURL=${{ vars.SUPPORT_URL }}" -o dist/Declic.exe .
+          GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H windowsgui -s -w -X main.updateRepo=${{ vars.RELEASES_REPO || github.repository }} -X main.supportURL=${{ vars.SUPPORT_URL }}" -o dist/Declic.exe ./src
           (cd dist && sha256sum Declic.exe > Declic.exe.sha256)
       - name: Paquet (exe, guide, licences)
         run: cp LISEZ-MOI.txt NOUVEAUTES.txt GUIDE-BETA.txt LICENCES-TIERS.txt dist/

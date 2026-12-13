@@ -22,7 +22,7 @@ LIC = "https://github.com/Mortyfly/declic/blob/main/LICENSE"
 SITE = "https://declic.run/"
 KOFI = "https://ko-fi.com/mortyfly"
 
-# Logo : la grille du corps de Clic (web/mascot.js, FRONT), yeux compris.
+# Logo : la grille du corps de Clic (src/web/mascot.js, FRONT), yeux compris.
 FRONT = ["....#....", "....#....", "....#....", "...###...", "...###...", "...###...", "..#####..", "..#####..", "..#####..",
          ".#######.", ".#e###e#.", ".#e###e#.", "#########", "#########", "#########"]
 def cells(test):
@@ -204,7 +204,7 @@ def page(k):
     fin = "<br>".join(t["fin"])
     js = json.dumps({"abbr": t["abbrs"], "ui": {"osd": u["osd"], "q1": u["q1"], "q2": u["q2"], "fly": u["fly"], "now": u["now"], "conSt": u["conSt"],
                      "autos": MK.autos_json(u), "profMods": u["profMods"]}}, ensure_ascii=False)
-    sprite = open(os.path.join(ROOT, "web", "icons.svg"), encoding="utf-8").read()
+    sprite = open(os.path.join(ROOT, "src", "web", "icons.svg"), encoding="utf-8").read()
     return f'''<!DOCTYPE html>
 <html lang="{k}">
 <head>
@@ -344,7 +344,7 @@ def bust(h):
     # Empreinte du contenu dans l'adresse des fichiers : un navigateur ne garde
     # jamais l'ancienne feuille de style avec la nouvelle page.
     import hashlib
-    for n, src in (("site.css", HERE), ("site.js", HERE), ("ui.css", HERE), ("ui.js", HERE), ("mascot.js", os.path.join(ROOT, "web"))):
+    for n, src in (("site.css", HERE), ("site.js", HERE), ("ui.css", HERE), ("ui.js", HERE), ("mascot.js", os.path.join(ROOT, "src", "web"))):
         v = hashlib.sha1(open(os.path.join(src, n), "rb").read()).hexdigest()[:8]
         h = h.replace(f'assets/{n}"', f'assets/{n}?v={v}"')
     return h
@@ -355,9 +355,9 @@ def main(out):
     for k, p in (("fr", "index.html"), ("en", os.path.join("en", "index.html"))):
         with open(os.path.join(out, p), "w", encoding="utf-8", newline="\n") as f: f.write(bust(page(k).replace("Declic", BRAND)))
     for n in ("site.css", "site.js", "ui.css", "ui.js"): shutil.copy(os.path.join(HERE, n), os.path.join(out, "assets", n))
-    shutil.copy(os.path.join(ROOT, "web", "mascot.js"), os.path.join(out, "assets", "mascot.js"))
+    shutil.copy(os.path.join(ROOT, "src", "web", "mascot.js"), os.path.join(out, "assets", "mascot.js"))
     for n in ("barlow-400", "barlow-500", "barlow-600", "barlow-condensed-600", "barlow-condensed-700", "doto"):
-        shutil.copy(os.path.join(ROOT, "web", "fonts", n + ".woff2"), os.path.join(a, n + ".woff2"))
+        shutil.copy(os.path.join(ROOT, "src", "web", "fonts", n + ".woff2"), os.path.join(a, n + ".woff2"))
     shutil.copy(os.path.join(HERE, "LICENCE-POLICES.txt"), os.path.join(a, "LICENCE-POLICES.txt"))
     print("site généré :", out)
 
