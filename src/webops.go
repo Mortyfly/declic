@@ -251,6 +251,7 @@ func download(ctx context.Context, rawURL, folder string) (string, error) {
 		os.Remove(dst)
 		return "", err
 	}
+	markFromInternet(dst)
 	return dst, nil
 }
 

@@ -98,12 +98,28 @@ const show = (id, on = true) => { $(id).hidden = !on; };
 // Réglages reçus de la télécommande (clé publique du PC, adresse de retour
 // sur le Wi-Fi) : gardés ici, sur ce téléphone seulement.
 const q = new URLSearchParams(location.search);
+// L'adresse de retour doit être un PC Declic du réseau local : jamais un
+// autre site (un lien piégé enverrait l'abonnement ailleurs).
+function localReturn(e) {
+  let u;
+  try { u = new URL(e); } catch (_) { return false; }
+  if (u.protocol !== "http:" && u.protocol !== "https:") return false;
+  if (!u.pathname.startsWith("/push/enroll/") || u.username || u.password) return false;
+  const h = u.hostname.toLowerCase();
+  const ip = h.match(/^(\d+)\.(\d+)\.(\d+)\.(\d+)$/);
+  if (ip) {
+    const [a, b] = [+ip[1], +ip[2]];
+    return a === 10 || a === 127 || (a === 192 && b === 168) || (a === 172 && b >= 16 && b <= 31) || (a === 169 && b === 254) || (a === 100 && b >= 64 && b <= 127);
+  }
+  return !h.includes(".") || /\.(local|lan|home|home\.arpa|ts\.net)$/.test(h);
+}
 let cfg = null;
 try { cfg = JSON.parse(localStorage.getItem("declic.cfg") || "null"); } catch (_) {}
-if (q.get("k") && q.get("e")) {
+if (q.get("k") && q.get("e") && localReturn(q.get("e"))) {
   cfg = { k: q.get("k"), e: q.get("e"), b: q.get("b") || "", n: q.get("n") || "" };
   try { localStorage.setItem("declic.cfg", JSON.stringify(cfg)); } catch (_) {}
 }
+if (cfg && !localReturn(cfg.e)) cfg = null;
 if (cfg && cfg.n) $("#pc").textContent = tr("PC : ", "PC: ") + cfg.n;
 
 const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
