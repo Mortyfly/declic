@@ -1,50 +1,50 @@
 # Publier Déclic (sans aide)
 
-Une fois en place (20 minutes, une seule fois), publier une version se fait en 3 clics depuis le site de GitHub, même depuis l'iPhone. Les PC des utilisateurs la proposent alors en un clic.
+Une fois en place (20 minutes, une seule fois), une version se publie en 3 clics depuis le site de GitHub, même depuis un téléphone. Les PC des utilisateurs la proposent alors en un clic.
 
 ## Mise en place (une fois)
 
-1. **Compte GitHub** : crée-le sur github.com (gratuit).
-2. **Dépôt du code, public** : « New repository », nom `declic`, coche **Public** (logiciel libre, licence GPL v3). Envoie-y tout le dossier du code source (le plus simple : GitHub Desktop, « Add local repository », puis « Publish »).
-3. **Dépôt des versions, public** : « New repository », nom `declic-versions`, coche **Public**, coche « Add a README ». Seuls les `Declic.exe` publiés, la présentation et la page des notifications y apparaissent. Les PC des utilisateurs y cherchent les mises à jour (un dépôt privé leur serait invisible).
+1. **Compte GitHub** : à créer sur github.com (gratuit).
+2. **Dépôt du code, public** : « New repository », nom `declic`, cocher **Public** (logiciel libre, licence GPL v3). Y envoyer tout le dossier du code source (le plus simple : GitHub Desktop, « Add local repository », puis « Publish »).
+3. **Dépôt des versions, public** : « New repository », nom `declic-versions`, cocher **Public** et « Add a README ». Seuls les `Declic.exe` publiés, la présentation et la page des notifications y apparaissent. Les PC des utilisateurs y cherchent les mises à jour (un dépôt privé leur serait invisible).
 4. **Clé de publication** : avatar › Settings › Developer settings › Personal access tokens › **Fine-grained tokens** › Generate new token.
    - Repository access : *Only select repositories* › `declic-versions`.
    - Permissions › Repository permissions › **Contents : Read and write**.
-   - Expiration : 1 an (note la date : il faudra la renouveler).
-   - Copie le jeton affiché (il ne sera plus montré).
+   - Expiration : 1 an (noter la date : il faudra la renouveler).
+   - Copier le jeton affiché (il ne sera plus montré).
 5. **Dans le dépôt `declic`** : Settings › Secrets and variables › Actions.
    - Onglet *Secrets* › New repository secret : nom `RELEASES_TOKEN`, valeur : le jeton.
-   - Onglet *Variables* › New repository variable : nom `RELEASES_REPO`, valeur `ton-pseudo/declic-versions`.
+   - Onglet *Variables* › New repository variable : nom `RELEASES_REPO`, valeur `pseudo/declic-versions`.
 
 ## Publier une version
 
 1. Dépôt `declic` › onglet **Actions** › **Publier une version** › **Run workflow**.
-2. Remplis :
+2. Remplir :
    - **Numéro** : par exemple `0.9.1` (toujours plus grand que le précédent).
    - **Ce qui change** : 2 ou 3 lignes simples. C'est ce que les utilisateurs liront avant d'installer.
-   - **Version bêta** : coche pour ne la proposer qu'aux personnes qui ont activé « Recevoir aussi les versions bêta ».
+   - **Version bêta** : cocher pour ne la proposer qu'aux personnes qui ont activé « Recevoir aussi les versions bêta ».
 3. **Run workflow**. En 3 à 5 minutes : tests, compilation, publication. Pastille verte = c'est en ligne.
 
-Si c'est rouge, ouvre l'exécution pour lire l'étape en échec : le plus souvent, un numéro déjà utilisé, ou le jeton expiré (refais l'étape 4 et mets-le à jour dans le secret).
+Si c'est rouge, ouvrir l'exécution pour lire l'étape en échec : le plus souvent, un numéro déjà utilisé, ou le jeton expiré (refaire l'étape 4 et mettre le nouveau jeton dans le secret).
 
 ## Bon à savoir
 
 - Les PC vérifient une fois au démarrage (20 secondes après), puis à la demande dans Réglages › Mises à jour.
 - Chaque version publie `Declic.exe` et son empreinte `Declic.exe.sha256` : Déclic refuse un fichier qui ne correspond pas.
-- Le lien de téléchargement à donner aux testeurs : `https://github.com/ton-pseudo/declic-versions/releases/latest`.
-- Retirer une version ratée : dans `declic-versions` › Releases, supprime-la (ou repasse-la en *Pre-release*) : les PC reviennent à la précédente comme dernière version proposée. Ceux qui l'ont déjà installée auront la suivante.
-- Sans dépôt séparé (code public) : n'ajoute ni le secret ni la variable, tout se publie dans `declic`.
-- Compiler sur ton PC sans GitHub : `./build.sh` (Go 1.24). Avec `DECLIC_REPO=ton-pseudo/declic-versions ./build.sh`, l'exe sait où chercher ses mises à jour.
+- Le lien de téléchargement à donner aux testeurs : `https://github.com/pseudo/declic-versions/releases/latest`.
+- Retirer une version ratée : dans `declic-versions` › Releases, la supprimer (ou la repasser en *Pre-release*) : les PC reviennent à la précédente comme dernière version proposée. Ceux qui l'ont déjà installée auront la suivante.
+- Sans dépôt séparé : ni secret ni variable, tout se publie alors dans `declic`.
+- Compiler sur un PC sans GitHub : `./build.sh` (Go 1.24). Avec `DECLIC_REPO=pseudo/declic-versions ./build.sh`, l'exe sait où chercher ses mises à jour.
 
 ## Antivirus (Windows Defender)
 
 Tant que `Declic.exe` n'est pas signé (Microsoft Store ou certificat de signature), Defender peut le prendre pour un programme suspect (alerte « Bearfoos!ml » : une supposition de son modèle, pas un virus connu). Après chaque publication, avant de donner le lien aux testeurs :
 
-1. Télécharge le `Declic.exe` publié.
-2. Va sur https://www.microsoft.com/wdsi/filesubmission › **Software developer** › connecte-toi avec un compte Microsoft.
-3. Produit : *Microsoft Defender Antivirus*, dépose l'exe, choisis **Incorrectly detected**, puis une phrase : « Déclic, utilitaire de raccourcis pour Windows, éditeur : MortyFly ».
+1. Télécharger le `Declic.exe` publié.
+2. Ouvrir https://www.microsoft.com/wdsi/filesubmission › **Software developer** › se connecter avec un compte Microsoft.
+3. Produit : *Microsoft Defender Antivirus*, déposer l'exe, choisir **Incorrectly detected**, puis une phrase : « Déclic, utilitaire de raccourcis pour Windows, éditeur : MortyFly ».
 
-Microsoft répond en général sous quelques jours ; une fois validé, ce fichier précis n'est plus signalé. Chaque version étant un nouveau fichier, refais-le à chaque publication tant que l'exe n'est pas signé.
+Microsoft répond en général sous quelques jours ; une fois validé, ce fichier précis n'est plus signalé. Chaque version étant un nouveau fichier, c'est à refaire à chaque publication tant que l'exe n'est pas signé.
 
 ## Version Microsoft Store
 

@@ -1,10 +1,27 @@
 # Déclic
 
-**Des raccourcis pour Windows, façon Raccourcis d'iPhone, et un pont entre ton PC et ton téléphone (iPhone ou Android).**
+<p align="center"><b>Français</b> · <a href="#english">English</a></p>
+
+**Raccourcis, télécommande et automatisations pour Windows, avec le téléphone en renfort (iPhone, iPad, Android).**
+
+<p align="center">
+  <a href="https://mortyfly.github.io/declic-versions/"><img src="https://raw.githubusercontent.com/Mortyfly/declic-versions/main/video/apercu-fr.jpg" alt="Présentation vidéo de Déclic (78 s)" width="100%"></a><br>
+  <sub>▶ Présentation en vidéo (78 s) et captures : <a href="https://mortyfly.github.io/declic-versions/">le site de Déclic</a></sub>
+</p>
+
+<p align="center">
+  <a href="https://github.com/Mortyfly/declic-versions/releases/latest/download/Declic.exe"><b>⬇ Télécharger Déclic pour Windows</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/Mortyfly/declic-versions/releases/latest">Toutes les versions</a>
+</p>
+
+> Ce dépôt contient le **code source**. L'appli prête à l'emploi (`Declic.exe`) se télécharge depuis
+> [Mortyfly/declic-versions](https://github.com/Mortyfly/declic-versions/releases/latest), qui est aussi
+> l'adresse des mises à jour automatiques.
 
 Déclic tient dans un seul fichier, `Declic.exe`, sans installation ni compte.
 
-- **Raccourcis** : enchaîne des étapes (près de 80 actions : fichiers, images, presse-papier, Windows, web, iPhone) avec de la vraie logique (Si/Sinon, Répéter, Menu, variables, calculs, dates, listes, JSON).
+- **Raccourcis** : des étapes à enchaîner (près de 80 actions : fichiers, images, presse-papier, Windows, web, iPhone) avec de la vraie logique (Si/Sinon, Répéter, Menu, variables, calculs, dates, listes, JSON).
 - **Accueil** façon Stream Deck, **recherche** façon Spotlight (Ctrl+Alt+Espace : applis, fichiers, réglages, calculs), raccourcis clavier, icônes Windows, menu près de l'horloge, iPhone.
 - **Automatisations** : au démarrage, à heure fixe, quand une appli s'ouvre ou se ferme, quand une clé USB est branchée, quand un fichier arrive de l'iPhone.
 - **Pont iPhone** (sur le Wi-Fi de la maison) : télécommande à ajouter à l'écran d'accueil, presse-papier partagé (texte et images), photos et fichiers dans les deux sens, menu « Envoyer vers > iPhone » de l'Explorateur.
@@ -16,9 +33,9 @@ Déclic tient dans un seul fichier, `Declic.exe`, sans installation ni compte.
 
 ## Installation
 
-1. Télécharge `Declic.exe` depuis la page [des versions](https://github.com/Mortyfly/declic-versions/releases/latest).
-2. Range-le dans un dossier fixe (par exemple `Documents\Declic`), puis lance-le.
-3. Windows SmartScreen peut prévenir que l'éditeur est inconnu : « Informations complémentaires » puis « Exécuter quand même ». Autorise ensuite Déclic dans le pare-feu pour les réseaux privés (nécessaire pour l'iPhone).
+1. Télécharger `Declic.exe` depuis la page [des versions](https://github.com/Mortyfly/declic-versions/releases/latest).
+2. Le ranger dans un dossier fixe (par exemple `Documents\Declic`), puis le lancer.
+3. Windows SmartScreen peut prévenir que l'éditeur est inconnu : « Informations complémentaires » puis « Exécuter quand même ». Autoriser ensuite Déclic dans le pare-feu pour les réseaux privés (nécessaire pour l'iPhone).
 
 Configuration requise : Windows 10 ou 11, 64 bits. La fenêtre utilise WebView2 (présent sur Windows 11 et les Windows 10 à jour) ; à défaut, Déclic s'ouvre dans Edge.
 
@@ -26,12 +43,12 @@ Configuration requise : Windows 10 ou 11, 64 bits. La fenêtre utilise WebView2 
 
 - L'éditeur n'écoute que sur `127.0.0.1` et exige un secret local.
 - Le pont iPhone écoute sur le réseau local et exige un jeton (modifiable à tout moment). Seuls les raccourcis marqués « Accessible depuis l'iPhone » peuvent être lancés à distance.
-- Aucune donnée ne quitte le PC, sauf les notifications que tu choisis d'envoyer : chiffrées pour le téléphone, elles passent par le service de notifications d'Apple ou de Google sans pouvoir y être lues (ou par ntfy, si tu le préfères).
+- Aucune donnée ne quitte le PC, sauf les notifications choisies : chiffrées pour le téléphone, elles passent par le service de notifications d'Apple ou de Google sans pouvoir y être lues (ou par ntfy, au choix).
 - Les données (raccourcis, réglages, journal) sont dans `%APPDATA%\Declic`.
 
 ## Licence et contributions
 
-Déclic est un logiciel libre sous licence [GNU GPL v3](LICENSE) (ou toute version ultérieure) : tu peux l'utiliser, l'étudier, le modifier et le redistribuer, à condition de garder la même licence. Les bibliothèques intégrées gardent leurs propres licences, voir [LICENCES-TIERS.txt](LICENCES-TIERS.txt).
+Déclic est un logiciel libre sous licence [GNU GPL v3](LICENSE) (ou toute version ultérieure) : libre de l'utiliser, l'étudier, le modifier et le redistribuer, en gardant la même licence. Les bibliothèques intégrées gardent leurs propres licences, voir [LICENCES-TIERS.txt](LICENCES-TIERS.txt).
 
 Projet personnel, gratuit, en bêta et sans garantie. Bugs et idées : [Issues](https://github.com/Mortyfly/declic-versions/issues).
 
@@ -43,7 +60,7 @@ Projet personnel, gratuit, en bêta et sans garantie. Bugs et idées : [Issues](
 
 Go 1.24 ou plus récent ; les dépendances sont incluses dans `vendor/`. Publier une version (mise à jour en un clic chez les utilisateurs) : voir [PUBLIER.md](PUBLIER.md).
 
-Retoucher l'interface sans recompiler : lancer Déclic avec `DECLIC_WEBDIR` pointant sur le dossier `web/` (les pages et `/static/` sont alors lus sur le disque) et, pour ne pas toucher à tes vraies données, `DECLIC_DATA` sur un dossier de test. Réservé au développement.
+Retoucher l'interface sans recompiler : lancer Déclic avec `DECLIC_WEBDIR` pointant sur le dossier `web/` (les pages et `/static/` sont alors lus sur le disque) et, pour ne pas toucher aux vraies données, `DECLIC_DATA` sur un dossier de test. Réservé au développement.
 
 ## Organisation du code
 
@@ -81,3 +98,17 @@ Retoucher l'interface sans recompiler : lancer Déclic avec `DECLIC_WEBDIR` poin
 | `tools/winres/res2syso.go` | Refait `rsrc_windows_amd64.syso` (icône, manifeste, infos de version de l'exe) sous Windows sans windres : `rc.exe` du SDK Windows, puis ce convertisseur |
 
 Bibliothèques tierces : [go-webview2](https://github.com/jchv/go-webview2) (MIT), [go-winloader](https://github.com/jchv/go-winloader) (ISC), [golang.org/x/sys](https://pkg.go.dev/golang.org/x/sys) (BSD), [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT), [pdfcpu](https://github.com/pdfcpu/pdfcpu) (Apache 2.0), [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) (MIT).
+
+---
+
+## English
+
+**Shortcuts, a phone remote and automations for Windows.** Déclic is a free, open-source (GPL v3) app in one
+`Declic.exe`: build shortcuts without code, turn an iPhone, iPad or Android phone into a Stream Deck-style
+remote, search from the keyboard, share the clipboard and files with the phone, and let automations run on
+their own. Interface in English and French.
+
+- [Download Déclic for Windows](https://github.com/Mortyfly/declic-versions/releases/latest/download/Declic.exe) · [Website and 78-second video](https://mortyfly.github.io/declic-versions/en/)
+- This repository holds the source code; releases and automatic updates come from [Mortyfly/declic-versions](https://github.com/Mortyfly/declic-versions/releases/latest).
+- Build: `./build.sh` (Go 1.24+, dependencies vendored). Bugs and ideas: [Issues](https://github.com/Mortyfly/declic-versions/issues).
+
