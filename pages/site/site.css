@@ -89,7 +89,7 @@ h1 .line > span { display: inline-block; transform: translateY(105%); animation:
 .fade-in { opacity: 0; transform: translateY(16px); animation: fin 1s var(--ease) forwards; animation-delay: var(--d, .6s); }
 @keyframes fin { to { opacity: 1; transform: none; } }
 
-.hero-vis { position: relative; width: 100%; }
+.hero-vis { position: relative; width: 100%; isolation: isolate; }
 .scene { position: relative; width: 800px; height: 760px; }
 .scene .hero-pc { position: absolute; right: 0; top: 70px; width: 610px; height: 470px; }
 .scene .ui-phone { position: absolute; left: 0; top: 24px; }
@@ -366,3 +366,14 @@ html.no-clic .mascot { opacity: 0 !important; scale: .3; pointer-events: none; }
   .manifesto .w { opacity: 1; }
   body::after { display: none; }
 }
+
+/* Décor derrière la scène d'accueil : halo et sol quadrillé en perspective */
+.hero-vis::before { content: ""; position: absolute; inset: -12% -20% -8% -10%; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 106, 19, .22), rgba(255, 106, 19, .06) 55%, transparent 75%); filter: blur(10px);
+  animation: halo 7s ease-in-out infinite; }
+.hero-vis::after { content: ""; position: absolute; left: -15%; right: -25%; bottom: -14%; height: 46%; z-index: -1; pointer-events: none;
+  background-image: linear-gradient(rgba(255, 140, 70, .16) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 140, 70, .16) 1px, transparent 1px);
+  background-size: 56px 56px; transform: perspective(600px) rotateX(62deg); transform-origin: 50% 100%;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 100%, #000 10%, transparent 70%); mask-image: radial-gradient(ellipse at 50% 100%, #000 10%, transparent 70%); }
+@keyframes halo { 50% { opacity: .7; transform: scale(1.05); } }
+@media (prefers-reduced-motion: reduce) { .hero-vis::before { animation: none; } }

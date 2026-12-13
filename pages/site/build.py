@@ -337,11 +337,20 @@ def page(k):
 </html>
 '''
 
+def bust(h):
+    # Empreinte du contenu dans l'adresse des fichiers : un navigateur ne garde
+    # jamais l'ancienne feuille de style avec la nouvelle page.
+    import hashlib
+    for n, src in (("site.css", HERE), ("site.js", HERE), ("ui.css", HERE), ("ui.js", HERE), ("mascot.js", os.path.join(ROOT, "web"))):
+        v = hashlib.sha1(open(os.path.join(src, n), "rb").read()).hexdigest()[:8]
+        h = h.replace(f'assets/{n}"', f'assets/{n}?v={v}"')
+    return h
+
 def main(out):
     os.makedirs(os.path.join(out, "en"), exist_ok=True)
     a = os.path.join(out, "assets", "fonts"); os.makedirs(a, exist_ok=True)
     for k, p in (("fr", "index.html"), ("en", os.path.join("en", "index.html"))):
-        with open(os.path.join(out, p), "w", encoding="utf-8", newline="\n") as f: f.write(page(k).replace("Déclic", BRAND))
+        with open(os.path.join(out, p), "w", encoding="utf-8", newline="\n") as f: f.write(bust(page(k).replace("Déclic", BRAND)))
     for n in ("site.css", "site.js", "ui.css", "ui.js"): shutil.copy(os.path.join(HERE, n), os.path.join(out, "assets", n))
     shutil.copy(os.path.join(ROOT, "web", "mascot.js"), os.path.join(out, "assets", "mascot.js"))
     for n in ("barlow-400", "barlow-500", "barlow-600", "barlow-condensed-600", "barlow-condensed-700", "doto"):
