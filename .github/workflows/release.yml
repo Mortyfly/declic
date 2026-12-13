@@ -76,8 +76,8 @@ jobs:
       - name: Publication
         uses: softprops/action-gh-release@v2
         with:
-          # Code privé : les versions sont publiées dans un dépôt public à part
-          # (variable RELEASES_REPO + secret RELEASES_TOKEN), sinon ici même.
+          # Les exe sont publiés dans un dépôt à part (variable RELEASES_REPO +
+          # secret RELEASES_TOKEN), sinon ici même. Les PC y cherchent les mises à jour.
           repository: ${{ vars.RELEASES_REPO || github.repository }}
           token: ${{ secrets.RELEASES_TOKEN || github.token }}
           tag_name: v${{ inputs.version }}
@@ -92,6 +92,20 @@ jobs:
             dist/GUIDE-BETA.txt
             dist/LICENCES-TIERS.txt
             dist/LICENSE
+
+      - name: Page de version dans le dépôt du code
+        # Avec un dépôt de versions à part : une page ici aussi, qui renvoie au
+        # téléchargement (GitHub y joint l'archive du code source).
+        if: ${{ vars.RELEASES_REPO != '' && vars.RELEASES_REPO != github.repository }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ inputs.version }}
+          name: Déclic ${{ inputs.version }}
+          prerelease: ${{ inputs.prerelease }}
+          body: |
+            ${{ inputs.notes }}
+
+            **Télécharger / Download :** [Declic.exe](https://github.com/${{ vars.RELEASES_REPO }}/releases/download/v${{ inputs.version }}/Declic.exe) · [toutes les versions / all releases](https://github.com/${{ vars.RELEASES_REPO }}/releases)
 
   # Version Microsoft Store : même code, compilé avec -tags store, mis en
   # paquet MSIX (le Store le signe). Le paquet est à télécharger en bas de
