@@ -354,13 +354,17 @@ func encodePS(script string) string {
 
 func (p *winPlatform) Command(ctx context.Context, shell, script string, visible bool) *exec.Cmd {
 	var cmd *exec.Cmd
-	if shell == "cmd" {
+	if shell == "cmd" || shell == cmdDelayed {
 		comspec := os.Getenv("ComSpec")
 		if comspec == "" {
 			comspec = `C:\Windows\System32\cmd.exe`
 		}
 		cmd = exec.CommandContext(ctx, comspec)
-		cmd.SysProcAttr = &syscall.SysProcAttr{CmdLine: `/d /s /c "chcp 65001 >nul & ` + script + `"`}
+		opts := "/d /s /c"
+		if shell == cmdDelayed {
+			opts = "/d /v:on /s /c" // variables lues après l'analyse : !DECLIC_V1!
+		}
+		cmd.SysProcAttr = &syscall.SysProcAttr{CmdLine: opts + ` "chcp 65001 >nul & ` + script + `"`}
 	} else {
 		args := []string{"-NoProfile", "-ExecutionPolicy", "Bypass"}
 		if !visible {

@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
 	"runtime/debug"
@@ -645,10 +646,18 @@ func (e *Engine) exec(a Action, def *ActionDef, rc *runCtx) (string, error) {
 			timeout = 60 * time.Second
 		}
 		ctx, cancel := context.WithTimeout(rc.ctx, timeout)
-		cmd := plat.Command(ctx, raw("shell"), val("script"), boolParam(a.Params, def, "visible"))
+		// Les variables restent du texte : jamais interprétées comme du code (scriptvars.go).
+		script, shell, env := scriptWithVars(raw("shell"), raw("script"), rc.expand)
+		withEnv := func(c *exec.Cmd) *exec.Cmd {
+			if len(env) > 0 {
+				c.Env = append(os.Environ(), env...)
+			}
+			return c
+		}
+		cmd := withEnv(plat.Command(ctx, shell, script, boolParam(a.Params, def, "visible")))
 		if !boolParam(a.Params, def, "wait") {
 			cancel()
-			cmd = plat.Command(context.Background(), raw("shell"), val("script"), boolParam(a.Params, def, "visible"))
+			cmd = withEnv(plat.Command(context.Background(), shell, script, boolParam(a.Params, def, "visible")))
 			if err := cmd.Start(); err != nil {
 				return "", err
 			}
