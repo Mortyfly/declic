@@ -16,6 +16,8 @@ REL = "https://github.com/Mortyfly/declic-versions/releases"
 SRC = "https://github.com/Mortyfly/declic"
 ISS = "https://github.com/Mortyfly/declic-versions/issues"
 PRIV = "https://github.com/Mortyfly/declic-versions/blob/main/CONFIDENTIALITE.md"
+PRIV_EN = "https://github.com/Mortyfly/declic-versions/blob/main/PRIVACY.md"
+SIGN = "https://github.com/Mortyfly/declic-versions/blob/main/CODE_SIGNING_POLICY.md"
 LIC = "https://github.com/Mortyfly/declic/blob/main/LICENSE"
 SITE = "https://mortyfly.github.io/declic-versions/"
 KOFI = "https://ko-fi.com/mortyfly"
@@ -99,7 +101,7 @@ T = {
   ],
   "fin": ["Prêt ?", '<span class="o">Declic.</span>'], "finsub": "Gratuit, léger, sans compte. Un fichier, et le PC répond au doigt et à l'œil.", "src": "Code source",
   "foot": "Declic est un projet personnel de MortyFly : gratuit, en bêta et sans garantie. Les noms d'applis tierces appartiennent à leurs propriétaires.",
-  "fl": [("Dire merci sur Ko-fi", KOFI), ("Toutes les versions", REL), ("Code source", SRC), ("Signaler un bug", ISS), ("Confidentialité", PRIV), ("Licence GPL v3", LIC)],
+  "fl": [("Dire merci sur Ko-fi", KOFI), ("Toutes les versions", REL), ("Code source", SRC), ("Signaler un bug", ISS), ("Confidentialité", PRIV), ("Code signing policy", SIGN), ("Licence GPL v3", LIC)],
  },
  "en": {
   "title": "Declic: shortcuts, phone remote and automations for Windows",
@@ -158,7 +160,7 @@ T = {
   ],
   "fin": ["Ready?", '<span class="o">Declic.</span>'], "finsub": "Free, light, no account. One file, and your PC does as it's told.", "src": "Source code",
   "foot": "Declic is a personal project by MortyFly: free, in beta and without warranty. Third-party app names belong to their owners.",
-  "fl": [("Say thanks on Ko-fi", KOFI), ("All releases", REL), ("Source code", SRC), ("Report a bug", ISS), ("Privacy (in French)", PRIV), ("GPL v3 license", LIC)],
+  "fl": [("Say thanks on Ko-fi", KOFI), ("All releases", REL), ("Source code", SRC), ("Report a bug", ISS), ("Privacy", PRIV_EN), ("Code signing policy", SIGN), ("GPL v3 license", LIC)],
  },
 }
 

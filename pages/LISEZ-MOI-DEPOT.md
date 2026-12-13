@@ -6,7 +6,8 @@ Ce dossier `pages/` reprend l'arborescence du dépôt public des versions :
   notifications web sur le téléphone. Adresse attendue par l'appli :
   `https://mortyfly.github.io/declic-versions/notif/` (modifiable à la
   compilation : `-X main.pushPageURL=…`).
-- `CONFIDENTIALITE.md` : politique de confidentialité à jour.
+- `CONFIDENTIALITE.md` / `PRIVACY.md` : politique de confidentialité (FR / EN).
+- `CODE_SIGNING_POLICY.md` : politique de signature (exigée par SignPath).
 - `.github/ISSUE_TEMPLATE/` : formulaires de signalement (bug, idée).
 - `.nojekyll` : sert les fichiers tels quels.
 

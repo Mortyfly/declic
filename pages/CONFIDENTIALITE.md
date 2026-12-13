@@ -1,6 +1,6 @@
 # Declic — Politique de confidentialité
 
-*Dernière mise à jour : 12 décembre 2026. Éditeur : MortyFly.*
+*Dernière mise à jour : 13 décembre 2026. Éditeur : MortyFly.*
 
 Declic est une application Windows de raccourcis, avec une télécommande pour
 le téléphone. Elle fonctionne sur l'ordinateur de la personne qui l'utilise.
@@ -36,8 +36,10 @@ moment (Réglages › Réinitialiser, ou désinstallation).
   ntfy est réglé, recherche web, assistant IA local ou en ligne réglé par
   l'utilisateur, connexions comme OBS ou Home Assistant). Les données
   échangées sont celles nécessaires à l'action, avec le service choisi.
-- **Mises à jour** : la version téléchargée vérifie les nouvelles versions
-  sur GitHub ; la version Microsoft Store est mise à jour par le Store.
+- **Mises à jour** : la version téléchargée demande à GitHub, peu après le
+  démarrage, quelle est la dernière version publiée (une simple lecture, rien
+  d'autre n'est envoyé) ; la version Microsoft Store est mise à jour par le
+  Store.
 
 ## Diagnostic
 
@@ -48,3 +50,5 @@ personne : c'est l'utilisateur qui choisit de le partager.
 
 Les questions et les problèmes se signalent sur GitHub, dans les « Issues »
 du dépôt des versions : https://github.com/Mortyfly/declic-versions/issues
+
+*English version: [PRIVACY.md](PRIVACY.md).*

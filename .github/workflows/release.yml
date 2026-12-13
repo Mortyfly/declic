@@ -82,7 +82,10 @@ jobs:
           token: ${{ secrets.RELEASES_TOKEN || github.token }}
           tag_name: v${{ inputs.version }}
           name: Declic ${{ inputs.version }}
-          body: ${{ inputs.notes }}
+          body: |
+            ${{ inputs.notes }}
+
+            [Code signing policy](https://github.com/Mortyfly/declic-versions/blob/main/CODE_SIGNING_POLICY.md) · [Privacy](https://github.com/Mortyfly/declic-versions/blob/main/PRIVACY.md)
           prerelease: ${{ inputs.prerelease }}
           files: |
             dist/Declic.exe
@@ -105,7 +108,7 @@ jobs:
           body: |
             ${{ inputs.notes }}
 
-            **Télécharger / Download :** [Declic.exe](https://github.com/${{ vars.RELEASES_REPO }}/releases/download/v${{ inputs.version }}/Declic.exe) · [toutes les versions / all releases](https://github.com/${{ vars.RELEASES_REPO }}/releases)
+            **Télécharger / Download :** [Declic.exe](https://github.com/${{ vars.RELEASES_REPO }}/releases/download/v${{ inputs.version }}/Declic.exe) · [toutes les versions / all releases](https://github.com/${{ vars.RELEASES_REPO }}/releases) · [Code signing policy](https://github.com/${{ vars.RELEASES_REPO }}/blob/main/CODE_SIGNING_POLICY.md)
 
   # Version Microsoft Store : même code, compilé avec -tags store, mis en
   # paquet MSIX (le Store le signe). Le paquet est à télécharger en bas de
