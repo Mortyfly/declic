@@ -1,8 +1,8 @@
 1 ICON "app.ico"
 1 24 "app.manifest"
 1 VERSIONINFO
-FILEVERSION 0,33,0,0
-PRODUCTVERSION 0,33,0,0
+FILEVERSION 0,33,1,0
+PRODUCTVERSION 0,33,1,0
 FILEOS 0x40004
 FILETYPE 0x1
 BEGIN
@@ -12,12 +12,12 @@ BEGIN
     BEGIN
       VALUE "CompanyName", "MortyFly"
       VALUE "FileDescription", "Declic : raccourcis et pont téléphone pour Windows"
-      VALUE "FileVersion", "0.33.0"
+      VALUE "FileVersion", "0.33.1"
       VALUE "InternalName", "Declic"
       VALUE "LegalCopyright", "© MortyFly"
       VALUE "OriginalFilename", "Declic.exe"
       VALUE "ProductName", "Declic"
-      VALUE "ProductVersion", "0.33.0"
+      VALUE "ProductVersion", "0.33.1"
     END
   END
   BLOCK "VarFileInfo"
