@@ -1,0 +1,10 @@
+Polices utilisées par le site — SIL Open Font License 1.1 (https://openfontlicense.org)
+
+Barlow et Barlow Condensed
+Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+
+Doto
+Copyright 2024 The Doto Project Authors (https://github.com/oliverlalan/Doto)
+
+Texte complet de la licence : voir LICENCES-TIERS.txt dans le dépôt du code
+(https://github.com/Mortyfly/declic) ou https://openfontlicense.org/open-font-license-official-text/

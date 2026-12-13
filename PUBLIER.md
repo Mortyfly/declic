@@ -36,6 +36,15 @@ Si c'est rouge, ouvrir l'exécution pour lire l'étape en échec : le plus souve
 - Sans dépôt séparé : ni secret ni variable, tout se publie alors dans `declic`.
 - Compiler sur un PC sans GitHub : `./build.sh` (Go 1.24). Avec `DECLIC_REPO=pseudo/declic-versions ./build.sh`, l'exe sait où chercher ses mises à jour.
 
+## Site de présentation
+
+Le site (https://mortyfly.github.io/declic-versions/) est servi par GitHub Pages depuis le dépôt `declic-versions`. Sa source est dans `pages/site/` : `build.py` (textes FR et EN, structure), `site.css`, `site.js` ; Clic vient tel quel de `web/mascot.js`.
+
+1. Cloner `declic-versions`, puis : `python pages/site/build.py CHEMIN/declic-versions`.
+2. Vérifier en local (`python -m http.server` dans ce dossier), puis commiter et pousser `declic-versions`.
+
+Images (`assets/shots/fr|en/1..8.webp`, découpées dans les captures du Store) et vidéos (`video/`) restent dans `declic-versions`.
+
 ## Antivirus (Windows Defender)
 
 Tant que `Declic.exe` n'est pas signé (Microsoft Store ou certificat de signature), Defender peut le prendre pour un programme suspect (alerte « Bearfoos!ml » : une supposition de son modèle, pas un virus connu). Après chaque publication, avant de donner le lien aux testeurs :
