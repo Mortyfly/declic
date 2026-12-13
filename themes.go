@@ -46,7 +46,7 @@ type Theme struct {
 	Opacity     float64      `json:"opacity,omitempty"`    // opacité du fond avec un effet (0,15 à 1)
 	Radius      *int         `json:"radius,omitempty"`     // arrondi des cartes et boutons, en px
 	Font        string       `json:"font,omitempty"`       // police installée sur le PC
-	Builtin     bool         `json:"builtin,omitempty"`    // fourni avec Déclic (rempli par Déclic)
+	Builtin     bool         `json:"builtin,omitempty"`    // fourni avec Declic (rempli par Declic)
 }
 
 const themeExt = ".declictheme"
@@ -233,7 +233,7 @@ func (ts *themeStore) Save(data []byte) (Theme, error) {
 	}
 	for _, b := range builtinThemes() {
 		if b.ID == t.ID {
-			return t, fmt.Errorf(T("« %s » est un thème fourni avec Déclic : changer son id"), t.ID)
+			return t, fmt.Errorf(T("« %s » est un thème fourni avec Declic : changer son id"), t.ID)
 		}
 	}
 	ts.mu.Lock()
@@ -594,14 +594,14 @@ func (a *App) themeRoutes(mux, api *http.ServeMux) {
 	})
 	// Documentation et exemple, pour créer des thèmes à partager.
 	api.HandleFunc("POST /api/themes/doc", func(w http.ResponseWriter, r *http.Request) {
-		dir := filepath.Join(plat.KnownFolder("downloads"), T("Déclic - créer un thème"))
+		dir := filepath.Join(plat.KnownFolder("downloads"), T("Declic - créer un thème"))
 		if err := os.MkdirAll(dir, 0o755); err != nil {
 			writeErr(w, 500, err.Error())
 			return
 		}
 		ex, _ := webFS.ReadFile("web/themes/minuit" + themeExt)
 		ex = []byte(strings.Replace(string(ex), `"id": "minuit"`, `"id": "mon-theme"`, 1))
-		ex = []byte(strings.Replace(string(ex), `"author": "Déclic"`, `"author": ""`, 1))
+		ex = []byte(strings.Replace(string(ex), `"author": "Declic"`, `"author": ""`, 1))
 		for f, b := range map[string][]byte{"THEMES.md": []byte(readWeb("dev/THEMES.md")), "exemple" + themeExt: ex} {
 			if err := os.WriteFile(filepath.Join(dir, f), b, 0o644); err != nil {
 				writeErr(w, 500, err.Error())

@@ -239,7 +239,7 @@ func soundsPlaying() bool {
 // La connexion « Soundboard ».
 
 var soundboardManifest = &PluginManifest{
-	ID: "soundboard", Name: "Soundboard", Version: "1.0", Author: "Déclic", Glyph: "music", Color: "#FF2D55",
+	ID: "soundboard", Name: "Soundboard", Version: "1.0", Author: "Declic", Glyph: "music", Color: "#FF2D55",
 	Description: "Un dossier de sons devient des touches, sur le PC et le téléphone. Chaque son part dans Discord, OBS ou un jeu par un câble audio virtuel.",
 	Link:        "https://vb-audio.com/Cable/",
 	Help: "1. Mettre les sons (mp3, wav, m4a, flac…) dans un dossier, et l'indiquer ici : chaque son devient une touche du widget Soundboard. " +

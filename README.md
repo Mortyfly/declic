@@ -1,16 +1,16 @@
-# Déclic
+# Declic
 
 <p align="center"><b>Français</b> · <a href="#english">English</a></p>
 
 **Raccourcis, télécommande et automatisations pour Windows, avec le téléphone en renfort (iPhone, iPad, Android).**
 
 <p align="center">
-  <a href="https://mortyfly.github.io/declic-versions/"><img src="https://raw.githubusercontent.com/Mortyfly/declic-versions/main/video/apercu-fr.jpg" alt="Présentation vidéo de Déclic (78 s)" width="100%"></a><br>
-  <sub>▶ Présentation en vidéo (78 s) et captures : <a href="https://mortyfly.github.io/declic-versions/">le site de Déclic</a></sub>
+  <a href="https://mortyfly.github.io/declic-versions/"><img src="https://raw.githubusercontent.com/Mortyfly/declic-versions/main/video/apercu-fr.jpg" alt="Présentation vidéo de Declic (78 s)" width="100%"></a><br>
+  <sub>▶ Présentation en vidéo (78 s) et captures : <a href="https://mortyfly.github.io/declic-versions/">le site de Declic</a></sub>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Mortyfly/declic-versions/releases/latest/download/Declic.exe"><b>⬇ Télécharger Déclic pour Windows</b></a>
+  <a href="https://github.com/Mortyfly/declic-versions/releases/latest/download/Declic.exe"><b>⬇ Télécharger Declic pour Windows</b></a>
   &nbsp;·&nbsp;
   <a href="https://github.com/Mortyfly/declic-versions/releases/latest">Toutes les versions</a>
 </p>
@@ -19,7 +19,7 @@
 > [Mortyfly/declic-versions](https://github.com/Mortyfly/declic-versions/releases/latest), qui est aussi
 > l'adresse des mises à jour automatiques.
 
-Déclic tient dans un seul fichier, `Declic.exe`, sans installation ni compte.
+Declic tient dans un seul fichier, `Declic.exe`, sans installation ni compte.
 
 - **Raccourcis** : des étapes à enchaîner (près de 80 actions : fichiers, images, presse-papier, Windows, web, iPhone) avec de la vraie logique (Si/Sinon, Répéter, Menu, variables, calculs, dates, listes, JSON).
 - **Accueil** façon Stream Deck, **recherche** façon Spotlight (Ctrl+Alt+Espace : applis, fichiers, réglages, calculs), raccourcis clavier, icônes Windows, menu près de l'horloge, iPhone.
@@ -35,9 +35,9 @@ Déclic tient dans un seul fichier, `Declic.exe`, sans installation ni compte.
 
 1. Télécharger `Declic.exe` depuis la page [des versions](https://github.com/Mortyfly/declic-versions/releases/latest).
 2. Le ranger dans un dossier fixe (par exemple `Documents\Declic`), puis le lancer.
-3. Windows SmartScreen peut prévenir que l'éditeur est inconnu : « Informations complémentaires » puis « Exécuter quand même ». Autoriser ensuite Déclic dans le pare-feu pour les réseaux privés (nécessaire pour l'iPhone).
+3. Windows SmartScreen peut prévenir que l'éditeur est inconnu : « Informations complémentaires » puis « Exécuter quand même ». Autoriser ensuite Declic dans le pare-feu pour les réseaux privés (nécessaire pour l'iPhone).
 
-Configuration requise : Windows 10 ou 11, 64 bits. La fenêtre utilise WebView2 (présent sur Windows 11 et les Windows 10 à jour) ; à défaut, Déclic s'ouvre dans Edge.
+Configuration requise : Windows 10 ou 11, 64 bits. La fenêtre utilise WebView2 (présent sur Windows 11 et les Windows 10 à jour) ; à défaut, Declic s'ouvre dans Edge.
 
 ## Sécurité et confidentialité
 
@@ -48,7 +48,7 @@ Configuration requise : Windows 10 ou 11, 64 bits. La fenêtre utilise WebView2 
 
 ## Licence et contributions
 
-Déclic est un logiciel libre sous licence [GNU GPL v3](LICENSE) (ou toute version ultérieure) : libre de l'utiliser, l'étudier, le modifier et le redistribuer, en gardant la même licence. Les bibliothèques intégrées gardent leurs propres licences, voir [LICENCES-TIERS.txt](LICENCES-TIERS.txt).
+Declic est un logiciel libre sous licence [GNU GPL v3](LICENSE) (ou toute version ultérieure) : libre de l'utiliser, l'étudier, le modifier et le redistribuer, en gardant la même licence. Les bibliothèques intégrées gardent leurs propres licences, voir [LICENCES-TIERS.txt](LICENCES-TIERS.txt).
 
 Projet personnel, gratuit, en bêta et sans garantie. Bugs et idées : [Issues](https://github.com/Mortyfly/declic-versions/issues).
 
@@ -60,7 +60,7 @@ Projet personnel, gratuit, en bêta et sans garantie. Bugs et idées : [Issues](
 
 Go 1.24 ou plus récent ; les dépendances sont incluses dans `vendor/`. Publier une version (mise à jour en un clic chez les utilisateurs) : voir [PUBLIER.md](PUBLIER.md).
 
-Retoucher l'interface sans recompiler : lancer Déclic avec `DECLIC_WEBDIR` pointant sur le dossier `web/` (les pages et `/static/` sont alors lus sur le disque) et, pour ne pas toucher aux vraies données, `DECLIC_DATA` sur un dossier de test. Réservé au développement.
+Retoucher l'interface sans recompiler : lancer Declic avec `DECLIC_WEBDIR` pointant sur le dossier `web/` (les pages et `/static/` sont alors lus sur le disque) et, pour ne pas toucher aux vraies données, `DECLIC_DATA` sur un dossier de test. Réservé au développement.
 
 ## Organisation du code
 
@@ -82,7 +82,7 @@ Retoucher l'interface sans recompiler : lancer Déclic avec `DECLIC_WEBDIR` poin
 | `server.go` | Éditeur local et pont iPhone (HTTP) |
 | `outbox.go`, `ntfy.go` | Envois vers l'iPhone, notifications ntfy (option) |
 | `webpush.go`, `push_routes.go` | Notifications web : clés du PC (VAPID), chiffrement (RFC 8291), inscription par la page HTTPS |
-| `pages/notif/` | Page « Déclic Notifs » publiée sur GitHub Pages (dépôt des versions) : autorise et reçoit les notifications |
+| `pages/notif/` | Page « Declic Notifs » publiée sur GitHub Pages (dépôt des versions) : autorise et reçoit les notifications |
 | `media_fallback_windows.go` | Lecture en cours : lecteurs non déclarés à Windows (reconnus au son), durée lue chez Cider |
 | `cliphistory.go`, `sorter.go` | Historique du presse-papier, rangement |
 | `templates.go` | Galerie de modèles |
@@ -92,7 +92,7 @@ Retoucher l'interface sans recompiler : lancer Déclic avec `DECLIC_WEBDIR` poin
 | `web/` | Interface (HTML/CSS/JS sans framework) et télécommande iPhone |
 | `web/console.css`, `web/console-mini.css` | Style « Console » (châssis, touches à voyant, écrans verts) : l'appli, puis les petites fenêtres (QR, appairage, dépôt, partage). Le mini-lanceur et la télécommande en ont une copie dans leur page |
 | `web/fonts/` | Polices Barlow, Barlow Condensed et Doto (licence OFL, voir LICENCES-TIERS.txt), servies aussi par le pont du téléphone |
-| `web/mascot.js` | Déclic, la mascotte (pointeur en pixels, animations, humeurs, poses, accessoires), sur le PC et le téléphone |
+| `web/mascot.js` | Declic, la mascotte (pointeur en pixels, animations, humeurs, poses, accessoires), sur le PC et le téléphone |
 | `web/mascot-roam.js` | Ses balades dans l'appli (rebords, murs, barres, sieste, réactions, attraper-lancer), PC et téléphone |
 | `tools/mascot/icons.go` | Génère les icônes (`assets/app.ico`, `web/icon-*.png`, images du Store) depuis le même dessin : `go run tools/mascot/icons.go` |
 | `tools/winres/res2syso.go` | Refait `rsrc_windows_amd64.syso` (icône, manifeste, infos de version de l'exe) sous Windows sans windres : `rc.exe` du SDK Windows, puis ce convertisseur |
@@ -103,12 +103,12 @@ Bibliothèques tierces : [go-webview2](https://github.com/jchv/go-webview2) (MIT
 
 ## English
 
-**Shortcuts, a phone remote and automations for Windows.** Déclic is a free, open-source (GPL v3) app in one
+**Shortcuts, a phone remote and automations for Windows.** Declic is a free, open-source (GPL v3) app in one
 `Declic.exe`: build shortcuts without code, turn an iPhone, iPad or Android phone into a Stream Deck-style
 remote, search from the keyboard, share the clipboard and files with the phone, and let automations run on
 their own. Interface in English and French.
 
-- [Download Déclic for Windows](https://github.com/Mortyfly/declic-versions/releases/latest/download/Declic.exe) · [Website and 78-second video](https://mortyfly.github.io/declic-versions/en/)
+- [Download Declic for Windows](https://github.com/Mortyfly/declic-versions/releases/latest/download/Declic.exe) · [Website and 78-second video](https://mortyfly.github.io/declic-versions/en/)
 - This repository holds the source code; releases and automatic updates come from [Mortyfly/declic-versions](https://github.com/Mortyfly/declic-versions/releases/latest).
 - Build: `./build.sh` (Go 1.24+, dependencies vendored). Bugs and ideas: [Issues](https://github.com/Mortyfly/declic-versions/issues).
 

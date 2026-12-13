@@ -1,4 +1,4 @@
-// Déclic se balade dans l'appli (PC et téléphone) : il marche sur le haut des
+// Declic se balade dans l'appli (PC et téléphone) : il marche sur le haut des
 // touches et des cartes, saute de l'une à l'autre, grimpe le long d'un mur,
 // fait des tractions sous une barre, s'assoit les jambes dans le vide, fait la
 // sieste quand personne ne touche à rien, et réagit à ce qui se passe (touche

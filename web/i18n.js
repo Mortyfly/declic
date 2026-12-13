@@ -1,4 +1,4 @@
-/* Déclic — traduction de l'interface à l'affichage.
+/* Declic — traduction de l'interface à l'affichage.
    Le code écrit ses textes en français ; si la langue choisie est une autre,
    chaque texte affiché (et les infobulles, champs, boîtes de dialogue) est
    remplacé par sa traduction du dictionnaire. « {} » dans une clé représente

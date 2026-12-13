@@ -518,7 +518,7 @@ func OpenStore(dir string) (*Store, error) {
 			bak := "config.corrompu-" + time.Now().Format("20060102-150405") + ".json"
 			_ = os.Rename(filepath.Join(dir, "config.json"), filepath.Join(dir, bak))
 			logf("config.json illisible (%v) : mis de côté dans %s", err, bak)
-			s.Warnings = append(s.Warnings, "Les réglages étaient abîmés : Déclic est reparti des réglages par défaut. L'ancien fichier est gardé dans le dossier de données ("+bak+").")
+			s.Warnings = append(s.Warnings, "Les réglages étaient abîmés : Declic est reparti des réglages par défaut. L'ancien fichier est gardé dans le dossier de données ("+bak+").")
 		}
 	} else if !errors.Is(err, os.ErrNotExist) {
 		return nil, fmt.Errorf("config.json : %v", err)

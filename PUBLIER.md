@@ -1,4 +1,4 @@
-# Publier Déclic (sans aide)
+# Publier Declic (sans aide)
 
 Une fois en place (20 minutes, une seule fois), une version se publie en 3 clics depuis le site de GitHub, même depuis un téléphone. Les PC des utilisateurs la proposent alors en un clic.
 
@@ -30,7 +30,7 @@ Si c'est rouge, ouvrir l'exécution pour lire l'étape en échec : le plus souve
 ## Bon à savoir
 
 - Les PC vérifient une fois au démarrage (20 secondes après), puis à la demande dans Réglages › Mises à jour.
-- Chaque version publie `Declic.exe` et son empreinte `Declic.exe.sha256` : Déclic refuse un fichier qui ne correspond pas.
+- Chaque version publie `Declic.exe` et son empreinte `Declic.exe.sha256` : Declic refuse un fichier qui ne correspond pas.
 - Le lien de téléchargement à donner aux testeurs : `https://github.com/pseudo/declic-versions/releases/latest`.
 - Retirer une version ratée : dans `declic-versions` › Releases, la supprimer (ou la repasser en *Pre-release*) : les PC reviennent à la précédente comme dernière version proposée. Ceux qui l'ont déjà installée auront la suivante.
 - Sans dépôt séparé : ni secret ni variable, tout se publie alors dans `declic`.
@@ -51,7 +51,7 @@ Tant que `Declic.exe` n'est pas signé (Microsoft Store ou certificat de signatu
 
 1. Télécharger le `Declic.exe` publié.
 2. Ouvrir https://www.microsoft.com/wdsi/filesubmission › **Software developer** › se connecter avec un compte Microsoft.
-3. Produit : *Microsoft Defender Antivirus*, déposer l'exe, choisir **Incorrectly detected**, puis une phrase : « Déclic, utilitaire de raccourcis pour Windows, éditeur : MortyFly ».
+3. Produit : *Microsoft Defender Antivirus*, déposer l'exe, choisir **Incorrectly detected**, puis une phrase : « Declic, utilitaire de raccourcis pour Windows, éditeur : MortyFly ».
 
 Microsoft répond en général sous quelques jours ; une fois validé, ce fichier précis n'est plus signalé. Chaque version étant un nouveau fichier, c'est à refaire à chaque publication tant que l'exe n'est pas signé.
 
@@ -84,7 +84,7 @@ avec une sauvegarde à chaque fois). Ne lancer qu'une version à la fois.
 
 ### Première soumission (une seule fois)
 
-Partner Center › Applications et jeux › Déclic › **Démarrer la soumission** :
+Partner Center › Applications et jeux › Declic › **Démarrer la soumission** :
 
 1. **Tarification et disponibilité** : Gratuit. Visibilité : **Audience
    privée**, avec un groupe de clients (Impliquer › Groupes de clients) qui

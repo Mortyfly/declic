@@ -19,7 +19,7 @@ async function stageFiles(files) {
   return data.id;
 }
 
-// Envoi vers un PC Déclic, suivi sur la tuile.
+// Envoi vers un PC Declic, suivi sur la tuile.
 async function shareToPeer(p, files) {
   const tile = (S.share.tiles[p.pcId] = { state: "offering", msg: t("Préparation…") });
   renderShareTiles();
@@ -122,9 +122,9 @@ function renderShareSide() {
   side.replaceChildren(
     h("h2", {}, "Recevoir"),
     info.receive ? h("div", { class: "share-qr" }, qrImg(info.receive)) : null,
-    info.receive ? h("p", { class: "help" }, "Depuis un téléphone ou un PC sans Déclic (même réseau) : scanner ce QR code, ou ouvrir cette adresse dans le navigateur, puis choisir les fichiers.") : null,
+    info.receive ? h("p", { class: "help" }, "Depuis un téléphone ou un PC sans Declic (même réseau) : scanner ce QR code, ou ouvrir cette adresse dans le navigateur, puis choisir les fichiers.") : null,
     info.receive ? h("p", { class: "copyline" }, h("code", {}, info.receive), copyBtn(info.receive)) : null,
-    h("p", { class: "help" }, "Les autres PC Déclic voient ce PC tout seuls. Rien n'arrive sans « Accepter » ici, après comparaison d'un code."),
+    h("p", { class: "help" }, "Les autres PC Declic voient ce PC tout seuls. Rien n'arrive sans « Accepter » ici, après comparaison d'un code."),
     h("p", { class: "help" }, t("Fichiers reçus dans :") + " ", h("code", { translate: "no" }, S.data.config.receiveDir || "")));
 }
 
@@ -147,7 +147,7 @@ function renderShare() {
           h("span", { class: "help", translate: "no" }, info ? t("Ce PC :") + " " + info.pc : "")),
         h("div", { class: "share-held", id: "shareHeld", hidden: true }),
         h("div", { class: "share-tiles", id: "shareTiles" }),
-        h("p", { class: "help" }, "Un PC manque ? Il doit avoir Déclic ouvert, le pont activé, et être sur le même réseau (pare-feu : réseau privé).")),
+        h("p", { class: "help" }, "Un PC manque ? Il doit avoir Declic ouvert, le pont activé, et être sur le même réseau (pare-feu : réseau privé).")),
       h("div", { class: "card panel share-side", id: "shareSide" })))));
   renderShareHeld();
   renderShareTiles();

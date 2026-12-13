@@ -1,5 +1,5 @@
 {
-  "id": "elgato", "name": "Elgato Key Light", "version": "1.0", "author": "Déclic",
+  "id": "elgato", "name": "Elgato Key Light", "version": "1.0", "author": "Declic",
   "description": "Allumer, éteindre et régler une lampe Elgato (Key Light, Ring Light…).",
   "glyph": "lightbulb", "color": "#1D1D1F",
   "help": "Dans Elgato Control Center : roue dentée de la lampe › Paramètres, noter son adresse IP.",

@@ -1,7 +1,7 @@
 {
-  "name": "Déclic Notifs",
-  "short_name": "Déclic Notifs",
-  "description": "Notifications du PC (Déclic)",
+  "name": "Declic Notifs",
+  "short_name": "Declic Notifs",
+  "description": "Notifications du PC (Declic)",
   "display": "standalone",
   "background_color": "#111111",
   "theme_color": "#ff6a13",

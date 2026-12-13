@@ -24,7 +24,7 @@ function autoDetail(tr) {
 }
 
 function autoLast(last) {
-  if (!last) return h("span", { class: "auto-last" }, "Pas encore lancée depuis le démarrage de Déclic");
+  if (!last) return h("span", { class: "auto-last" }, "Pas encore lancée depuis le démarrage de Declic");
   const when = h("span", {}, ago(last.startedAt));
   if (last.ok) return h("span", { class: "auto-last ok" }, h("span", { class: "ico", "aria-hidden": "true" }, ""), h("span", {}, "Lancée"), " ", when);
   return h("span", { class: "auto-last err", title: last.error || "" }, h("span", { class: "ico", "aria-hidden": "true" }, ""), h("span", {}, "Échec"), " ", when,
@@ -106,7 +106,7 @@ function autoRunsCard(runs) {
       h("td", { style: { whiteSpace: "nowrap", color: "var(--muted)" } }, ago(r.startedAt)),
       h("td", { style: { fontWeight: 600 }, translate: "no" }, r.name),
       h("td", { class: r.ok ? "" : "err" }, r.ok ? (r.stopped ? "Arrêté par une condition" : `OK (${r.durationMs} ms)`) : h("span", { translate: "no" }, r.error || t("Échec"))))))
-      : h("p", { class: "help" }, "Aucun lancement automatique depuis le démarrage de Déclic."));
+      : h("p", { class: "help" }, "Aucun lancement automatique depuis le démarrage de Declic."));
 }
 
 // Une automatisation toute prête à régler : un raccourci neuf, déjà muni d'un

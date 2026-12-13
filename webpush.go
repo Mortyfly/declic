@@ -445,5 +445,5 @@ func phoneNotifyFile(cfg Config, path, name string, size int64, m NtfyMsg, click
 	if size <= ntfyMaxAttachment {
 		return ntfyAttach(cfg, path, name, m)
 	}
-	return ntfyPublish(cfg, NtfyMsg{Title: T("Fichier prêt sur le PC"), Message: name + T(" : à récupérer dans la télécommande Déclic, sur le Wi-Fi de la maison."), Click: click})
+	return ntfyPublish(cfg, NtfyMsg{Title: T("Fichier prêt sur le PC"), Message: name + T(" : à récupérer dans la télécommande Declic, sur le Wi-Fi de la maison."), Click: click})
 }

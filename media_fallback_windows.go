@@ -40,7 +40,7 @@ func sessionPeak(sav uintptr) float32 {
 // avec le titre de sa fenêtre. Cider se déclare, mais sans durée : sa
 // télécommande locale (port 10767) la donne quand elle est ouverte.
 
-// Applis qui font du son sans « lire » un média : appels, Déclic lui-même.
+// Applis qui font du son sans « lire » un média : appels, Declic lui-même.
 var audioNotMedia = map[string]bool{
 	"discord": true, "discordptb": true, "discordcanary": true, "teams": true, "ms-teams": true,
 	"zoom": true, "skype": true, "slack": true, "telegram": true, "whatsapp": true, "signal": true,

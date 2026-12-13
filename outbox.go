@@ -15,7 +15,7 @@ import (
 )
 
 // Outbox : ce que le PC envoie à l'iPhone. Les fichiers sont des copies
-// gardées par Déclic (jamais les originaux), effacées au bout d'une semaine.
+// gardées par Declic (jamais les originaux), effacées au bout d'une semaine.
 type OutItem struct {
 	ID   string `json:"id"`
 	Kind string `json:"kind"` // file, text
@@ -54,7 +54,7 @@ func NewOutbox(dataDir string) *Outbox {
 func (o *Outbox) index() string { return filepath.Join(o.dir, "index.json") }
 
 // syncLocked relit l'index s'il a changé sur le disque (un autre processus
-// Déclic a pu y écrire) et fusionne : aucun envoi n'est perdu.
+// Declic a pu y écrire) et fusionne : aucun envoi n'est perdu.
 func (o *Outbox) syncLocked() {
 	st, err := os.Stat(o.index())
 	if err != nil || st.ModTime().Equal(o.mtime) {

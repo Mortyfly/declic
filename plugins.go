@@ -15,7 +15,7 @@ import (
 )
 
 // ---------------------------------------------------------------------------
-// Connexions (plugins) : des applis pilotées par Déclic (OBS…).
+// Connexions (plugins) : des applis pilotées par Declic (OBS…).
 //
 // Une connexion se décrit par un manifeste : ce qu'elle apporte (actions =
 // étapes de raccourci, états = variables, événements = automatisations) et
@@ -42,7 +42,7 @@ type PluginManifest struct {
 	// Connexion « web » (sans code) : l'adresse de l'appli et les listes de choix.
 	HTTP    *HTTPSpec           `json:"http,omitempty"`
 	Options map[string]HTTPList `json:"options,omitempty"`
-	// Rempli par Déclic : connexion installée depuis un fichier (et non intégrée).
+	// Rempli par Declic : connexion installée depuis un fichier (et non intégrée).
 	Installed bool `json:"installed,omitempty"`
 }
 
@@ -70,7 +70,7 @@ type LauncherList struct {
 	Text  string `json:"text,omitempty"`
 }
 
-// PluginWidget : un widget décrit par la connexion, dessiné par Déclic
+// PluginWidget : un widget décrit par la connexion, dessiné par Declic
 // (aucun code d'affichage dans le plugin).
 type PluginWidget struct {
 	ID    string `json:"id"`
@@ -480,13 +480,13 @@ func (ps *Plugins) Do(ctx context.Context, id, action string, params map[string]
 		return "", errors.New(T("connexion inconnue"))
 	}
 	if !running {
-		return "", fmt.Errorf(T("%s n'est pas activé : page Connexions de Déclic"), e.impl.Manifest().Name)
+		return "", fmt.Errorf(T("%s n'est pas activé : page Connexions de Declic"), e.impl.Manifest().Name)
 	}
 	return e.impl.Do(ctx, action, params)
 }
 
 // ---------------------------------------------------------------------------
-// pluginHost : ce qu'une connexion peut faire dans Déclic.
+// pluginHost : ce qu'une connexion peut faire dans Declic.
 
 type pluginHost struct {
 	id string
@@ -663,7 +663,7 @@ func (a *App) pluginRoutes(api *http.ServeMux) {
 	})
 	// Exemple et documentation pour créer une connexion.
 	api.HandleFunc("POST /api/plugins/example", func(w http.ResponseWriter, r *http.Request) {
-		dir := filepath.Join(plat.KnownFolder("downloads"), T("Déclic - créer une connexion"))
+		dir := filepath.Join(plat.KnownFolder("downloads"), T("Declic - créer une connexion"))
 		if err := os.MkdirAll(dir, 0o755); err != nil {
 			writeErr(w, 500, err.Error())
 			return
@@ -751,7 +751,7 @@ func (ps *Plugins) reportJSON() []byte {
 
 // ---------------------------------------------------------------------------
 // Connexions installées depuis un fichier (.declicplugin) : ajoutées et
-// retirées pendant que Déclic tourne.
+// retirées pendant que Declic tourne.
 
 var installedDefs struct {
 	sync.RWMutex

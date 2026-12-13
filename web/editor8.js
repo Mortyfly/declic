@@ -199,7 +199,7 @@ function stateButtonSection(sc) {
     }
     const missing = sc.states.source && !sourceById(sc.states.source)
       ? h("option", { value: sc.states.source, selected: true }, sc.states.source) : null;
-    sel.replaceChildren(h("option", { value: "", selected: !sc.states.source }, "États à soi, retenus par Déclic"), ...groups.values(), ...(missing ? [missing] : []));
+    sel.replaceChildren(h("option", { value: "", selected: !sc.states.source }, "États à soi, retenus par Declic"), ...groups.values(), ...(missing ? [missing] : []));
   };
   fill();
   if (!S.buttonSources) loadButtonSources().then(fill);

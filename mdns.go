@@ -18,7 +18,7 @@ import (
 
 var mdnsGroup = &net.UDPAddr{IP: net.IPv4(224, 0, 0, 251), Port: 5353}
 
-// localName : nom .local propre à Déclic sur ce PC (minuscules, sans accents).
+// localName : nom .local propre à Declic sur ce PC (minuscules, sans accents).
 func localName() string {
 	h, _ := os.Hostname()
 	var b strings.Builder

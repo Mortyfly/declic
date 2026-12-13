@@ -2,7 +2,7 @@
 
 Ce dossier `pages/` reprend l'arborescence du dépôt public des versions :
 
-- `notif/` : la page « Déclic Notifs » (GitHub Pages) qui autorise les
+- `notif/` : la page « Declic Notifs » (GitHub Pages) qui autorise les
   notifications web sur le téléphone. Adresse attendue par l'appli :
   `https://mortyfly.github.io/declic-versions/notif/` (modifiable à la
   compilation : `-X main.pushPageURL=…`).

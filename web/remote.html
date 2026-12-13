@@ -6,12 +6,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Déclic">
+<meta name="apple-mobile-web-app-title" content="Declic">
 <meta name="theme-color" content="#15161a">
 <link rel="apple-touch-icon" href="/icon.png?v=2">
 <link rel="icon" href="/icon.png?v=2">
 <link rel="manifest" href="{{MANIFEST}}">
-<title>Déclic</title>
+<title>Declic</title>
 <style>
   :root {
     --bg: #000000; --surface: #1c1c1e; --surface-2: #2c2c2e; --ink: #ffffff; --muted: #98989f; --line: #38383a; --fill: rgba(118,118,128,.24);
@@ -787,7 +787,7 @@
 <main>
 <header>
   <span class="hdr-mascot" id="hdrMascot"></span>
-  <h1 id="tabTitle">Déclic</h1>
+  <h1 id="tabTitle">Declic</h1>
   <button type="button" class="pc" id="pcBtn" aria-label="Changer de PC"><span class="dot" id="dot"></span><span class="pcname" id="pcName">{{PC}}</span><svg class="i chev" aria-hidden="true"><use href="#i-chev-d"/></svg></button>
   <button class="round deck-btn" id="deckBtn" aria-label="Plein écran" title="Plein écran : seulement les touches"><svg class="i" aria-hidden="true"><use href="#i-expand"/></svg></button>
   <button class="round" id="powerBtn" aria-label="Alimentation du PC" title="Éteindre, redémarrer, veille"><svg class="i" aria-hidden="true"><use href="#i-power"/></svg></button>
@@ -795,7 +795,7 @@
 <button class="deck-exit" id="deckExit" aria-label="Quitter le plein écran" title="Quitter le plein écran" hidden><svg class="i" aria-hidden="true"><use href="#i-dismiss"/></svg></button>
 
 <div class="notice" id="iconNotice" hidden>
-  <strong>Nouvelle icône Déclic</strong>
+  <strong>Nouvelle icône Declic</strong>
   <span class="muted">L'écran d'accueil garde l'ancienne icône : l'appareil ne la change jamais tout seul. Pour la nouvelle :</span>
   <ol class="muted" style="margin:0;padding-left:20px;display:grid;gap:4px"><li>Copier le lien ci-dessous (il emporte les réglages et les pages de cet appareil).</li><li>Ouvrir Safari, toucher la barre d'adresse, coller et valider.</li><li>Partager › Sur l'écran d'accueil, puis supprimer l'ancienne icône.</li></ol>
   <input class="field" id="iconLink" readonly aria-label="Lien" style="font-size:13px">
@@ -803,7 +803,7 @@
   <button class="act" id="iconSkip">Ne plus afficher</button>
 </div>
 <div class="notice" id="addrNotice" hidden>
-  <strong>Mettre à jour l'icône Déclic</strong>
+  <strong>Mettre à jour l'icône Declic</strong>
   <span class="muted">Cette icône utilise l'adresse du PC, qui peut changer. Toucher le bouton, puis dans Safari : Partager › Sur l'écran d'accueil, et supprimer l'ancienne icône. Ensuite, plus jamais à refaire.</span>
   <button class="act primary" id="addrFix">Ouvrir la nouvelle adresse</button>
 </div>
@@ -827,7 +827,7 @@
     <div class="card list" id="inbox"></div>
     <p class="muted hint" id="swipeHint">Glisser une ligne vers la gauche pour la retirer.</p>
   </section>
-  <p class="muted hint" id="homeHint">Ce que le PC envoie (glisser-déposer sur le PC, clic droit › Envoyer vers › Déclic) apparaîtra ici.</p>
+  <p class="muted hint" id="homeHint">Ce que le PC envoie (glisser-déposer sur le PC, clic droit › Envoyer vers › Declic) apparaîtra ici.</p>
 </section>
 
 <section class="tab" data-tab="keys" hidden>
@@ -852,7 +852,7 @@
   <p class="muted hint" style="margin-bottom:14px">Toucher un PC pour lui envoyer des photos, vidéos ou fichiers (ou les faire glisser dessus). Un PC pas encore relié demande d'abord l'accord, avec un code à comparer.</p>
   <div class="share-grid" id="shareGrid"><p class="empty">Recherche des PC…</p></div>
   <input type="file" id="shareFiles" multiple hidden>
-  <p class="muted hint">Dans l'autre sens, ce que les PC reliés envoient arrive dans Accueil › « Reçu du PC ». Un PC manque ? Déclic doit y être ouvert, sur le même Wi-Fi.</p>
+  <p class="muted hint">Dans l'autre sens, ce que les PC reliés envoient arrive dans Accueil › « Reçu du PC ». Un PC manque ? Declic doit y être ouvert, sur le même Wi-Fi.</p>
 </section>
 
 <section class="tab" data-tab="clip" hidden>
@@ -876,13 +876,13 @@
   <div class="android-only">
     <h2 class="first">Sur Android</h2>
     <div class="card">
-      <p style="margin:0"><strong>Sur l'écran d'accueil :</strong> dans Chrome, toucher <b>⋮</b> en haut à droite, puis <b>Ajouter à l'écran d'accueil</b> (ou <b>Installer l'application</b>). Déclic s'ouvre ensuite comme une appli.</p>
+      <p style="margin:0"><strong>Sur l'écran d'accueil :</strong> dans Chrome, toucher <b>⋮</b> en haut à droite, puis <b>Ajouter à l'écran d'accueil</b> (ou <b>Installer l'application</b>). Declic s'ouvre ensuite comme une appli.</p>
       <p class="muted" style="margin:0">Pour envoyer des photos ou des fichiers : « Envoyer au PC » sur l'accueil, ou les faire glisser dessus depuis un autre écran (écran partagé).</p>
     </div>
   </div>
   <div class="ios-only">
   <h2 class="first">Partager d'un geste</h2>
-  <p class="muted hint" style="margin-top:0">Trois raccourcis à créer une fois dans l'appli Raccourcis de l'iPhone (2 minutes chacun). Ensuite, plus besoin d'ouvrir Déclic : un partage, ou deux tapes au dos de l'iPhone.</p>
+  <p class="muted hint" style="margin-top:0">Trois raccourcis à créer une fois dans l'appli Raccourcis de l'iPhone (2 minutes chacun). Ensuite, plus besoin d'ouvrir Declic : un partage, ou deux tapes au dos de l'iPhone.</p>
 
   <details class="recipe card" open>
     <summary><span class="ricon" style="--c:#007aff"><svg class="i" aria-hidden="true"><use href="#i-share"/></svg></span><span><strong>Envoyer au PC</strong><small>Dans n'importe quelle appli : Partager › Envoyer au PC. Comme AirDrop.</small></span></summary>
@@ -928,7 +928,7 @@
     <div id="pushList"></div>
     <button class="act primary" id="pushOn" style="margin-top:12px;width:100%">Activer sur ce téléphone</button>
     <button class="act" id="pushTest" style="margin-top:8px;width:100%" hidden>Envoyer une notification de test</button>
-    <p class="muted" id="pushHow" style="margin:10px 0 0" hidden>Safari s'ouvre sur la page « Déclic Notifs » : l'ajouter à l'écran d'accueil (Partager › Sur l'écran d'accueil), l'ouvrir de là, puis toucher « Activer ». Son icône peut ensuite aller sur une page masquée de l'écran d'accueil.</p>
+    <p class="muted" id="pushHow" style="margin:10px 0 0" hidden>Safari s'ouvre sur la page « Declic Notifs » : l'ajouter à l'écran d'accueil (Partager › Sur l'écran d'accueil), l'ouvrir de là, puis toucher « Activer ». Son icône peut ensuite aller sur une page masquée de l'écran d'accueil.</p>
   </div>
 
   <h2>Raccourcis</h2>
@@ -964,7 +964,7 @@
       <p class="muted" id="wolWarn" style="margin-top:10px" hidden></p>
     </details>
   </div>
-  <p class="muted hint">Déclic {{VERSION}}</p>
+  <p class="muted hint">Declic {{VERSION}}</p>
 </section>
 </main>
 
@@ -1054,7 +1054,7 @@
     <div id="pcAdd">
       <button class="act withicon" id="pcSearch" style="width:100%"><svg class="i" aria-hidden="true"><use href="#i-add"/></svg>Ajouter un PC</button>
       <div id="peerBox" hidden>
-        <p class="muted" id="peerHint">Recherche des PC avec Déclic sur ce Wi-Fi…</p>
+        <p class="muted" id="peerHint">Recherche des PC avec Declic sur ce Wi-Fi…</p>
         <div class="card list pclist" id="peerList"></div>
       </div>
       <div id="pairBox" hidden>
@@ -1172,7 +1172,7 @@ let CUR = PCS.find((p) => p.id === store("declic.cur")) || HOME;
 const isHome = () => CUR === HOME;
 const apiURL = (p) => CUR.base + p;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
-// Déclic, la mascotte (mascot.js) : elle salue en tête de l'Accueil et dort
+// Declic, la mascotte (mascot.js) : elle salue en tête de l'Accueil et dort
 // dans les écrans vides. Immobile si le téléphone réduit les animations.
 const mascotEl = (opts) => (window.Mascot ? Mascot.create(opts) : null);
 function emptyNote(text) {
@@ -1991,7 +1991,7 @@ async function loadShortcuts() {
     drawKeys();
   } catch (e) {
     $("#dot").classList.remove("on");
-    grid.replaceChildren(emptyNote("PC injoignable. Vérifier que le téléphone est sur le même Wi-Fi et que Déclic tourne sur le PC (il est peut-être éteint ou en veille)."));
+    grid.replaceChildren(emptyNote("PC injoignable. Vérifier que le téléphone est sur le même Wi-Fi et que Declic tourne sur le PC (il est peut-être éteint ou en veille)."));
   }
 }
 
@@ -2049,7 +2049,7 @@ const wEmoji = (c) => (c === 0 ? "☀️" : c <= 2 ? "⛅" : c === 3 ? "☁️" 
 // Les « : » de la police à points tombent un peu bas : on les remonte.
 function setLcdTime(node, s) { node.replaceChildren(...String(s).split(/(:)/).filter(Boolean).map((p) => (p === ":" ? el("i", "colon", ":") : p))); }
 function makeSimpleWidget(kind, opts) {
-  if (kind.startsWith("p.")) { // widget d'une connexion : Déclic le dessine
+  if (kind.startsWith("p.")) { // widget d'une connexion : Declic le dessine
     const full = kind.slice(2);
     const w = wcard("wplug", "…");
     const v = el("div", "wbig", ""); const row = el("div", "wrow"); const sub = el("div", "wsub", "");
@@ -3278,7 +3278,7 @@ setupConnect();
 $("#powerBtn2").addEventListener("click", () => { haptic(); $("#powerVeil").hidden = false; });
 
 // ------------------------------------------------------------ partage (façon AirDrop)
-// Les PC Déclic du Wi-Fi en tuiles. Un PC relié reçoit directement (jeton) ;
+// Les PC Declic du Wi-Fi en tuiles. Un PC relié reçoit directement (jeton) ;
 // un autre PC demande l'accord, avec un code à comparer.
 const shareState = {};
 let sharePCs = [], shareTarget = null, shareTimer = 0;
@@ -3385,7 +3385,7 @@ async function shareSend(pc, files) {
 }
 
 // ------------------------------------------------------------ onglets
-const TAB_TITLES = { home: "Déclic", keys: "Raccourcis", share: "Partage", clip: "Presse-papier", setup: "Réglages" };
+const TAB_TITLES = { home: "Declic", keys: "Raccourcis", share: "Partage", clip: "Presse-papier", setup: "Réglages" };
 function showTab(name) {
   if (!TAB_TITLES[name]) name = "home";
   document.querySelectorAll("section.tab").forEach((t) => (t.hidden = t.dataset.tab !== name));
@@ -3475,7 +3475,7 @@ try { if (localStorage.getItem("declic.deck") === "1") setDeck(true, true); } ca
 
 
 // L'app de l'écran d'accueil reste ouverte en mémoire : après une mise à jour
-// de Déclic sur le PC, elle se recharge d'elle-même pour prendre la nouvelle page.
+// de Declic sur le PC, elle se recharge d'elle-même pour prendre la nouvelle page.
 async function checkVersion() {
   if (!isHome()) return; // la page vient du PC « maison »
   try {
@@ -3561,14 +3561,14 @@ $("#pcClose").addEventListener("click", () => { $("#pcVeil").hidden = true; pair
 let pairing = null;
 $("#pcSearch").addEventListener("click", async () => {
   $("#pcSearch").hidden = true; $("#peerBox").hidden = false;
-  $("#peerHint").textContent = "Recherche des PC avec Déclic sur ce Wi-Fi…";
+  $("#peerHint").textContent = "Recherche des PC avec Declic sur ce Wi-Fi…";
   const box = $("#peerList"); box.replaceChildren();
   let found = [];
   try {
     const r = await fetch("/api/peers", { headers: { "X-Token": HOME.token } });
     found = (await r.json()).filter((p) => p.pcId !== HOME.id && !PCS.some((q) => q.id === p.pcId));
   } catch (_) {}
-  $("#peerHint").textContent = found.length ? "Toucher le PC à ajouter :" : "Aucun autre PC trouvé. Ouvrir Déclic sur l'autre PC (même Wi-Fi), puis réessayer.";
+  $("#peerHint").textContent = found.length ? "Toucher le PC à ajouter :" : "Aucun autre PC trouvé. Ouvrir Declic sur l'autre PC (même Wi-Fi), puis réessayer.";
   if (!found.length) { $("#pcSearch").hidden = false; $("#pcSearch").lastChild.textContent = "Chercher à nouveau"; return; }
   for (const p of found) {
     const row = el("button", "pcrow"); row.type = "button";
@@ -3589,7 +3589,7 @@ async function pairWith(p) {
     const h = await hello(b, 2000);
     if (h && h.pcId === p.pcId) { base = b; break; }
   }
-  if (!base) { $("#pairLead").textContent = `« ${p.name} » ne répond pas. Vérifier que Déclic y est ouvert et que le pare-feu l'autorise (réseaux privés).`; return; }
+  if (!base) { $("#pairLead").textContent = `« ${p.name} » ne répond pas. Vérifier que Declic y est ouvert et que le pare-feu l'autorise (réseaux privés).`; return; }
   let req;
   try {
     const r = await fetch(base + "/pair", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ device: deviceName() }) });

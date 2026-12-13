@@ -157,7 +157,7 @@ func TestLauncherSearchKinds(t *testing.T) {
 	if it := firstOf(l.Search("github.com"), "web"); it == nil || it.target != "https://github.com" {
 		t.Fatalf("adresse : %+v", it)
 	}
-	// Raccourcis Déclic.
+	// Raccourcis Declic.
 	sc := app.store.List()[0]
 	if it := firstOf(l.Search(sc.Name), "shortcut"); it == nil || it.target != sc.ID {
 		t.Fatalf("raccourci %q introuvable", sc.Name)
@@ -218,7 +218,7 @@ func TestLauncherFilesAndActions(t *testing.T) {
 		t.Fatal("dossier introuvable")
 	}
 
-	// Un raccourci Déclic du clic droit sur les PDF apparaît dans les actions.
+	// Un raccourci Declic du clic droit sur les PDF apparaît dans les actions.
 	sc := app.store.List()[0]
 	sc.Menu = &FileMenu{Types: "pdf"}
 	if err := app.store.Put(sc); err != nil {

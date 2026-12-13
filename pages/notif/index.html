@@ -6,11 +6,11 @@
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Déclic Notifs">
+<meta name="apple-mobile-web-app-title" content="Declic Notifs">
 <meta name="theme-color" content="#ff6a13">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>Déclic Notifs</title>
+<title>Declic Notifs</title>
 <style>
   :root { --bg: #f2f2f7; --card: #fff; --ink: #1c1c1e; --muted: #6e6e73; --accent: #ff6a13; --line: #e5e5ea; }
   @media (prefers-color-scheme: dark) { :root { --bg: #000; --card: #1c1c1e; --ink: #f2f2f7; --muted: #98989d; --line: #2c2c2e; } }
@@ -40,11 +40,11 @@
 </style>
 </head>
 <body>
-<header><img src="icon-180.png" alt=""><div><h1>Déclic Notifs</h1><small id="pc"></small></div></header>
+<header><img src="icon-180.png" alt=""><div><h1>Declic Notifs</h1><small id="pc"></small></div></header>
 
 <div class="card" id="noLink" hidden>
-  <h2 data-t="nolink.t">Ouvrir depuis Déclic</h2>
-  <p data-t="nolink.p">Cette page s'ouvre depuis la télécommande Déclic : Réglages › Notifications › Activer.</p>
+  <h2 data-t="nolink.t">Ouvrir depuis Declic</h2>
+  <p data-t="nolink.p">Cette page s'ouvre depuis la télécommande Declic : Réglages › Notifications › Activer.</p>
 </div>
 
 <div class="card" id="install" hidden>
@@ -53,13 +53,13 @@
   <ol>
     <li data-t="install.1">Toucher Partager (le carré avec la flèche).</li>
     <li data-t="install.2">Choisir « Sur l'écran d'accueil », puis « Ajouter ».</li>
-    <li data-t="install.3">Ouvrir « Déclic Notifs » depuis l'écran d'accueil et toucher « Activer ».</li>
+    <li data-t="install.3">Ouvrir « Declic Notifs » depuis l'écran d'accueil et toucher « Activer ».</li>
   </ol>
 </div>
 
 <div class="card" id="enable" hidden>
   <h2 data-t="enable.t">Activer les notifications</h2>
-  <p data-t="enable.p">Le PC pourra prévenir ce téléphone : rappels, fichiers prêts, questions. Les messages sont chiffrés de bout en bout ; aucun compte, aucun serveur Déclic.</p>
+  <p data-t="enable.p">Le PC pourra prévenir ce téléphone : rappels, fichiers prêts, questions. Les messages sont chiffrés de bout en bout ; aucun compte, aucun serveur Declic.</p>
   <button id="go" data-t="enable.b">Activer</button>
   <p class="err" id="err" hidden></p>
 </div>
@@ -80,11 +80,11 @@
 "use strict";
 const EN = !/^fr/i.test(navigator.language || "fr");
 const TX = {
-  "nolink.t": "Open from Déclic", "nolink.p": "This page opens from the Déclic remote: Settings › Notifications › Turn on.",
+  "nolink.t": "Open from Declic", "nolink.p": "This page opens from the Declic remote: Settings › Notifications › Turn on.",
   "install.t": "Add to Home Screen", "install.p": "iPhone only allows notifications for an installed page:",
   "install.1": "Tap Share (the square with the arrow).", "install.2": "Choose “Add to Home Screen”, then “Add”.",
-  "install.3": "Open “Déclic Notifs” from the Home Screen and tap “Turn on”.",
-  "enable.t": "Turn on notifications", "enable.p": "The PC can then alert this phone: reminders, files ready, questions. Messages are end-to-end encrypted; no account, no Déclic server.",
+  "install.3": "Open “Declic Notifs” from the Home Screen and tap “Turn on”.",
+  "enable.t": "Turn on notifications", "enable.p": "The PC can then alert this phone: reminders, files ready, questions. Messages are end-to-end encrypted; no account, no Declic server.",
   "enable.b": "Turn on", "on.t": "Notifications on",
   "on.p": "To keep the Home Screen tidy, this icon can go on a hidden page: long-press the Home Screen › dots at the bottom › untick the page. Notifications keep coming.",
   "on.b": "Turn on again", "hist.t": "Latest notifications",
@@ -116,9 +116,9 @@ function unb64u(s) { const b = atob(s.replace(/-/g, "+").replace(/_/g, "/")); re
 async function subscribe() {
   $("#err").hidden = true;
   try {
-    if (!cfg) throw new Error(tr("Lien incomplet : rouvrir depuis la télécommande Déclic.", "Incomplete link: open it again from the Déclic remote."));
+    if (!cfg) throw new Error(tr("Lien incomplet : rouvrir depuis la télécommande Declic.", "Incomplete link: open it again from the Declic remote."));
     const perm = await Notification.requestPermission();
-    if (perm !== "granted") throw new Error(tr("Notifications refusées. Les autoriser dans Réglages › Notifications › Déclic Notifs.", "Notifications blocked. Allow them in Settings › Notifications › Déclic Notifs."));
+    if (perm !== "granted") throw new Error(tr("Notifications refusées. Les autoriser dans Réglages › Notifications › Declic Notifs.", "Notifications blocked. Allow them in Settings › Notifications › Declic Notifs."));
     const reg = await navigator.serviceWorker.register("sw.js");
     await navigator.serviceWorker.ready;
     const old = await reg.pushManager.getSubscription();
@@ -144,7 +144,7 @@ async function history() {
   for (const m of list) {
     const it = document.createElement("div"); it.className = "item";
     const t = document.createElement("time"); t.textContent = new Date(m.at).toLocaleString(EN ? "en" : "fr", { dateStyle: "short", timeStyle: "short" });
-    const s = document.createElement("strong"); s.textContent = m.title || "Déclic";
+    const s = document.createElement("strong"); s.textContent = m.title || "Declic";
     const p = document.createElement("span"); p.textContent = m.body || "";
     it.append(t, s, p);
     if (m.url && /^https?:\/\//.test(m.url)) {

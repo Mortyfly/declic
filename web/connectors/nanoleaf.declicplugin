@@ -1,5 +1,5 @@
 {
-  "id": "nanoleaf", "name": "Nanoleaf", "version": "1.0", "author": "Déclic",
+  "id": "nanoleaf", "name": "Nanoleaf", "version": "1.0", "author": "Declic",
   "description": "Panneaux Nanoleaf : allumer, luminosité, effets.",
   "glyph": "lightbulb", "color": "#3EB54A",
   "help": "Jeton : maintenir le bouton marche des panneaux 5 à 7 secondes (la lumière clignote), puis lancer l'étape « Obtenir un jeton (Nanoleaf) » dans les 30 secondes et coller le résultat dans « Jeton ».",

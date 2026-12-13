@@ -1,6 +1,6 @@
 //go:build ignore
 
-// Icônes de Déclic, tirées de la mascotte vue de face (grille FRONT de
+// Icônes de Declic, tirées de la mascotte vue de face (grille FRONT de
 // web/mascot.js, à garder en accord). Bibliothèque standard seulement.
 //
 //	go run tools/mascot/icons.go

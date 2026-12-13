@@ -1,5 +1,5 @@
 {
-  "id": "govee", "name": "Govee", "version": "1.0", "author": "Déclic",
+  "id": "govee", "name": "Govee", "version": "1.0", "author": "Declic",
   "description": "Lampes et rubans Govee, par la clé API Govee (en ligne).",
   "glyph": "lightbulb", "color": "#E31B23",
   "help": "Clé API : appli Govee › Profil › roue dentée › « Apply for API Key » (reçue par e-mail). Appareil et modèle : étape « Lister les appareils (Govee) », ou la liste proposée dans les champs.",

@@ -588,7 +588,7 @@ func (p *otherPlatform) Windows() []WindowInfo {
 	if p.Wins != nil {
 		return p.Wins
 	}
-	return []WindowInfo{{Title: "Sans titre - Bloc-notes", Process: "notepad.exe", Handle: 1}, {Title: "Déclic - GitHub - Navigateur", Process: "chrome.exe", Handle: 2}}
+	return []WindowInfo{{Title: "Sans titre - Bloc-notes", Process: "notepad.exe", Handle: 1}, {Title: "Declic - GitHub - Navigateur", Process: "chrome.exe", Handle: 2}}
 }
 
 func (p *otherPlatform) WindowPlace(process, op string, x, y, w, h int) error {

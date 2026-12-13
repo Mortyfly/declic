@@ -9,9 +9,9 @@ import (
 )
 
 // ---------------------------------------------------------------------------
-// « Retirer Déclic de ce PC » : ce que Déclic a posé dans Windows est retiré
+// « Retirer Declic de ce PC » : ce que Declic a posé dans Windows est retiré
 // (démarrage, Envoyer vers, menus clic droit, icônes, menu Démarrer), une
-// sauvegarde est faite, puis Déclic se ferme (relancé, il reposerait tout).
+// sauvegarde est faite, puis Declic se ferme (relancé, il reposerait tout).
 // Les données ne partent qu'à la demande, et seulement dans la corbeille.
 // Le fichier Declic.exe reste à supprimer à la main : son dossier s'ouvre.
 
@@ -36,7 +36,7 @@ func (a *App) hUninstallPC(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	plat.RemoveAppShortcut()
-	logf("retrait de Déclic de ce PC (données à la corbeille : %v), sauvegarde : %s", body.RemoveData, backup)
+	logf("retrait de Declic de ce PC (données à la corbeille : %v), sauvegarde : %s", body.RemoveData, backup)
 	writeJSON(w, 200, map[string]any{"backup": backup})
 	go func() {
 		time.Sleep(800 * time.Millisecond) // la réponse part d'abord
@@ -53,7 +53,7 @@ func (a *App) hUninstallPC(w http.ResponseWriter, r *http.Request) {
 	}()
 }
 
-// trashDataLater : « Declic.exe --trash-data <pid> » attend la fin de Déclic
+// trashDataLater : « Declic.exe --trash-data <pid> » attend la fin de Declic
 // (au plus 30 s), puis met son dossier de données à la corbeille.
 func trashDataLater(pid int) int {
 	dir := dataDir()

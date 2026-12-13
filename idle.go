@@ -8,9 +8,9 @@ import (
 )
 
 // ---------------------------------------------------------------------------
-// Au repos, Déclic rend sa mémoire : après quelques minutes sans raccourci ni
+// Au repos, Declic rend sa mémoire : après quelques minutes sans raccourci ni
 // fenêtre active, les caches inutilisés partent, la mémoire libérée par Go
-// retourne à Windows, et les pages que Déclic ne touche plus sortent de sa
+// retourne à Windows, et les pages que Declic ne touche plus sortent de sa
 // mémoire de travail (elles reviennent à la demande, sans rien perdre).
 
 var lastActivity atomic.Int64 // dernière activité (millisecondes Unix)

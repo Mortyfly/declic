@@ -9,8 +9,8 @@ import (
 )
 
 // ---------------------------------------------------------------------------
-// « Repartir de zéro » : sauvegarde d'abord, puis Déclic redevient comme au
-// premier lancement (raccourcis gardés si demandé). Ce que Déclic avait posé
+// « Repartir de zéro » : sauvegarde d'abord, puis Declic redevient comme au
+// premier lancement (raccourcis gardés si demandé). Ce que Declic avait posé
 // dans Windows est retiré : démarrage, Envoyer vers, menus clic droit, icônes.
 
 // Reset remplace réglages (et raccourcis si keep=false) par ceux d'origine.
@@ -51,7 +51,7 @@ func (a *App) backupData() (string, error) {
 			files = append(files, p)
 		}
 	}
-	dir := filepath.Join(plat.KnownFolder("documents"), "Déclic - sauvegardes")
+	dir := brandDir(plat.KnownFolder("documents"), "Declic - sauvegardes")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return "", err
 	}
@@ -67,7 +67,7 @@ func (a *App) hReset(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	old := a.store.Config()
-	// Ce que Déclic avait installé dans Windows.
+	// Ce que Declic avait installé dans Windows.
 	if old.Autostart {
 		_ = plat.SetAutostart(false)
 	}
@@ -100,5 +100,5 @@ func (a *App) hReset(w http.ResponseWriter, r *http.Request) {
 		a.bridge.Apply()
 	}
 	logf("réinitialisation (raccourcis gardés : %v), sauvegarde : %s", body.KeepShortcuts, backup)
-	writeJSON(w, 200, map[string]string{"backup": backup, "message": fmt.Sprintf("Déclic est reparti de zéro. Sauvegarde : %s", backup)})
+	writeJSON(w, 200, map[string]string{"backup": backup, "message": fmt.Sprintf("Declic est reparti de zéro. Sauvegarde : %s", backup)})
 }

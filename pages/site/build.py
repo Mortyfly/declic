@@ -1,4 +1,4 @@
-# Déclic — génère le site vitrine (FR + EN) dans un dossier.
+# Declic — génère le site vitrine (FR + EN) dans un dossier.
 # Usage : python build.py DOSSIER
 #   DOSSIER/index.html, DOSSIER/en/index.html, DOSSIER/assets/{site.css,site.js,mascot.js,fonts/}
 # Les images (assets/shots/fr|en/1..8.webp) et les vidéos (video/) vivent dans
@@ -7,7 +7,7 @@ import html, json, os, shutil, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mocks as MK
 # Nom affiché partout sur le site (une seule ligne à changer pour renommer).
-BRAND = "Déclic"
+BRAND = "Declic"
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
@@ -42,7 +42,7 @@ I = {  # petites icônes (trait)
 
 T = {
  "fr": {
-  "title": "Déclic : raccourcis, télécommande et automatisations pour Windows",
+  "title": "Declic : raccourcis, télécommande et automatisations pour Windows",
   "desc": "Le PC à portée de clic : raccourcis sans code, téléphone en télécommande façon Stream Deck, recherche au clavier, automatisations. Gratuit, libre, sans compte.",
   "nav": ["Fonctions", "Vidéo", "Installer", "Questions"], "navdl": "Télécharger", "other": "English",
   "eyebrow": "Bêta gratuite · Windows 10 & 11", "tryme": "Toucher une touche du téléphone : le PC répond.",
@@ -51,7 +51,7 @@ T = {
   "dl": "Télécharger pour Windows", "watch": "Voir la vidéo",
   "meta": [("free", "Gratuit et libre (GPL)"), ("phone", "iPhone, iPad, Android"), ("user", "Aucun compte"), ("lang", "Français · English")],
   "f1": ("Télécommande", "Rien à installer sur le tél."), "f2": "Recherche", "f2k": ["Ctrl", "Alt", "Espace"], "f3": ("Notification", "Rendu terminé ✓"),
-  "man": "L'iPhone a Raccourcis. Le PC, *jamais.* Jusqu'à *Déclic.*",
+  "man": "L'iPhone a Raccourcis. Le PC, *jamais.* Jusqu'à *Declic.*",
   "manafter": "Même idée : empiler des étapes, appuyer sur un bouton, et le PC fait le reste. En prime, le téléphone devient la télécommande du PC.",
   "storyk": "Ce que ça fait", "storyh": "Quatre super-pouvoirs.",
   "ch": [
@@ -77,7 +77,7 @@ T = {
   "pcs": ("Plusieurs PC", "Une seule télécommande pour tous les PC de la maison."),
   "mods": ("Rien d'imposé", "Chaque fonction s'active ou se coupe d'un geste.", [("Télécommande", 1), ("Automatisations", 1), ("Connexions", 0), ("Clic, la mascotte", 1)]),
   "priv": ("Vie privée, pour de vrai", "Raccourcis et réglages restent sur le PC. Le téléphone parle directement au PC, sur le réseau local.", ["compte à créer", "statistique envoyée", "traceur", "publicité"]),
-  "vk": "En 78 secondes", "vh": "Déclic en vidéo.", "vsub": "Le tour complet, du premier clic au téléphone.", "vlab": ("Présentation de Déclic", "1 min 18 · avec le son"),
+  "vk": "En 78 secondes", "vh": "Declic en vidéo.", "vsub": "Le tour complet, du premier clic au téléphone.", "vlab": ("Présentation de Declic", "1 min 18 · avec le son"),
   "stats": [(80, 0, "actions à combiner"), (150, 0, "modèles prêts à l'emploi"), (1, 9, "seul fichier .exe"), (0, 10, "compte à créer")],
   "ik": "Installer", "ih": "Prêt en deux minutes.",
   "steps": [
@@ -89,19 +89,19 @@ T = {
   "req": "Windows 10 ou 11 (64 bits). Téléphone : iPhone, iPad ou Android, sur le même Wi-Fi que le PC.",
   "fk": "Questions", "fh": "Bonnes questions.",
   "faq": [
-   ("C'est vraiment gratuit ?", "Oui. Pas d'abonnement, pas de pub, pas de compte. Déclic est un logiciel libre (licence GNU GPL v3) : le code est public sur GitHub."),
+   ("C'est vraiment gratuit ?", "Oui. Pas d'abonnement, pas de pub, pas de compte. Declic est un logiciel libre (licence GNU GPL v3) : le code est public sur GitHub."),
    ("Pourquoi Windows affiche un avertissement ?", "Le fichier n'est pas encore signé numériquement, et SmartScreen se méfie de tout ce qui est nouveau. Le code est public, chaque version est compilée par GitHub, et l'empreinte SHA-256 est publiée à côté de l'exe."),
    ("Faut-il installer une appli sur le téléphone ?", "Non. La télécommande s'ouvre dans le navigateur après avoir visé un QR code, et peut s'ajouter à l'écran d'accueil comme une appli."),
    ("Les données partent où ?", "Nulle part. Raccourcis et réglages restent sur le PC, et le téléphone se connecte directement au PC sur le réseau local. Seules les notifications choisies passent, chiffrées, par le service de notifications d'Apple ou de Google."),
-   ("Et sur Mac ou Linux ?", "Pas pour l'instant : Déclic est pensé pour Windows 10 et 11."),
+   ("Et sur Mac ou Linux ?", "Pas pour l'instant : Declic est pensé pour Windows 10 et 11."),
    ("Un bug, une idée ?", "Tout se passe sur GitHub, dans les Issues. C'est un projet perso en bêta : chaque retour fait avancer les choses."),
   ],
-  "fin": ["Prêt ?", '<span class="o">Déclic.</span>'], "finsub": "Gratuit, léger, sans compte. Un fichier, et le PC répond au doigt et à l'œil.", "src": "Code source",
-  "foot": "Déclic est un projet personnel de MortyFly : gratuit, en bêta et sans garantie. Les noms d'applis tierces appartiennent à leurs propriétaires.",
+  "fin": ["Prêt ?", '<span class="o">Declic.</span>'], "finsub": "Gratuit, léger, sans compte. Un fichier, et le PC répond au doigt et à l'œil.", "src": "Code source",
+  "foot": "Declic est un projet personnel de MortyFly : gratuit, en bêta et sans garantie. Les noms d'applis tierces appartiennent à leurs propriétaires.",
   "fl": [("Toutes les versions", REL), ("Code source", SRC), ("Signaler un bug", ISS), ("Confidentialité", PRIV), ("Licence GPL v3", LIC)],
  },
  "en": {
-  "title": "Déclic: shortcuts, phone remote and automations for Windows",
+  "title": "Declic: shortcuts, phone remote and automations for Windows",
   "desc": "Your PC, one click away: no-code shortcuts, your phone as a Stream Deck-style remote, keyboard search, automations. Free, open source, no account.",
   "nav": ["Features", "Video", "Install", "FAQ"], "navdl": "Download", "other": "Français",
   "eyebrow": "Free beta · Windows 10 & 11", "tryme": "Tap a key on the phone: the PC responds.",
@@ -110,7 +110,7 @@ T = {
   "dl": "Download for Windows", "watch": "Watch the video",
   "meta": [("free", "Free & open source (GPL)"), ("phone", "iPhone, iPad, Android"), ("user", "No account"), ("lang", "English · Français")],
   "f1": ("Remote", "Nothing to install on the phone"), "f2": "Search", "f2k": ["Ctrl", "Alt", "Space"], "f3": ("Notification", "Render done ✓"),
-  "man": "Your iPhone has Shortcuts. Your PC *never* did. Until *Déclic.*",
+  "man": "Your iPhone has Shortcuts. Your PC *never* did. Until *Declic.*",
   "manafter": "Same idea: stack a few steps, press a button, and the PC does the rest. Bonus: your phone becomes the PC's remote.",
   "storyk": "What it does", "storyh": "Four superpowers.",
   "ch": [
@@ -136,7 +136,7 @@ T = {
   "pcs": ("Several PCs", "One remote for every PC in the house."),
   "mods": ("Nothing forced on you", "Every feature turns on or off in one tap.", [("Remote", 1), ("Automations", 1), ("Connections", 0), ("Clic, the mascot", 1)]),
   "priv": ("Privacy, for real", "Shortcuts and settings stay on the PC. The phone talks straight to the PC over the local network.", ["accounts to create", "analytics sent", "trackers", "ads"]),
-  "vk": "In 78 seconds", "vh": "Déclic on video.", "vsub": "The full tour, from the first click to the phone.", "vlab": ("Déclic in action", "1 min 18 · sound on"),
+  "vk": "In 78 seconds", "vh": "Declic on video.", "vsub": "The full tour, from the first click to the phone.", "vlab": ("Declic in action", "1 min 18 · sound on"),
   "stats": [(80, 0, "actions to combine"), (150, 0, "ready-made templates"), (1, 9, "single .exe file"), (0, 10, "accounts to create")],
   "ik": "Install", "ih": "Ready in two minutes.",
   "steps": [
@@ -148,15 +148,15 @@ T = {
   "req": "Windows 10 or 11 (64-bit). Phone: iPhone, iPad or Android, on the same Wi-Fi as the PC.",
   "fk": "FAQ", "fh": "Good questions.",
   "faq": [
-   ("Is it really free?", "Yes. No subscription, no ads, no account. Déclic is free software (GNU GPL v3): the code is public on GitHub."),
+   ("Is it really free?", "Yes. No subscription, no ads, no account. Declic is free software (GNU GPL v3): the code is public on GitHub."),
    ("Why does Windows show a warning?", "The file isn't digitally signed yet, and SmartScreen distrusts anything new. The code is public, every version is built by GitHub, and the SHA-256 fingerprint is published next to the exe."),
    ("Do I need an app on my phone?", "No. The remote opens in the browser after scanning a QR code, and can be added to the home screen like an app."),
    ("Where does my data go?", "Nowhere. Shortcuts and settings stay on the PC, and the phone connects straight to the PC over the local network. Only the notifications you choose go through Apple's or Google's push service, encrypted."),
-   ("What about Mac or Linux?", "Not for now: Déclic is built for Windows 10 and 11."),
+   ("What about Mac or Linux?", "Not for now: Declic is built for Windows 10 and 11."),
    ("Found a bug, got an idea?", "It all happens on GitHub, in Issues. It's a personal project in beta: every bit of feedback moves it forward."),
   ],
-  "fin": ["Ready?", '<span class="o">Déclic.</span>'], "finsub": "Free, light, no account. One file, and your PC does as it's told.", "src": "Source code",
-  "foot": "Déclic is a personal project by MortyFly: free, in beta and without warranty. Third-party app names belong to their owners.",
+  "fin": ["Ready?", '<span class="o">Declic.</span>'], "finsub": "Free, light, no account. One file, and your PC does as it's told.", "src": "Source code",
+  "foot": "Declic is a personal project by MortyFly: free, in beta and without warranty. Third-party app names belong to their owners.",
   "fl": [("All releases", REL), ("Source code", SRC), ("Report a bug", ISS), ("Privacy (in French)", PRIV), ("GPL v3 license", LIC)],
  },
 }
@@ -193,7 +193,7 @@ def page(k):
       <div class="tags">{''.join(f'<span>{e(x)}</span>' for x in p[2])}</div></div><div class="pmock mock">{pmocks[i]}</div></div>''' for i, p in enumerate(t["pn"]))
     mrow = lambda items, rev: f'<div class="mrow{" rev" if rev else ""}">' + "".join(f"<span><i></i>{e(x)}</span>" for x in items * 2) + "</div>"
     nt = t["notif"]
-    toasts = "".join(f'<div class="toast"><div class="ap">{LOGO}</div><div><b>Déclic</b><small>{e(a)}</small></div><time>{e(b)}</time></div>' for a, b in nt[2])
+    toasts = "".join(f'<div class="toast"><div class="ap">{LOGO}</div><div><b>Declic</b><small>{e(a)}</small></div><time>{e(b)}</time></div>' for a, b in nt[2])
     mods = "".join(f'<div class="mod{" on" if on else ""}" role="switch" tabindex="0" aria-checked="{"true" if on else "false"}"{' data-k="clic"' if j == 3 else ''}><span>{e(n)}</span><span class="sw"></span></div>' for j, (n, on) in enumerate(t["mods"][2]))
     stats = "".join(f'<div class="stat" data-reveal style="--d:{i * .08}s"><b data-count="{n}" data-from="{f}">{f}</b><span>{e(x)}</span></div>' for i, (n, f, x) in enumerate(t["stats"]))
     steps = "".join(f'<div class="step" data-n="{i + 1}" data-reveal><h3>{e(a)}</h3><p>{b}</p></div>' for i, (a, b) in enumerate(t["steps"]))
@@ -223,7 +223,7 @@ def page(k):
 <body>
 {sprite}
 <header class="nav"><div class="wrap">
-  <a class="logo" href="#top" aria-label="Déclic">{LOGO}<span>Déclic</span></a>
+  <a class="logo" href="#top" aria-label="Declic">{LOGO}<span>Declic</span></a>
   <ul><li><a href="#features">{t["nav"][0]}</a></li><li><a href="#video">{t["nav"][1]}</a></li><li><a href="#install">{t["nav"][2]}</a></li><li><a href="#faq">{t["nav"][3]}</a></li></ul>
   <a class="lang" href="{other}?lang={'en' if k == 'fr' else 'fr'}" hreflang="{'en' if k == 'fr' else 'fr'}">{t["other"]}</a>
   <a class="btn main sm" href="{DL}" data-dl>{I["dl"]}<span>{t["navdl"]}</span></a>
@@ -325,7 +325,7 @@ def page(k):
 </main>
 
 <footer><div class="wrap">
-  <div><a class="logo" href="#top">{LOGO}<span>Déclic</span></a><p>{e(t["foot"])}</p></div>
+  <div><a class="logo" href="#top">{LOGO}<span>Declic</span></a><p>{e(t["foot"])}</p></div>
   <nav>{''.join(f'<a href="{u}">{e(x)}</a>' for x, u in t["fl"])}</nav>
 </div></footer>
 
@@ -350,7 +350,7 @@ def main(out):
     os.makedirs(os.path.join(out, "en"), exist_ok=True)
     a = os.path.join(out, "assets", "fonts"); os.makedirs(a, exist_ok=True)
     for k, p in (("fr", "index.html"), ("en", os.path.join("en", "index.html"))):
-        with open(os.path.join(out, p), "w", encoding="utf-8", newline="\n") as f: f.write(bust(page(k).replace("Déclic", BRAND)))
+        with open(os.path.join(out, p), "w", encoding="utf-8", newline="\n") as f: f.write(bust(page(k).replace("Declic", BRAND)))
     for n in ("site.css", "site.js", "ui.css", "ui.js"): shutil.copy(os.path.join(HERE, n), os.path.join(out, "assets", n))
     shutil.copy(os.path.join(ROOT, "web", "mascot.js"), os.path.join(out, "assets", "mascot.js"))
     for n in ("barlow-400", "barlow-500", "barlow-600", "barlow-condensed-600", "barlow-condensed-700", "doto"):

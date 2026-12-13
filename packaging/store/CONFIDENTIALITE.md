@@ -1,11 +1,11 @@
-# Déclic — Politique de confidentialité
+# Declic — Politique de confidentialité
 
 *Dernière mise à jour : 12 décembre 2026. Éditeur : MortyFly.*
 
-Déclic est une application Windows de raccourcis, avec une télécommande pour
+Declic est une application Windows de raccourcis, avec une télécommande pour
 le téléphone. Elle fonctionne sur l'ordinateur de la personne qui l'utilise.
 
-## Ce que Déclic ne fait pas
+## Ce que Declic ne fait pas
 
 - Aucun compte, aucune inscription.
 - Aucune donnée personnelle envoyée à l'éditeur : pas de statistiques
@@ -16,7 +16,7 @@ le téléphone. Elle fonctionne sur l'ordinateur de la personne qui l'utilise.
 
 Raccourcis, réglages, historique du presse-papier (si activé), index de la
 recherche de fichiers et journal de diagnostic sont enregistrés localement,
-dans le dossier des données de Déclic. Ils peuvent être supprimés à tout
+dans le dossier des données de Declic. Ils peuvent être supprimés à tout
 moment (Réglages › Réinitialiser, ou désinstallation).
 
 ## Réseau
@@ -27,7 +27,7 @@ moment (Réglages › Réinitialiser, ou désinstallation).
 - **Notifications vers le téléphone** (si activées) : l'ordinateur chiffre
   chaque notification pour le téléphone, puis la remet au service de
   notifications du téléphone (Apple, Google ou Mozilla), qui l'achemine sans
-  pouvoir la lire. La page « Déclic Notifs » qui sert à les activer est une
+  pouvoir la lire. La page « Declic Notifs » qui sert à les activer est une
   page fixe hébergée sur GitHub Pages : elle ne collecte rien, et
   l'abonnement du téléphone est renvoyé à l'ordinateur par le Wi-Fi. Les
   dernières notifications restent sur le téléphone.

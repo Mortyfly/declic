@@ -61,7 +61,7 @@ func newPhone(t *testing.T, endpoint string) (*ecdh.PrivateKey, []byte, PushSub)
 
 func TestPushEncryptRoundTrip(t *testing.T) {
 	ua, auth, sub := newPhone(t, "https://push.example/x")
-	msg := []byte(`{"title":"Déclic","body":"Bonjour 👋"}`)
+	msg := []byte(`{"title":"Declic","body":"Bonjour 👋"}`)
 	body, err := pushEncrypt(sub, msg)
 	if err != nil {
 		t.Fatal(err)

@@ -1,4 +1,4 @@
-/* Écrans de Déclic recréés en HTML (télécommande, éditeur, recherche…),
+/* Écrans de Declic recréés en HTML (télécommande, éditeur, recherche…),
    à taille réelle pour rester lisibles. Préfixe : ui- */
 .ui { --u-bg: #1c1b19; --u-pan: #262523; --u-pan2: #2e2d2a; --u-tile: #3a3835; --u-tile2: #34322f; --u-line: rgba(255, 255, 255, .07);
   --u-ink: #eceae6; --u-mut: #a19d96; --u-dim: #6d6963; --u-o: #ff6a13; --u-g: #3ccf6e; --u-r: #ff4d4d; --u-b: #3d8bff; --u-p: #a46cff; --u-y: #ffb020;

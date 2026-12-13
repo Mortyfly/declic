@@ -6,13 +6,13 @@
 function startupCard(cfg) {
   if (S.data.store) return h("div", { class: "card panel", id: "set-startup" },
     h("h2", {}, "Démarrage"),
-    h("p", { class: "help" }, "Déclic se lance discrètement à l'ouverture de session (près de l'horloge). Windows gère ce réglage : Paramètres › Applications › Démarrage."),
+    h("p", { class: "help" }, "Declic se lance discrètement à l'ouverture de session (près de l'horloge). Windows gère ce réglage : Paramètres › Applications › Démarrage."),
     h("div", {}, h("button", { class: "btn", onclick: () => api("POST", "/api/open-url", { url: "ms-settings:startupapps" }) }, "Ouvrir les applis de démarrage")),
-    h("p", { class: "help" }, "Indispensable pour les raccourcis clavier, le pont téléphone et les icônes Windows. Fermer cette fenêtre ne quitte pas Déclic : il reste près de l'horloge. Pour le quitter, clic droit sur son icône, puis « Quitter Déclic »."));
+    h("p", { class: "help" }, "Indispensable pour les raccourcis clavier, le pont téléphone et les icônes Windows. Fermer cette fenêtre ne quitte pas Declic : il reste près de l'horloge. Pour le quitter, clic droit sur son icône, puis « Quitter Declic »."));
   return h("div", { class: "card panel", id: "set-startup" },
     h("h2", {}, "Démarrage"),
-    toggle("Lancer Déclic à l'ouverture de session (discrètement, dans la zone de notification)", cfg.autostart, (v) => saveConfig({ autostart: v })),
-    h("p", { class: "help" }, "Indispensable pour les raccourcis clavier, le pont téléphone et les icônes Windows. Fermer cette fenêtre ne quitte pas Déclic : il reste près de l'horloge. Pour le quitter, clic droit sur son icône, puis « Quitter Déclic »."));
+    toggle("Lancer Declic à l'ouverture de session (discrètement, dans la zone de notification)", cfg.autostart, (v) => saveConfig({ autostart: v })),
+    h("p", { class: "help" }, "Indispensable pour les raccourcis clavier, le pont téléphone et les icônes Windows. Fermer cette fenêtre ne quitte pas Declic : il reste près de l'horloge. Pour le quitter, clic droit sur son icône, puis « Quitter Declic »."));
 }
 
 function networkCard(cfg) {
@@ -46,13 +46,13 @@ function versionsCard() {
     card.hidden = false;
     const newer = r.storeTime && (!r.ownTime || r.storeTime > r.ownTime + 60000);
     card.append(h("h2", {}, "Version Microsoft Store"),
-      h("p", { class: "help" }, "La version Microsoft Store de Déclic est aussi installée sur ce PC. N'en lancer qu'une à la fois ; pour passer de l'une à l'autre sans rien perdre :"),
+      h("p", { class: "help" }, "La version Microsoft Store de Declic est aussi installée sur ce PC. N'en lancer qu'une à la fois ; pour passer de l'une à l'autre sans rien perdre :"),
       h("dl", { class: "kv" }, h("dt", {}, "Cette version"), h("dd", {}, when(r.ownTime)), h("dt", {}, "Version Store"), h("dd", {}, when(r.storeTime))),
       newer ? h("p", { class: "warn" }, "Les raccourcis de la version Store sont plus récents.") : null,
       h("div", { class: "toolbar" },
         r.storeTime ? h("button", { class: "btn" + (newer ? " primary" : ""), onclick: async () => {
-          if (!confirm("Remplacer les raccourcis et réglages de cette version par ceux de la version Store ? Une sauvegarde est faite avant ; Déclic redémarre.")) return;
-          try { await api("POST", "/api/store-sync/take"); toast("Reprise en cours : Déclic redémarre…"); } catch (e) { toast(e.message, true); }
+          if (!confirm("Remplacer les raccourcis et réglages de cette version par ceux de la version Store ? Une sauvegarde est faite avant ; Declic redémarre.")) return;
+          try { await api("POST", "/api/store-sync/take"); toast("Reprise en cours : Declic redémarre…"); } catch (e) { toast(e.message, true); }
         } }, "Reprendre les données de la version Store") : null,
         h("button", { class: "btn", onclick: async () => {
           if (!confirm("Copier les raccourcis et réglages de cette version vers la version Store ? Ce que la version Store avait est sauvegardé avant. Fermer la version Store si elle est ouverte.")) return;
@@ -77,12 +77,12 @@ function aboutCard() {
   const repo = S.data.updateRepo;
   return h("div", { class: "card panel", id: "set-about" },
     h("h2", {}, "À propos"),
-    h("p", { class: "help" }, `Déclic ${S.data.version}`),
+    h("p", { class: "help" }, `Declic ${S.data.version}`),
     h("p", { class: "help", translate: "no" }, S.data.exePath || ""),
-    repo ? h("p", { class: "help" }, "Déclic est un projet personnel, gratuit et en bêta, fourni sans garantie. Un bug, une idée : les signaler sur GitHub.") : "",
+    repo ? h("p", { class: "help" }, "Declic est un projet personnel, gratuit et en bêta, fourni sans garantie. Un bug, une idée : les signaler sur GitHub.") : "",
     h("div", { class: "toolbar" },
       repo ? h("button", { class: "btn", onclick: () => open(`https://github.com/${repo}/issues`) }, "Signaler un bug ou proposer une idée") : "",
-      S.data.supportUrl ? h("button", { class: "btn", onclick: () => open(S.data.supportUrl) }, "Soutenir Déclic (don)") : ""));
+      S.data.supportUrl ? h("button", { class: "btn", onclick: () => open(S.data.supportUrl) }, "Soutenir Declic (don)") : ""));
 }
 
 function storeUpdateCard() {
@@ -106,7 +106,7 @@ const SETTINGS_CATS = [
     cards: (cfg) => appearanceCards(cfg) },
   { id: "general", icon: "", title: "Général", desc: "Langue, démarrage avec Windows, notifications",
     cards: (cfg) => [langCard(cfg), startupCard(cfg), notifCard(cfg)] },
-  { id: "keyboard", icon: "", title: "Clavier et clic droit", desc: "Menu du texte sélectionné, entrées Déclic du clic droit",
+  { id: "keyboard", icon: "", title: "Clavier et clic droit", desc: "Menu du texte sélectionné, entrées Declic du clic droit",
     cards: (cfg) => [selectionCard(cfg), S.data.store ? null : explorerCard(), linkCard("Recherche et abréviations", "Le raccourci de la recherche et la touche Windows sont dans la page Recherche ; les abréviations ont leur propre page.", [["Recherche", "search"], ["Abréviations", "abbrevs"]])] },
   { id: "backup", icon: "", title: "Sauvegarde et partage", desc: "Exporter, importer, dossier des données, corbeille",
     cards: () => [shareCard(), trashCard(), dataCard(), versionsCard()] },
@@ -114,7 +114,7 @@ const SETTINGS_CATS = [
     cards: () => [S.data.store ? storeUpdateCard() : S.data.updateRepo ? updateCard() : noUpdateCard()] },
   { id: "diagnostic", icon: "", title: "Diagnostic", desc: "Dernières exécutions, automatismes actifs, signaler un problème",
     cards: () => [runsCard(), activeAutomations(), reportCard()], after: () => loadRuns() },
-  { id: "advanced", icon: "", title: "Avancé", desc: "Port réseau, repartir de zéro, réinitialiser, retirer Déclic",
+  { id: "advanced", icon: "", title: "Avancé", desc: "Port réseau, repartir de zéro, réinitialiser, retirer Declic",
     cards: (cfg) => [networkCard(cfg), devCard(cfg), resetCard(), uninstallCard(), aboutCard()] },
 ];
 
@@ -202,9 +202,9 @@ function renderSettings() {
     h("h1", {}, "Réglages"), q,
     h("nav", { class: "set-nav", "aria-label": "Catégories de réglages" },
       SETTINGS_CATS.map((c) => catBtn(c.icon, c.title, c.desc, c === cat, () => switchTab("settings", c.id))),
-      h("div", { class: "set-sep" }, "Ailleurs dans Déclic"),
+      h("div", { class: "set-sep" }, "Ailleurs dans Declic"),
       SETTINGS_LINKS.map((l) => catBtn(l.icon, l.title, l.desc, false, () => switchTab(l.tab)))),
-    h("p", { class: "help set-version" }, `Déclic ${S.data.version}`));
+    h("p", { class: "help set-version" }, `Declic ${S.data.version}`));
   q.addEventListener("input", () => {
     const words = foldText(q.value).split(/\s+/).filter(Boolean);
     results.hidden = !words.length; body.hidden = !!words.length;
@@ -217,7 +217,7 @@ function renderSettings() {
     const inTitle = ([, , title]) => words.every((w) => (foldText(window.t ? t(title) : title) + " " + foldText(title)).split(/[^a-z0-9]+/).some((x) => x.startsWith(w)));
     hits.sort((a, b) => inTitle(b) - inTitle(a));
     results.replaceChildren(h("h2", { class: "set-title" }, "Réglages trouvés"), ...(hits.length ? hits.map(([c, id, title]) => {
-      const where = c.startsWith("@") ? (SETTINGS_LINKS.find((l) => l.tab === c.slice(1)) || { title: "Déclic" }).title : SETTINGS_CATS.find((x) => x.id === c).title;
+      const where = c.startsWith("@") ? (SETTINGS_LINKS.find((l) => l.tab === c.slice(1)) || { title: "Declic" }).title : SETTINGS_CATS.find((x) => x.id === c).title;
       return catRow("", title, where, () => openSetting(c, id));
     }) : [h("p", { class: "help" }, "Aucun réglage ne correspond.")]));
   });
@@ -260,7 +260,7 @@ function renderSearchTab() {
     h("div", {}, h("h1", {}, "Recherche"),
       h("p", { class: "lead" }, "Une fenêtre qui s'ouvre par-dessus tout, de n'importe où.",
         pk ? [" ", h("kbd", {}, prettyKey(pk)), cfg.launcherWinKey ? [" ou ", h("kbd", {}, "Win")] : null, " l'ouvre."] : null,
-        " Sans rien taper : les pages de raccourcis. En tapant : applis, fichiers, raccourcis Déclic, réglages de Windows, calculs, conversions, presse-papier, web.")),
+        " Sans rien taper : les pages de raccourcis. En tapant : applis, fichiers, raccourcis Declic, réglages de Windows, calculs, conversions, presse-papier, web.")),
     h("div", { class: "card panel" },
       h("h2", {}, "Essayer"),
       q, out,
@@ -309,7 +309,7 @@ const WHATS_NEW = [
   { v: "0.13.0", icon: "", title: "Accueil et Recherche", text: "Le Lanceur s'appelle désormais Accueil, et le mini-lanceur, Recherche. Les deux ont leur place dans le menu de gauche.", go: () => switchTab("search") },
   { v: "0.12.1", icon: "", title: "Recherche sur tous les disques", text: "Cocher D:, un disque externe ou une clé USB : la recherche trouve aussi leurs fichiers.", go: () => openSetting("@search", "set-search-files") },
   { v: "0.12.0", icon: "", title: "Une recherche façon Spotlight", text: "Ctrl+Alt+Espace : applis, fichiers, réglages de Windows, calculs, web. Clic droit sur un résultat : le vrai menu de Windows. En option, la touche Windows seule l'ouvre.", go: () => api("POST", "/api/palette").catch(() => {}) },
-  { v: "0.11.0", icon: "", title: "Déclic en anglais", text: "Déclic suit la langue de Windows. Réglages › Général › Langue pour choisir.", go: () => openSetting("general", "set-lang") },
+  { v: "0.11.0", icon: "", title: "Declic en anglais", text: "Declic suit la langue de Windows. Réglages › Général › Langue pour choisir.", go: () => openSetting("general", "set-lang") },
 ];
 
 function cmpVer(a, b) {
@@ -325,7 +325,7 @@ function openWhatsNew() {
   const items = WHATS_NEW.filter((x) => cmpVer(x.v, seen) > 0 && cmpVer(x.v, cur) <= 0).slice(0, 4);
   if (!items.length) { markSeen(); return; }
   openDialog(h("div", { class: "dlg whatsnew" },
-    h("div", { class: "wn-head" }, mascot({ size: 44, greet: ["hop", "wink"] }), h("h2", {}, `Quoi de neuf dans Déclic ${cur}`)),
+    h("div", { class: "wn-head" }, mascot({ size: 44, greet: ["hop", "wink"] }), h("h2", {}, `Quoi de neuf dans Declic ${cur}`)),
     h("ul", { class: "wn-list" }, items.map((it) => h("li", {},
       h("span", { class: "ico", "aria-hidden": "true" }, it.icon),
       h("div", { class: "meta" }, h("strong", {}, it.title), h("span", {}, it.text)),

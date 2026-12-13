@@ -1,5 +1,5 @@
 {
-  "id": "homeassistant", "name": "Home Assistant", "version": "1.0", "author": "Déclic",
+  "id": "homeassistant", "name": "Home Assistant", "version": "1.0", "author": "Declic",
   "description": "Lumières, prises, scènes et scripts de la maison.",
   "glyph": "home", "color": "#18BCF2",
   "help": "Dans Home Assistant : Profil › Sécurité › Jetons d'accès longue durée › Créer un jeton, puis le coller ici.",

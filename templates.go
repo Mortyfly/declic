@@ -44,7 +44,7 @@ func stateTpl(key, name, glyph, color, source, desc string) Template {
 }
 
 // À faire avant un modèle OBS.
-const obsSetup = "Activer OBS Studio dans la page Connexions de Déclic."
+const obsSetup = "Activer OBS Studio dans la page Connexions de Declic."
 
 func pm(kv ...string) map[string]string {
 	m := map[string]string{}
@@ -65,7 +65,7 @@ var templates = []Template{
 	stateTpl("state-media", "Lecture / pause", "play", "#FF2D55", "media", "Lecture ou pause de la musique ou de la vidéo en cours ; la touche montre ce qui se passe."),
 	stateTpl("state-theme", "Mode sombre", "moon", "#3A3A3C", "theme", "Passe Windows en mode sombre ou clair."),
 	{Key: "state-mode", Category: tplStates, Name: "Mode travail / jeu", Glyph: "game", Color: "#AF52DE",
-		Description: "Un bouton à deux états retenus par Déclic : chacun lance ses propres étapes (ici le mode d'alimentation et une notification). À adapter librement.",
+		Description: "Un bouton à deux états retenus par Declic : chacun lance ses propres étapes (ici le mode d'alimentation et une notification). À adapter librement.",
 		Shortcut: Shortcut{InTray: true, Remote: true, States: &StateButton{States: []BtnState{
 			{ID: "travail", Name: "Travail", Glyph: "document", Color: "#007AFF"},
 			{ID: "jeu", Name: "Jeu", Glyph: "game", Color: "#AF52DE"}}},
@@ -191,7 +191,7 @@ var templates = []Template{
 		Description: "Sélectionner une zone de l'écran : la capture part dans le salon Discord choisi.",
 		Setup:       "Dans Connexions › Discord, coller l'URL du webhook du salon.",
 		Shortcut: Shortcut{InTray: true, Remote: true, Actions: []Action{
-			A("screenshot", "mode", "zone", "folder", "{{images}}\\Captures Déclic"),
+			A("screenshot", "mode", "zone", "folder", "{{images}}\\Captures Declic"),
 			A("discord.file", "path", "{{résultat}}"),
 		}}},
 	{Key: "obs-clip", Category: tplOBS, Name: "Clip sur le téléphone", Glyph: "save", Color: "#302E31", Phone: true,
@@ -278,12 +278,12 @@ var templates = []Template{
 			A("qr_show", "what", "file", "path", "{{entrée}}", "minutes", "30"),
 		}}},
 	{Key: "lan-send", Category: tplMenu, Name: "Partager sur le réseau", Glyph: "upload", Color: "#007AFF",
-		Description: "Clic droit sur un ou plusieurs fichiers : ils partent vers un autre PC Déclic du même réseau (un collègue, un autre PC de la maison), qui accepte d'un clic. Ou un QR code pour un téléphone.",
+		Description: "Clic droit sur un ou plusieurs fichiers : ils partent vers un autre PC Declic du même réseau (un collègue, un autre PC de la maison), qui accepte d'un clic. Ou un QR code pour un téléphone.",
 		Shortcut: Shortcut{Menu: &FileMenu{Types: "all", Batch: true}, Actions: []Action{
 			A("lan_share", "path", "{{entrée}}"),
 		}}},
 	{Key: "lan-receive", Category: tplPhone, Name: "Recevoir des fichiers", Glyph: "download", Color: "#34C759",
-		Description: "Affiche un QR code : un téléphone ou un PC du même réseau, même sans Déclic, ouvre la page d'envoi et choisit ses fichiers. Rien n'arrive sans accord sur ce PC.",
+		Description: "Affiche un QR code : un téléphone ou un PC du même réseau, même sans Declic, ouvre la page d'envoi et choisit ses fichiers. Rien n'arrive sans accord sur ce PC.",
 		Shortcut: Shortcut{InTray: true, Actions: []Action{
 			A("lan_share", "path", ""),
 		}}},
@@ -512,9 +512,9 @@ var templates = []Template{
 			A("open", "target", "https://www.google.com/search?q={{résultat}}"),
 		}}},
 	{Key: "screenshot", Category: tplEssentials, Name: "Capture d'écran", Glyph: "camera", Color: "#AF52DE",
-		Description: "Capture tout l'écran, l'enregistre dans Images › Captures Déclic et la copie, prête à coller.",
+		Description: "Capture tout l'écran, l'enregistre dans Images › Captures Declic et la copie, prête à coller.",
 		Shortcut: Shortcut{InTray: true, Actions: []Action{
-			A("screenshot", "mode", "full", "folder", "{{images}}\\Captures Déclic", "copy", "true"),
+			A("screenshot", "mode", "full", "folder", "{{images}}\\Captures Declic", "copy", "true"),
 			A("notify", "title", "Capture enregistrée", "message", "Copiée dans le presse-papier."),
 		}}},
 	{Key: "clip-png", Category: tplEssentials, Name: "Image copiée → PNG", Glyph: "camera", Color: "#34C759",
@@ -534,7 +534,7 @@ var templates = []Template{
 			A("notify", "title", "Images allégées", "message", "Prêtes à coller (Ctrl+V)."),
 		}}},
 	{Key: "clip-save", Category: tplEssentials, Name: "Enregistrer l'image copiée", Glyph: "save", Color: "#5856D6",
-		Description: "Enregistre l'image du presse-papier en fichier PNG dans Images › Presse-papier Déclic et l'affiche dans l'Explorateur.",
+		Description: "Enregistre l'image du presse-papier en fichier PNG dans Images › Presse-papier Declic et l'affiche dans l'Explorateur.",
 		Shortcut: Shortcut{InTray: true, Actions: []Action{
 			A("clipboard_files", "what", "image"),
 			A("reveal", "path", "{{résultat}}"),
@@ -546,10 +546,10 @@ var templates = []Template{
 			A("notify", "title", "Téléchargements", "message", "{{résultat}}"),
 		}}},
 	{Key: "note", Category: tplEssentials, Name: "Note rapide", Glyph: "edit", Color: "#FFCC00",
-		Description: "Note une idée, datée, dans Documents › Notes Déclic.txt. Depuis le téléphone, le texte envoyé est noté directement.",
+		Description: "Note une idée, datée, dans Documents › Notes Declic.txt. Depuis le téléphone, le texte envoyé est noté directement.",
 		Shortcut: Shortcut{InTray: true, Remote: true, Actions: []Action{
 			A("ask", "prompt", "Note :"),
-			A("file_append", "path", "{{documents}}\\Notes Déclic.txt", "text", "{{date}} {{heure}} — {{résultat}}", "mode", "append"),
+			A("file_append", "path", "{{documents}}\\Notes Declic.txt", "text", "{{date}} {{heure}} — {{résultat}}", "mode", "append"),
 			A("notify", "title", "Note ajoutée", "message", "{{résultat}}"),
 		}}},
 	{Key: "timer", Category: tplEssentials, Name: "Minuteur", Glyph: "recent", Color: "#FF3B30",
@@ -600,7 +600,7 @@ var templates = []Template{
 		Description: "Sélectionner une zone de l'écran : l'image arrive sur le téléphone, prête à coller dans Messages ou à enregistrer.",
 		Setup:       "Sur l'iPhone, le raccourci « Coller depuis le PC » récupère l'image, ou bien la télécommande, rubrique Reçu du PC. Avec ntfy, elle arrive aussi en notification.",
 		Shortcut: Shortcut{InTray: true, Actions: []Action{
-			A("screenshot", "mode", "zone", "folder", "{{images}}\\Captures Déclic"),
+			A("screenshot", "mode", "zone", "folder", "{{images}}\\Captures Declic"),
 			A("send_iphone", "what", "file", "path", "{{résultat}}", "notify", "true"),
 		}}},
 	{Key: "clip-phone", Category: tplPhone, Phone: true, Name: "Presse-papier → téléphone", Glyph: "send", Color: "#30B0C7",

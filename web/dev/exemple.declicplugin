@@ -2,7 +2,7 @@
   "id": "exemple-wled",
   "name": "Ruban LED (exemple)",
   "version": "1.0",
-  "author": "Déclic",
+  "author": "Declic",
   "description": "Exemple de connexion « web » : allume, éteint et colore un ruban WLED.",
   "glyph": "bolt",
   "color": "#FF9500",

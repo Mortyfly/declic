@@ -1,4 +1,4 @@
-// Déclic — vie des écrans recréés (ui.css) : télécommande qui répond, éditeur
+// Declic — vie des écrans recréés (ui.css) : télécommande qui répond, éditeur
 // qui s'exécute, recherche qui se tape, fichiers qui volent, etc.
 (() => {
   "use strict";
@@ -276,7 +276,8 @@
       inner.style.scale = "1";
       const mode = box.dataset.fit;
       const maxH = mode === "box" ? box.clientHeight : mode === "vh" ? (innerWidth <= 1020 ? 99999 : innerHeight - 150) : (Number(mode) || 99999);
-      const k = Math.min(1, box.clientWidth / inner.offsetWidth, maxH / inner.offsetHeight);
+      // Dans un cadre, on peut grossir un peu un petit écran (téléphone) pour la lisibilité.
+      const k = Math.min(mode === "box" ? 1.15 : 1, box.clientWidth / inner.offsetWidth, maxH / inner.offsetHeight);
       inner.style.scale = String(k);
       if (mode !== "box") box.style.height = inner.offsetHeight * k + "px";
     });

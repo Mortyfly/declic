@@ -214,7 +214,7 @@ func TestNewActions(t *testing.T) {
 	if string(b) != "ligne 1 texte reconnu\r\nligne 2" {
 		t.Fatalf("fichier %q", b)
 	}
-	shots, _ := filepath.Glob(filepath.Join(tmp, "Captures Déclic", "Capture *.png"))
+	shots, _ := filepath.Glob(filepath.Join(tmp, "Captures Declic", "Capture *.png"))
 	if len(shots) != 1 {
 		t.Fatalf("captures : %v", shots)
 	}

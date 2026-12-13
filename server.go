@@ -688,9 +688,9 @@ func exeWarning(exe string) string {
 	tmp := strings.ToLower(os.TempDir())
 	switch {
 	case tmp != "" && strings.HasPrefix(low, tmp):
-		return "Déclic tourne depuis un dossier temporaire (sans doute directement depuis le .zip). Extraire Declic.exe dans un vrai dossier, le relancer, puis recréer les icônes."
+		return "Declic tourne depuis un dossier temporaire (sans doute directement depuis le .zip). Extraire Declic.exe dans un vrai dossier, le relancer, puis recréer les icônes."
 	case strings.Contains(low, `\downloads\`) || strings.Contains(low, `\téléchargements\`):
-		return "Déclic tourne depuis le dossier Téléchargements. Si le rangement automatique est actif ou si le fichier est déplacé, les icônes ne marcheront plus : mieux vaut ranger Declic.exe dans un dossier fixe (ex. Documents\\Declic) et recréer les icônes."
+		return "Declic tourne depuis le dossier Téléchargements. Si le rangement automatique est actif ou si le fichier est déplacé, les icônes ne marcheront plus : mieux vaut ranger Declic.exe dans un dossier fixe (ex. Documents\\Declic) et recréer les icônes."
 	}
 	return ""
 }
@@ -1325,7 +1325,7 @@ func (b *Bridge) routes() http.Handler {
 		}
 		w.Header().Set("Content-Type", "application/manifest+json")
 		writeJSONBody(w, map[string]any{
-			"name": "Déclic", "short_name": "Déclic", "start_url": "/k/" + tok + "/", "scope": "/",
+			"name": "Declic", "short_name": "Declic", "start_url": "/k/" + tok + "/", "scope": "/",
 			"display": "standalone", "background_color": "#000000", "theme_color": "#000000",
 			"icons": []map[string]string{{"src": "/icon.png?v=2", "sizes": "180x180", "type": "image/png", "purpose": "any"}},
 		})
@@ -1333,7 +1333,7 @@ func (b *Bridge) routes() http.Handler {
 	mux.HandleFunc("GET /r/{token}", func(w http.ResponseWriter, r *http.Request) {
 		if !eq(r.PathValue("token"), b.app.store.Config().Token) {
 			time.Sleep(400 * time.Millisecond)
-			http.Error(w, "Lien invalide ou expiré. Rescanner le QR code dans Déclic.", http.StatusForbidden)
+			http.Error(w, "Lien invalide ou expiré. Rescanner le QR code dans Declic.", http.StatusForbidden)
 			return
 		}
 		b.event(r, "remote", "")
@@ -1366,7 +1366,7 @@ func (b *Bridge) routes() http.Handler {
 		}
 		writeJSON(w, 200, map[string]bool{"ok": true})
 	})
-	// Autres PC avec Déclic sur le même réseau (sans leur jeton).
+	// Autres PC avec Declic sur le même réseau (sans leur jeton).
 	api.HandleFunc("GET /api/peers", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 200, b.app.Peers(700*time.Millisecond))
 	})
@@ -1925,7 +1925,7 @@ func (b *Bridge) routes() http.Handler {
 		}
 		_, _ = io.WriteString(w, strings.Join(names, "\n"))
 	})
-	// Diagnostic envoyé par la télécommande quand un envoi échoue (déclic.log).
+	// Diagnostic envoyé par la télécommande quand un envoi échoue (declic.log).
 	api.HandleFunc("POST /api/diag", func(w http.ResponseWriter, r *http.Request) {
 		b, _ := io.ReadAll(io.LimitReader(r.Body, 4<<10))
 		logf("télécommande, diagnostic : %s", strings.ReplaceAll(string(b), "\n", " "))
@@ -2004,7 +2004,7 @@ func (b *Bridge) routes() http.Handler {
 	// est dans le chemin, rien à saisir dans les en-têtes des Raccourcis).
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !localPeer(r.RemoteAddr) {
-			http.Error(w, "Déclic n'accepte que les appareils du réseau local.", http.StatusForbidden)
+			http.Error(w, "Declic n'accepte que les appareils du réseau local.", http.StatusForbidden)
 			return
 		}
 		// La télécommande d'un autre PC peut piloter celui-ci (plusieurs PC) :
@@ -2339,7 +2339,7 @@ func (a *App) sendPaths(paths []string) {
 		plat.Notify("Envoi au téléphone impossible", err.Error())
 	default:
 		n := len(strings.Split(res, "\n"))
-		msg := "Disponible dans la télécommande Déclic"
+		msg := "Disponible dans la télécommande Declic"
 		if phoneNotifyOn(a.store.Config()) {
 			msg = "Envoyé en notification et disponible dans la télécommande"
 		}

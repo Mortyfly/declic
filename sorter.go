@@ -230,7 +230,7 @@ func (s *Sorter) Plan(f SortFolder, force bool) ([]SortMove, error) {
 			continue
 		}
 		if s.app.exePath != "" && strings.EqualFold(filepath.Join(dir, name), s.app.exePath) {
-			continue // ne jamais déplacer Déclic lui-même
+			continue // ne jamais déplacer Declic lui-même
 		}
 		if e.Type()&os.ModeSymlink != 0 {
 			continue

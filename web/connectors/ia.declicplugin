@@ -1,5 +1,5 @@
 {
-  "id": "ia", "name": "Assistant IA", "version": "1.0", "author": "Déclic",
+  "id": "ia", "name": "Assistant IA", "version": "1.0", "author": "Declic",
   "description": "Poser une question à une IA depuis la recherche (« ia … ») ou dans un raccourci : OpenAI, Mistral, Ollama (gratuit, à installer soi-même sur le PC) ou tout service compatible OpenAI.",
   "glyph": "robot", "color": "#10A37F",
   "help": "Adresse et clé du service : OpenAI (https://api.openai.com, clé sur platform.openai.com), Mistral (https://api.mistral.ai, clé sur console.mistral.ai), ou Ollama, une IA gratuite à installer soi-même depuis ollama.com, qui tourne alors sur le PC (adresse http://localhost:11434, sans clé, modèle llama3.2 par exemple). Les questions partent vers ce service.",

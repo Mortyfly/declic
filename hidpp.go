@@ -16,7 +16,7 @@ import (
 const (
 	hidppShort = 0x10
 	hidppLong  = 0x11
-	hidppSWID  = 0x0A // identifiant de Déclic dans les réponses (0 = notification)
+	hidppSWID  = 0x0A // identifiant de Declic dans les réponses (0 = notification)
 
 	featRoot           = 0x0000
 	featDeviceName     = 0x0005

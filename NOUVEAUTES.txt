@@ -1,17 +1,17 @@
-DÉCLIC — NOUVEAUTÉS, VERSION PAR VERSION
+DECLIC — NOUVEAUTÉS, VERSION PAR VERSION
 ========================================
 
 
 VERSION 0.32.0
 --------------
-- RETIRER DÉCLIC DE CE PC : nouvelle commande dans Réglages › Avancé.
-  Elle retire tout ce que Déclic a ajouté à Windows (démarrage avec
+- RETIRER DECLIC DE CE PC : nouvelle commande dans Réglages › Avancé.
+  Elle retire tout ce que Declic a ajouté à Windows (démarrage avec
   Windows, entrée du menu Démarrer, « Envoyer vers », menus clic droit,
-  icônes des raccourcis), fait une sauvegarde, puis ferme Déclic et
+  icônes des raccourcis), fait une sauvegarde, puis ferme Declic et
   ouvre son dossier : il ne reste qu'à supprimer Declic.exe. En option,
   réglages et raccourcis partent à la corbeille. Les fichiers reçus du
   téléphone ne bougent pas.
-- LOGICIEL LIBRE : le code de Déclic est maintenant public, sous
+- LOGICIEL LIBRE : le code de Declic est maintenant public, sous
   licence GNU GPL v3 (fichier LICENSE joint à chaque version).
 
 VERSION 0.31.0
@@ -42,7 +42,7 @@ VERSION 0.31.0
 - ICÔNE DU MENU DÉMARRER : le logo revient quand l'exe a été déplacé
   (au lieu d'une page blanche).
 - À PROPOS : lien pour signaler un bug ou proposer une idée sur GitHub.
-  Déclic est un projet personnel, gratuit, en bêta, sans garantie.
+  Declic est un projet personnel, gratuit, en bêta, sans garantie.
 
 VERSION 0.30.0
 --------------
@@ -190,7 +190,7 @@ VERSION 0.27.0
 CORRECTIONS
 - CASQUE BLUETOOTH : l'automatisation « quand un appareil se connecte »
   ne partait plus. Windows garde le casque dans sa liste même éteint
-  et son indicateur « connecté » n'est pas fiable : Déclic compte
+  et son indicateur « connecté » n'est pas fiable : Declic compte
   maintenant les entrées qui portent le nom choisi et réagit quand
   elles augmentent (connexion) ou diminuent (déconnexion). La page
   Automatisations montre ce que Windows voit en ce moment, et le
@@ -238,7 +238,7 @@ PERFORMANCES
   rend sa mémoire à Windows ; elle se réveille à l'ouverture. Si elle
   tarde à s'afficher : Réglages › « Garder la recherche éveillée en
   permanence ».
-- Au repos depuis quelques minutes, Déclic rend sa mémoire inutilisée
+- Au repos depuis quelques minutes, Declic rend sa mémoire inutilisée
   à Windows ; les sons de la soundboard non joués sont déchargés.
 - Le relevé des applis ouvertes est partagé entre les automatisations
   et les boutons à états (un seul relevé par seconde au plus).
@@ -260,7 +260,7 @@ VERSION 0.21.6
     quand le micro est coupé), rejoindre ou quitter un salon vocal, et
     des automatisations « micro coupé / rétabli », « salon vocal
     rejoint / quitté ». Discord demande une seule fois d'autoriser
-    Déclic ; l'accès reste chiffré sur ce PC ;
+    Declic ; l'accès reste chiffré sur ce PC ;
   · sans appli Discord : micro et son par les raccourcis clavier réglés
     dans Discord (bascule, sans l'état) ;
   · écrire un message ou envoyer des fichiers dans un salon (webhook du
@@ -290,13 +290,13 @@ VERSION 0.21.4
   du réseau local en tuiles. Glisser des fichiers sur un appareil, ou
   cliquer dessus pour les choisir ; la progression et le code à vérifier
   s'affichent sur la tuile. Le QR code « Recevoir » (pour un téléphone ou
-  un PC sans Déclic) reste visible à côté.
+  un PC sans Declic) reste visible à côté.
 - TÉLÉCOMMANDE DU TÉLÉPHONE : nouvel onglet « Partage », avec les PC
-  Déclic du Wi-Fi en tuiles. Toucher un PC (ou y glisser des photos)
+  Declic du Wi-Fi en tuiles. Toucher un PC (ou y glisser des photos)
   lui envoie les fichiers : directement s'il est relié, sinon après
   « Accepter » sur ce PC, code à l'appui.
 - Aussi accessible par « Partager des fichiers… » dans le menu de
-  l'icône Déclic, et par « Appareil du réseau (Déclic) » dans Envoyer
+  l'icône Declic, et par « Appareil du réseau (Declic) » dans Envoyer
   vers (clic droit sur des fichiers dans l'Explorateur, version
   téléchargée).
 - Le partage se masque dans Réglages › Fonctionnalités, comme les autres
@@ -319,12 +319,12 @@ VERSION 0.21.3
   en pause, par exemple).
 - PARTAGER SUR LE RÉSEAU LOCAL : des fichiers vers n'importe quel PC ou
   téléphone du même réseau, sans appairage (collègue, invité, autre PC).
-  · Vers un autre PC Déclic : il apparaît tout seul dans la fenêtre
+  · Vers un autre PC Declic : il apparaît tout seul dans la fenêtre
     « Partager » ; il affiche un code à 4 chiffres et « Accepter ».
-  · Depuis un téléphone ou un PC sans Déclic : « Recevoir des fichiers »
+  · Depuis un téléphone ou un PC sans Declic : « Recevoir des fichiers »
     affiche un QR code ; la page qui s'ouvre envoie les fichiers, et ce
     PC demande l'accord avant de recevoir quoi que ce soit.
-  · Vers un téléphone sans Déclic : le QR code de téléchargement.
+  · Vers un téléphone sans Declic : le QR code de téléchargement.
   Onglet Téléphone › « Partager sur le réseau local », action du même
   nom, et deux modèles dans la Galerie (dont le clic droit « Partager
   sur le réseau »). Les fichiers reçus arrivent dans le dossier de
@@ -396,7 +396,7 @@ VERSION 0.20.3
 
 VERSION 0.20.2
 --------------
-- ANTIVIRUS : Déclic fait moins de choses inhabituelles pour Windows.
+- ANTIVIRUS : Declic fait moins de choses inhabituelles pour Windows.
   - Mini-lanceur en thème transparent : plus de navigateur à part ni
     d'options spéciales. Il est simplement recréé à chaque ouverture
     (toujours bien dessiné, à peine plus long à apparaître).
@@ -409,7 +409,7 @@ VERSION 0.20.2
 VERSION 0.20.0
 --------------
 - TÉLÉPHONE : le QR code de connexion ne bute plus sur Safari quand
-  celui-ci tente d'abord une connexion sécurisée (https) : Déclic la
+  celui-ci tente d'abord une connexion sécurisée (https) : Declic la
   refuse aussitôt et Safari revient tout seul à l'adresse normale. Une
   aide rappelle aussi que l'adresse commence par http://.
 - PARTAGE DE CONNEXION : le pont marche aussi quand le PC utilise le
@@ -432,13 +432,13 @@ VERSION 0.19.9
 --------------
 - PRESSE-PAPIER : correction d'un blocage rare où Ctrl+C / Ctrl+V (et
   copier-coller à la souris) cessaient de marcher dans tout Windows
-  quelques minutes après le démarrage de Déclic. Fermer Déclic le
-  débloquait. Déclic ouvre et referme désormais le presse-papier au même
+  quelques minutes après le démarrage de Declic. Fermer Declic le
+  débloquait. Declic ouvre et referme désormais le presse-papier au même
   endroit et un accès à la fois.
 
 VERSION 0.19.8
 --------------
-- ANTIVIRUS : Déclic ressemble moins à un programme suspect aux yeux de
+- ANTIVIRUS : Declic ressemble moins à un programme suspect aux yeux de
   Windows Defender (qui pouvait le mettre en quarantaine sous le nom
   « Bearfoos!ml », une fausse alerte). L'exe porte ses vraies
   informations (nom, éditeur, numéro de version) ; le lancement au
@@ -459,10 +459,10 @@ VERSION 0.19.7
 - THÈME VERRE : le mini-lanceur ne reste plus en carré noir à la
   réouverture. Les fenêtres par-dessus (ajouter un widget, réglages,
   messages) restent opaques et lisibles, avec le fond assombri derrière.
-- MÉMOIRE : Déclic consomme nettement moins (index des fichiers plus
+- MÉMOIRE : Declic consomme nettement moins (index des fichiers plus
   compact, cache d'icônes plafonné, mémoire rendue après chaque
   indexation). Environ 40 % de moins mesuré pendant nos tests.
-- VPN : Déclic ne passe pas par le VPN et ne le ralentit pas. Le QR code
+- VPN : Declic ne passe pas par le VPN et ne le ralentit pas. Le QR code
   montre l'adresse de la maison même avec un VPN actif ; une aide dans
   l'onglet Téléphone rappelle d'autoriser le « réseau local » dans le VPN.
 
@@ -475,7 +475,7 @@ VERSION 0.19.6
 - THÈME VERRE : la fenêtre n'a plus de fond à elle ; seule la page,
   transparente, se pose sur le flou de Windows. Le journal note ce que
   Windows et la vue répondent, pour le diagnostic.
-- LECTURE EN COURS : si Windows ne répond pas, Déclic réessaie chaque
+- LECTURE EN COURS : si Windows ne répond pas, Declic réessaie chaque
   minute au lieu d'abandonner jusqu'au redémarrage, et note l'erreur.
 - Quelques messages d'erreur restaient en français dans l'interface en
   anglais.
@@ -520,7 +520,7 @@ VERSION 0.19
   un vrai bouton Annuler, qui marche à coup sûr ; un nouvel ordre remplace
   le précédent ; une demande ancienne n'est jamais exécutée (plus de
   redémarrage surprise après avoir rallumé le PC). Annuler aussi depuis
-  le menu de l'icône Déclic.
+  le menu de l'icône Declic.
 - THÈMES TRANSPARENTS (Verre, Mica) : la fenêtre laisse vraiment voir
   le fond flouté de Windows 11 ; le contenu est moins opaque.
 - ASSISTANT IA : textes plus clairs (Ollama est une IA gratuite à
@@ -581,9 +581,9 @@ VERSION 0.17
   une adresse secrète du réseau local lance le raccourci (Stream Deck,
   Home Assistant…), avec le texte reçu dans {{entrée}}.
 - CONNEXIONS À AJOUTER SOI-MÊME : un fichier .declicplugin (glissé dans
-  Déclic, ou « Importer une connexion ») ajoute une appli pilotée par son
+  Declic, ou « Importer une connexion ») ajoute une appli pilotée par son
   API web : ses étapes, ses états, ses boutons à états et ses widgets.
-  Avant l'ajout, Déclic montre ce qu'elle contacte ; elle ne peut joindre
+  Avant l'ajout, Declic montre ce qu'elle contacte ; elle ne peut joindre
   que l'adresse de ses réglages. Pour les créer : Réglages › Avancé ›
   Mode développeur (exemple, documentation, essai des actions, journal).
 - PAGES À PARTAGER : « Exporter la page » (dans « Modifier la page ») crée
@@ -638,14 +638,14 @@ VERSION 0.17
   le plus occupé), au lieu de 0 % en jeu.
 - CORRIGÉ : « null » affiché dans la barre des filtres ; icône lecture /
   pause décentrée sur l'Accueil.
-- Journal : un arrêt de Déclic est noté, et un arrêt inattendu est signalé
+- Journal : un arrêt de Declic est noté, et un arrêt inattendu est signalé
   au lancement suivant (utile pour le rapport de problème).
 
 VERSION 0.16
 ------------
-- CORRIGÉ : « Déclic ne répond plus » en utilisant les boutons à états. La
+- CORRIGÉ : « Declic ne répond plus » en utilisant les boutons à états. La
   lecture de l'état lecture / pause passe par un petit processus à part :
-  un souci de Windows ou d'un lecteur ne peut plus arrêter Déclic. Une
+  un souci de Windows ou d'un lecteur ne peut plus arrêter Declic. Une
   panne pendant une action est maintenant notée et affichée comme une
   erreur, et un arrêt brutal laisse sa trace (crash.log, joint au rapport
   de problème).
@@ -674,8 +674,8 @@ VERSION 0.15
   d'apparence avec. L'état peut venir de Windows ou d'une connexion
   (Wi-Fi allumé ou coupé, langue du clavier, micro coupé, son coupé,
   lecture ou pause, mode clair ou sombre, OBS qui enregistre ou diffuse) :
-  Déclic le lit, et la touche reste juste même si on change ailleurs.
-  Ou des états à soi (« Travail », « Jeu »…), retenus par Déclic.
+  Declic le lit, et la touche reste juste même si on change ailleurs.
+  Ou des états à soi (« Travail », « Jeu »…), retenus par Declic.
 - Deux nouvelles étapes : « Changer l'état du bouton » (suivant, précédent
   ou un état précis ; pour le Wi-Fi ou le clavier, Windows change vraiment)
   et le bloc « Selon l'état du bouton », avec des étapes pour chaque état.
@@ -694,7 +694,7 @@ VERSION 0.15
 
 VERSION 0.14
 ------------
-- NOUVEAU, CONNEXIONS : Déclic pilote d'autres applis, en commençant par
+- NOUVEAU, CONNEXIONS : Declic pilote d'autres applis, en commençant par
   OBS Studio (page Connexions, dans le menu de gauche). Il suffit d'activer
   le serveur WebSocket dans OBS (Outils › Paramètres du serveur WebSocket)
   et de recopier son mot de passe. Le mot de passe est chiffré pour le
@@ -726,7 +726,7 @@ VERSION 0.13.5
 
 VERSION 0.13.4
 --------------
-- CORRIGÉ (vraiment) : « Envoyer vers › Téléphone (Déclic) » manquait encore.
+- CORRIGÉ (vraiment) : « Envoyer vers › Téléphone (Declic) » manquait encore.
   Relancer l'assistant, ou le passer, désactivait l'entrée sans le dire, et
   plus rien ne la recréait. L'assistant ne la retire plus, et elle revient
   d'elle-même au démarrage, sauf si elle a été décochée dans l'onglet
@@ -735,7 +735,7 @@ VERSION 0.13.4
 
 VERSION 0.13.3
 --------------
-- CORRIGÉ : l'entrée « Envoyer vers › Téléphone (Déclic) » de l'Explorateur
+- CORRIGÉ : l'entrée « Envoyer vers › Téléphone (Declic) » de l'Explorateur
   pouvait disparaître sans prévenir. Elle est désormais créée directement
   par Windows (sans PowerShell), vérifiée, recréée à chaque démarrage et au
   changement de langue. Si elle manque, l'onglet Téléphone le signale avec
@@ -782,7 +782,7 @@ VERSION 0.13
   (Recherche, menu du texte sélectionné, abréviations).
 - Sécurité : les noms de fichiers reçus du téléphone ne peuvent plus
   cacher leur vraie extension (caractères d'inversion d'écriture retirés).
-- Déclic est compilé avec la dernière version de Go (corrections de
+- Declic est compilé avec la dernière version de Go (corrections de
   sécurité du réseau et du chiffrement).
 - Activité du téléphone plus lisible (nom du fichier récupéré, etc.).
 - « Signaler un problème » marche même sans dossier Bureau.
@@ -809,9 +809,9 @@ VERSION 0.12
 - Sur chaque résultat : Ctrl+Entrée ouvre l'emplacement du fichier,
   Ctrl+Maj+Entrée lance en administrateur, Maj+Entrée (ou →) montre
   toutes les actions : Ouvrir avec, copier le chemin ou le fichier,
-  envoyer au téléphone, et les raccourcis Déclic du clic droit.
+  envoyer au téléphone, et les raccourcis Declic du clic droit.
 - CLIC DROIT sur un résultat : le vrai menu de l'Explorateur Windows
-  (Ouvrir avec, Envoyer vers, 7-Zip, Propriétés… et les entrées Déclic).
+  (Ouvrir avec, Envoyer vers, 7-Zip, Propriétés… et les entrées Declic).
 - TOUCHE WINDOWS : en option (Réglages › Mini-lanceur), la touche
   Windows seule ouvre le mini-lanceur à la place du menu Démarrer. Les
   combinaisons (Win+E, Win+D…) ne changent pas.
@@ -822,7 +822,7 @@ VERSION 0.12
 
 VERSION 0.11
 ------------
-- ENGLISH : Déclic parle aussi anglais. Par défaut il suit la langue de
+- ENGLISH : Declic parle aussi anglais. Par défaut il suit la langue de
   Windows ; Réglages › Langue pour choisir. La télécommande suit la langue
   du téléphone. Les variables s'écrivent dans les deux langues
   ({{résultat}} = {{result}}, {{entrée}} = {{input}}…).
@@ -837,13 +837,13 @@ VERSION 0.10.1
   raccourci déjà personnalisé est gardé.
 - CORRIGÉ : dans Brave, Chrome ou Edge (recherche Google, YouTube, tweet…),
   le texte n'était pas remplacé et le bouton du menu du navigateur était
-  sélectionné. Déclic ne simule plus d'appui sur Alt pour revenir à la
+  sélectionné. Declic ne simule plus d'appui sur Alt pour revenir à la
   fenêtre, et attend que les touches soient relâchées avant de copier.
 
 
 VERSION 0.10
 ------------
-- ABRÉVIATIONS (nouvel onglet) : « ;adr » tapé n'importe où, Déclic le
+- ABRÉVIATIONS (nouvel onglet) : « ;adr » tapé n'importe où, Declic le
   remplace par l'adresse complète. Autant d'abréviations que nécessaire,
   avec la date ou le presse-papier dedans ({{date}}, {{presse-papier}}).
   Idées prêtes en un clic. Seuls les derniers caractères tapés restent en
@@ -857,18 +857,18 @@ VERSION 0.10
   (Chrome › ⋮ › Ajouter à l'écran d'accueil). L'onglet « iPhone » devient
   « Téléphone ».
 - PLUSIEURS PC : sur la télécommande, toucher le nom du PC en haut ›
-  « Ajouter un PC ». Le téléphone trouve les autres PC avec Déclic sur le
+  « Ajouter un PC ». Le téléphone trouve les autres PC avec Declic sur le
   même Wi-Fi ; sur le PC choisi, une fenêtre affiche un code à vérifier
   avant d'autoriser. Ensuite, on passe d'un PC à l'autre d'un geste.
 - L'ADRESSE DU PC NE CASSE PLUS LA TÉLÉCOMMANDE : le PC a maintenant un nom
   sur le réseau (declic-nom-du-pc.local). Après le scan du QR code, la
   télécommande passe d'elle-même à ce nom, qui ne change pas quand la box
-  donne une autre adresse au PC. Si le Wi-Fi ne le permet pas, Déclic
+  donne une autre adresse au PC. Si le Wi-Fi ne le permet pas, Declic
   prévient quand l'adresse change. Icône déjà sur l'écran d'accueil :
   la télécommande propose une fois de la mettre à jour.
 - CORBEILLE : un raccourci supprimé reste récupérable 30 jours (Raccourcis
   › Corbeille), et « Annuler » juste après la suppression.
-- CONTRASTE ÉLEVÉ : Déclic s'adapte aux thèmes de contraste de Windows
+- CONTRASTE ÉLEVÉ : Declic s'adapte aux thèmes de contraste de Windows
   (et à « Augmenter le contraste » sur le téléphone).
 - Nom du PC sur la télécommande modifiable (onglet Téléphone).
 
@@ -889,7 +889,7 @@ VERSION 0.9.3
   afficher »), « Tout effacer », et glisser une ligne vers la gauche pour la
   retirer, comme dans Mail. Aussi « Tout effacer » sur le PC.
 - CORRIGÉ : la liste des envois pouvait perdre les anciens quand deux
-  Déclic tournaient en même temps (par exemple pendant une mise à jour) ;
+  Declic tournaient en même temps (par exemple pendant une mise à jour) ;
   les fichiers encore présents réapparaissent tout seuls.
 - CORRIGÉ : « Dernières exécutions » pouvait rester sur « Chargement… » ;
   en cas de souci, la raison s'affiche.
@@ -913,7 +913,7 @@ VERSION 0.9.1
 
 VERSION 0.9
 -----------
-- NOUVELLE APPARENCE : sur le PC, Déclic adopte le style de Windows 11
+- NOUVELLE APPARENCE : sur le PC, Declic adopte le style de Windows 11
   (Fluent) : fond Mica, barre de navigation, boutons, champs, interrupteurs
   et boîtes de dialogue comme dans les Paramètres de Windows. Il suit le
   mode clair ou sombre ET la couleur d'accent choisis dans Windows ; la
@@ -921,7 +921,7 @@ VERSION 0.9
   d'iOS : vraies icônes au lieu des emojis, barre d'onglets translucide,
   couleurs système.
 - MISES À JOUR EN UN CLIC : Réglages › Mises à jour › « Installer ».
-  Déclic télécharge la nouvelle version, vérifie son empreinte, la met à la
+  Declic télécharge la nouvelle version, vérifie son empreinte, la met à la
   place de l'ancienne et redémarre. Raccourcis et réglages conservés. Si la
   nouvelle version ne démarre pas, l'ancienne est remise toute seule.
   Option « Recevoir aussi les versions bêta ».
@@ -931,11 +931,11 @@ VERSION 0.9
 VERSION 0.8
 ----------------------
 - ASSISTANT DE DÉMARRAGE refait : choix de ce qui servirait (iPhone,
-  fichiers au clic droit, gain de temps, automatismes) et Déclic installe
+  fichiers au clic droit, gain de temps, automatismes) et Declic installe
   les raccourcis qui vont avec. Le QR code de l'iPhone détecte en direct
   quand l'iPhone est relié. À la fin : quoi essayer tout de suite.
 - REPARTIR DE ZÉRO (Réglages) : revoir l'assistant, ou réinitialiser
-  Déclic (sauvegarde automatique avant dans Documents › Déclic -
+  Declic (sauvegarde automatique avant dans Documents › Declic -
   sauvegardes ; raccourcis gardés au choix).
 - IPHONE EN ONGLETS : Accueil (envoyer, scanner, reçu du PC), Raccourcis,
   Presse-papier, Réglages. Une pastille signale un nouvel envoi du PC.
@@ -1021,7 +1021,7 @@ VERSION 0.5
   Maj + clic droit). Réglages › « Menu clic droit complet » les affiche
   directement, comme sous Windows 10.
 - IPHONE : envoi par glisser-déposer refait (un envoi simple par fichier).
-  La télécommande se recharge toute seule quand Déclic est mis à jour sur
+  La télécommande se recharge toute seule quand Declic est mis à jour sur
   le PC. Si un envoi échoue, le détail est noté dans le journal du PC.
 
 
@@ -1051,7 +1051,7 @@ VERSION 0.4.2 (ET 0.4.3)
   - un fichier reçu de l'iPhone n'est jamais lancé s'il s'agit d'un
     programme (modèle « Ouvrir ce qui arrive de l'iPhone ») ;
   - une page web ou un SVG envoyé à l'iPhone ne s'exécute plus ;
-  - images géantes ou JPEG piégés refusés au lieu de faire planter Déclic ;
+  - images géantes ou JPEG piégés refusés au lieu de faire planter Declic ;
   - un fichier de réglages verrouillé (antivirus, OneDrive) ne fait plus
     perdre les raccourcis ; un fichier abîmé est mis de côté et signalé ;
   - « Coller un texte » remet bien une image ou des fichiers copiés ;
@@ -1069,7 +1069,7 @@ VERSION 0.4.1 : IMAGES ET FICHIERS COPIÉS
 - Étape « Obtenir l'image ou les fichiers copiés » : récupère ce qui a été
   copié (Ctrl+C sur des fichiers dans l'Explorateur, image copiée dans le
   navigateur, capture, photo reçue de l'iPhone). Une image copiée est
-  enregistrée en PNG dans Images › Presse-papier Déclic. Le résultat, ce sont
+  enregistrée en PNG dans Images › Presse-papier Declic. Le résultat, ce sont
   les chemins des fichiers, à enchaîner avec Convertir, Redimensionner,
   Pivoter, Envoyer à l'iPhone…
 - Étape « Copier des fichiers » : remet des fichiers dans le presse-papier,
@@ -1122,7 +1122,7 @@ IPHONE :
 PARTAGE : bouton « Partager » d'un raccourci = fichier .declic. Double-clic
 sur un .declic (ou glisser dans la fenêtre) pour l'importer. Par sécurité,
 un raccourci importé arrive avec ses automatisations désactivées et sans
-accès iPhone, et Déclic affiche ce qu'il est capable de faire.
+accès iPhone, et Declic affiche ce qu'il est capable de faire.
 
 BÊTA : Réglages > « Signaler un problème » crée un rapport sur le bureau
 (journal, réglages SANS le jeton ni le sujet ntfy, liste des raccourcis),

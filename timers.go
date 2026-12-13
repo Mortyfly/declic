@@ -16,7 +16,7 @@ import (
 // ---------------------------------------------------------------------------
 // Minuteurs et rappels : une notification (et, si besoin, un raccourci) à une
 // heure donnée, sans bloquer le raccourci qui les a programmés. Gardés dans
-// un fichier : ils survivent au redémarrage de Déclic et du PC.
+// un fichier : ils survivent au redémarrage de Declic et du PC.
 
 type Reminder struct {
 	ID       string `json:"id"`

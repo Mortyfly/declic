@@ -56,7 +56,7 @@ func (p *winPlatform) Notify(title, message string) {
 // ---------------------------------------------------------------------------
 // Presse-papier
 
-// clipMu : un seul accès au presse-papier à la fois dans Déclic (l'historique,
+// clipMu : un seul accès au presse-papier à la fois dans Declic (l'historique,
 // les raccourcis et le téléphone y vont en même temps).
 var clipMu sync.Mutex
 
@@ -260,7 +260,7 @@ func (p *winPlatform) System(command string) error {
 	case "shutdown_later", "restart_later":
 		flag := map[string]string{"shutdown_later": "/s", "restart_later": "/r"}[command]
 		// 15 s pour annuler depuis l'iPhone (ou « shutdown /a »).
-		if out, err := p.hidden("shutdown.exe", flag, "/t", "15", "/c", "Demandé depuis le téléphone avec Déclic.").CombinedOutput(); err != nil {
+		if out, err := p.hidden("shutdown.exe", flag, "/t", "15", "/c", "Demandé depuis le téléphone avec Declic.").CombinedOutput(); err != nil {
 			return fmt.Errorf("arrêt refusé par Windows : %s", strings.TrimSpace(string(out)))
 		}
 		return nil
@@ -404,7 +404,7 @@ Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 [System.Windows.Forms.Application]::EnableVisualStyles()
 $f = New-Object System.Windows.Forms.Form
-$f.Text = 'Déclic'; $f.ClientSize = New-Object System.Drawing.Size(420, 112)
+$f.Text = 'Declic'; $f.ClientSize = New-Object System.Drawing.Size(420, 112)
 $f.StartPosition = 'CenterScreen'; $f.TopMost = $true; $f.FormBorderStyle = 'FixedDialog'
 $f.MaximizeBox = $false; $f.MinimizeBox = $false; $f.ShowInTaskbar = $true
 $f.Font = New-Object System.Drawing.Font('Segoe UI', 9)
@@ -474,7 +474,7 @@ $ws = New-Object -ComObject WScript.Shell
 function MakeLnk($dir) {
   New-Item -ItemType Directory -Force -Path $dir | Out-Null
   $path = Join-Path $dir ($name + '.lnk')
-  # Même nom qu'un autre raccourci Déclic : on ne l'écrase pas.
+  # Même nom qu'un autre raccourci Declic : on ne l'écrase pas.
   $n = 2
   while ((Test-Path -LiteralPath $path) -and ($ws.CreateShortcut($path).Arguments -ne $lnkArgs)) {
     $path = Join-Path $dir ($name + " ($n).lnk"); $n++
@@ -486,7 +486,7 @@ function MakeLnk($dir) {
   [Console]::Out.WriteLine('LNK:' + $path)
 }
 if ($desk) { MakeLnk ([Environment]::GetFolderPath('Desktop')) }
-if ($start) { MakeLnk (Join-Path ([Environment]::GetFolderPath('Programs')) 'Déclic') }
+if ($start) { MakeLnk (Join-Path ([Environment]::GetFolderPath('Programs')) 'Declic') }
 `
 
 // packICO assemble des PNG (du plus grand au plus petit) en un fichier .ico.
@@ -590,7 +590,7 @@ func (p *winPlatform) InstallIcon(sc *Shortcut, desktop, startMenu bool) ([]stri
 	}
 	script := "$name = " + psQuote(lnkName(sc.Name)) + "\n$exe = " + psQuote(exe) +
 		"\n$lnkArgs = " + psQuote("run "+sc.ID) + "\n$ico = " + psQuote(ico) +
-		"\n$desc = " + psQuote("Déclic : "+sc.Name) + "\n$desk = " + b(desktop) + "\n$start = " + b(startMenu) + "\n" + lnkScript
+		"\n$desc = " + psQuote("Declic : "+sc.Name) + "\n$desk = " + b(desktop) + "\n$start = " + b(startMenu) + "\n" + lnkScript
 	out, err := p.runPS(script, 60*time.Second)
 	var files []string
 	for _, line := range strings.Split(out, "\n") {
@@ -608,6 +608,7 @@ func (p *winPlatform) RemoveIcon(sc *Shortcut) {
 	for _, f := range sc.Installed {
 		if strings.EqualFold(filepath.Ext(f), ".lnk") {
 			_ = os.Remove(f)
+			_ = os.Remove(newBrandPath(f)) // dossier du menu Démarrer renommé (0.33)
 		}
 	}
 	matches, _ := filepath.Glob(filepath.Join(dataDir(), "icons", sc.ID+"-*.ico"))
@@ -616,7 +617,7 @@ func (p *winPlatform) RemoveIcon(sc *Shortcut) {
 	}
 }
 
-// ensureAppShortcut crée l'entrée « Déclic » du menu Démarrer pour retrouver
+// ensureAppShortcut crée l'entrée « Declic » du menu Démarrer pour retrouver
 // l'appli. Directement par Windows (pas de PowerShell), et seulement si elle
 // manque ou pointe ailleurs : rien n'est réécrit à chaque lancement.
 func (p *winPlatform) ensureAppShortcut() {
@@ -629,7 +630,8 @@ func (p *winPlatform) ensureAppShortcut() {
 		logf("entrée du menu Démarrer : dossier introuvable (%v)", err)
 		return
 	}
-	lnk := filepath.Join(progs, "Déclic", "Déclic.lnk")
+	migrateStartFolder(progs)
+	lnk := filepath.Join(progs, "Declic", "Declic.lnk")
 	// Exe déplacé : Windows suit la cible du raccourci, mais pas son icône, qui
 	// pointe encore vers l'ancien emplacement (page blanche dans le menu
 	// Démarrer). Les deux doivent donc correspondre.
@@ -640,6 +642,31 @@ func (p *winPlatform) ensureAppShortcut() {
 	if err != nil {
 		logf("entrée du menu Démarrer : %v", err)
 	}
+}
+
+// migrateStartFolder : le dossier « Déclic » du menu Démarrer (avant 0.33)
+// devient « Declic ». Les entrées des raccourcis y sont gardées telles quelles ;
+// seule l'ancienne entrée de l'appli est retirée (refaite sous le nouveau nom).
+func migrateStartFolder(progs string) {
+	old, dir := filepath.Join(progs, oldBrand), filepath.Join(progs, appName)
+	if _, err := os.Stat(old); err != nil {
+		return
+	}
+	_ = os.Remove(filepath.Join(old, oldBrand+".lnk"))
+	if _, err := os.Stat(dir); err != nil {
+		if err := os.Rename(old, dir); err != nil {
+			logf("menu Démarrer : renommage du dossier impossible (%v)", err)
+		}
+		return
+	}
+	entries, _ := os.ReadDir(old)
+	for _, e := range entries {
+		if _, err := os.Stat(filepath.Join(dir, e.Name())); err == nil {
+			continue // même nom déjà présent : on ne remplace rien
+		}
+		_ = os.Rename(filepath.Join(old, e.Name()), filepath.Join(dir, e.Name()))
+	}
+	_ = os.Remove(old) // seulement s'il est vide
 }
 
 const runKey = `Software\Microsoft\Windows\CurrentVersion\Run`

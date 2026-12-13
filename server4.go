@@ -90,7 +90,7 @@ func (a *App) exportTo(list []*Shortcut, name string, page ...*LauncherPage) (st
 
 func (a *App) hExport(w http.ResponseWriter, r *http.Request) {
 	var list []*Shortcut
-	name := "Mes raccourcis Déclic"
+	name := "Mes raccourcis Declic"
 	if id := r.PathValue("id"); id != "" {
 		sc, ok := a.store.Get(id)
 		if !ok {
@@ -157,7 +157,7 @@ func parseShareOnly(data []byte) ([]*Shortcut, error) {
 		if json.Unmarshal(data, &sc) == nil && len(sc.Actions) > 0 {
 			return []*Shortcut{&sc}, nil
 		}
-		return nil, errors.New("ce fichier n'est pas un raccourci Déclic")
+		return nil, errors.New("ce fichier n'est pas un raccourci Declic")
 	}
 	if len(f.Shortcuts) == 0 {
 		return nil, errors.New("le fichier ne contient aucun raccourci")
@@ -169,7 +169,7 @@ func parseShareOnly(data []byte) ([]*Shortcut, error) {
 	for _, sc := range f.Shortcuts {
 		for _, act := range sc.Actions {
 			if _, ok := defFor(act.Type); !ok {
-				return nil, fmt.Errorf("« %s » utilise une action inconnue (%s) : une mise à jour de Déclic est nécessaire", sc.Name, act.Type)
+				return nil, fmt.Errorf("« %s » utilise une action inconnue (%s) : une mise à jour de Declic est nécessaire", sc.Name, act.Type)
 			}
 		}
 	}
@@ -347,7 +347,7 @@ func (a *App) hReport(w http.ResponseWriter, r *http.Request) {
 	}
 	osv, _ := plat.SysInfo("os")
 	cfg := a.store.Config()
-	info := fmt.Sprintf("Déclic %s\nSystème : %s\nArchitecture : %s\nExécutable : %s\nAvertissement : %s\nPont : %v (port %d)\nRéseaux : %d\nntfy réglé : %v\nRaccourcis : %d\nErreurs de raccourcis clavier : %v\nDate : %s\n\nNote de l'utilisateur :\n%s\n",
+	info := fmt.Sprintf("Declic %s\nSystème : %s\nArchitecture : %s\nExécutable : %s\nAvertissement : %s\nPont : %v (port %d)\nRéseaux : %d\nntfy réglé : %v\nRaccourcis : %d\nErreurs de raccourcis clavier : %v\nDate : %s\n\nNote de l'utilisateur :\n%s\n",
 		version, osv, runtime.GOARCH, a.exePath, exeWarning(a.exePath), cfg.BridgeOn(), cfg.BridgePort,
 		len(lanAddresses()), cfg.NtfyTopic != "", len(a.store.List()), plat.HotkeyErrors(), time.Now().Format(time.RFC3339), body.Note)
 	add("infos.txt", []byte(info))
@@ -372,7 +372,7 @@ func (a *App) hReport(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
-	p := uniquePath(dir, "Rapport Déclic "+time.Now().Format("2006-01-02 15-04")+".zip")
+	p := uniquePath(dir, "Rapport Declic "+time.Now().Format("2006-01-02 15-04")+".zip")
 	if err := os.WriteFile(p, buf.Bytes(), 0o644); err != nil {
 		writeErr(w, 500, err.Error())
 		return

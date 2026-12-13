@@ -1,7 +1,7 @@
 name: Publier une version
 
 # Depuis GitHub : onglet Actions › « Publier une version » › Run workflow.
-# Indique le numéro (ex. 0.9.1) et ce qui change : Déclic est compilé, testé,
+# Indique le numéro (ex. 0.9.1) et ce qui change : Declic est compilé, testé,
 # publié, et les PC des utilisateurs le proposent en un clic.
 
 on:
@@ -11,7 +11,7 @@ on:
         description: "Numéro de la nouvelle version (ex. 0.9.1)"
         required: true
       notes:
-        description: "Ce qui change (affiché dans Déclic avant d'installer)"
+        description: "Ce qui change (affiché dans Declic avant d'installer)"
         required: true
       prerelease:
         description: "Version bêta (ne sera pas proposée aux utilisateurs)"
@@ -81,7 +81,7 @@ jobs:
           repository: ${{ vars.RELEASES_REPO || github.repository }}
           token: ${{ secrets.RELEASES_TOKEN || github.token }}
           tag_name: v${{ inputs.version }}
-          name: Déclic ${{ inputs.version }}
+          name: Declic ${{ inputs.version }}
           body: ${{ inputs.notes }}
           prerelease: ${{ inputs.prerelease }}
           files: |
@@ -100,7 +100,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ inputs.version }}
-          name: Déclic ${{ inputs.version }}
+          name: Declic ${{ inputs.version }}
           prerelease: ${{ inputs.prerelease }}
           body: |
             ${{ inputs.notes }}

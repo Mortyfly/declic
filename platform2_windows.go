@@ -322,7 +322,7 @@ Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 [System.Windows.Forms.Application]::EnableVisualStyles()
 $f = New-Object System.Windows.Forms.Form
-$f.Text = 'Déclic'; $f.ClientSize = New-Object System.Drawing.Size(380, 320)
+$f.Text = 'Declic'; $f.ClientSize = New-Object System.Drawing.Size(380, 320)
 $f.StartPosition = 'CenterScreen'; $f.TopMost = $true; $f.FormBorderStyle = 'FixedDialog'
 $f.MaximizeBox = $false; $f.MinimizeBox = $false; $f.ShowInTaskbar = $true
 $f.Font = New-Object System.Drawing.Font('Segoe UI', 10)
@@ -437,14 +437,16 @@ func (p *winPlatform) ClipboardSetImagePNG(png []byte) error {
 // Menu « Envoyer vers » de l'Explorateur
 
 // Nom de l'entrée (suit la langue) ; les anciens noms sont retirés.
-func sendToName() string { return T("Téléphone (Déclic)") + ".lnk" }
+func sendToName() string { return T("Téléphone (Declic)") + ".lnk" }
 
-var sendToOldNames = []string{"iPhone (Déclic).lnk", "Téléphone (Déclic).lnk", "Phone (Déclic).lnk"}
+var sendToOldNames = []string{"iPhone (Declic).lnk", "Téléphone (Declic).lnk", "Phone (Declic).lnk",
+	"iPhone (Déclic).lnk", "Téléphone (Déclic).lnk", "Phone (Déclic).lnk"} // avant 0.33 : « Déclic »
 
 // Deuxième entrée : partager avec un appareil du réseau local.
-func sendToShareName() string { return T("Appareil du réseau (Déclic)") + ".lnk" }
+func sendToShareName() string { return T("Appareil du réseau (Declic)") + ".lnk" }
 
-var sendToShareOldNames = []string{"Appareil du réseau (Déclic).lnk", "Network device (Déclic).lnk"}
+var sendToShareOldNames = []string{"Appareil du réseau (Declic).lnk", "Network device (Declic).lnk",
+	"Appareil du réseau (Déclic).lnk", "Network device (Déclic).lnk"}
 
 func (p *winPlatform) sendToPath() string {
 	g := parseGUID("8983036C-27C0-404B-8F08-102D10DCFD74") // FOLDERID_SendTo
@@ -490,13 +492,13 @@ func (p *winPlatform) SetSendTo(enabled bool) error {
 	if err := createShortcut(lnkSpec{Path: share, Target: exe, Args: "share", Icon: icon, Dir: filepath.Dir(exe), Description: T("Partager avec un appareil du réseau local")}); err != nil {
 		logf("envoyer vers : entrée « appareil du réseau » non créée (%v)", err)
 	}
-	err := createShortcut(lnkSpec{Path: lnk, Target: exe, Args: "send", Icon: icon, Dir: filepath.Dir(exe), Description: T("Envoyer au téléphone avec Déclic")})
+	err := createShortcut(lnkSpec{Path: lnk, Target: exe, Args: "send", Icon: icon, Dir: filepath.Dir(exe), Description: T("Envoyer au téléphone avec Declic")})
 	if err != nil {
 		// Repli : PowerShell, comme avant.
 		logf("envoyer vers : création directe impossible (%v), essai avec PowerShell", err)
 		script := "$ws = New-Object -ComObject WScript.Shell\n$l = $ws.CreateShortcut(" + psQuote(lnk) + ")\n" +
 			"$l.TargetPath = " + psQuote(exe) + "\n$l.Arguments = 'send'\n$l.IconLocation = " + psQuote(icon+",0") +
-			"\n$l.Description = " + psQuote(T("Envoyer au téléphone avec Déclic")) + "\n$l.Save()\n"
+			"\n$l.Description = " + psQuote(T("Envoyer au téléphone avec Declic")) + "\n$l.Save()\n"
 		if _, err2 := p.runPS(script, 60*time.Second); err2 != nil {
 			return fmt.Errorf("création du raccourci Envoyer vers : %v ; %v", err, err2)
 		}

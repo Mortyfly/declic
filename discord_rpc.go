@@ -21,7 +21,7 @@ import (
 // Contrôle direct de Discord (RPC local), comme Touch Portal ou Macro Deck :
 // chacun crée sa propre appli sur le portail développeur de Discord (son ID
 // client et son secret restent sur ce PC), Discord demande une fois
-// « Autoriser », puis Déclic coupe le micro ou le son, rejoint un salon
+// « Autoriser », puis Declic coupe le micro ou le son, rejoint un salon
 // vocal, et connaît l'état réel du micro, du son et du salon.
 //
 // Discord réserve ces fonctions (bêta privée) au propriétaire de l'appli et
@@ -293,7 +293,7 @@ func (c *discordRPC) authenticate(ctx context.Context, clientID, secret string, 
 		}
 		saveDiscordToken(nil) // jeton périmé ou retiré dans Discord
 	}
-	status(T("Accepter la demande de Déclic dans la fenêtre de Discord."))
+	status(T("Accepter la demande de Declic dans la fenêtre de Discord."))
 	actx, cancel := context.WithTimeout(ctx, 3*time.Minute)
 	defer cancel()
 	data, err := c.call(actx, "AUTHORIZE", map[string]any{"client_id": clientID, "scopes": discordScopes}, "")

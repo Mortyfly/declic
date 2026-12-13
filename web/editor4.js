@@ -1,5 +1,5 @@
 "use strict";
-/* Déclic 0.4 — lanceur, import de raccourcis, réglages avancés. */
+/* Declic 0.4 — lanceur, import de raccourcis, réglages avancés. */
 
 // ------------------------------------------------------------ lanceur
 
@@ -468,10 +468,10 @@ function selectionCard(cfg) {
 function resetCard() {
   return h("div", { class: "card panel", id: "set-reset" },
     h("h2", {}, "Repartir de zéro"),
-    h("p", { class: "help" }, "Revoir l'assistant du premier lancement, ou remettre Déclic comme neuf. Une sauvegarde est toujours faite avant (Documents › Déclic - sauvegardes)."),
+    h("p", { class: "help" }, "Revoir l'assistant du premier lancement, ou remettre Declic comme neuf. Une sauvegarde est toujours faite avant (Documents › Declic - sauvegardes)."),
     h("div", { class: "toolbar" },
       h("button", { class: "btn", onclick: () => openOnboarding() }, "Revoir l'assistant de démarrage"),
-      h("button", { class: "btn danger", onclick: openReset }, "Réinitialiser Déclic…")));
+      h("button", { class: "btn danger", onclick: openReset }, "Réinitialiser Declic…")));
 }
 
 function explorerCard() {
@@ -505,40 +505,40 @@ function reportCard() {
     } }, "Créer le rapport")));
 }
 
-// Retirer Déclic de ce PC : ce qu'il a posé dans Windows part, sauvegarde
-// faite, données à la corbeille seulement si demandé ; Déclic se ferme.
+// Retirer Declic de ce PC : ce qu'il a posé dans Windows part, sauvegarde
+// faite, données à la corbeille seulement si demandé ; Declic se ferme.
 function uninstallCard() {
   if (S.data.store) return null; // version Store : désinstallée par Windows
   return h("div", { class: "card panel", id: "set-uninstall" },
-    h("h2", {}, "Retirer Déclic de ce PC"),
-    h("p", { class: "help" }, "Retire tout ce que Déclic a ajouté à Windows, puis ferme Déclic. Il ne reste plus qu'à supprimer le fichier Declic.exe."),
-    h("div", {}, h("button", { class: "btn danger", onclick: openUninstall }, "Retirer Déclic de ce PC…")));
+    h("h2", {}, "Retirer Declic de ce PC"),
+    h("p", { class: "help" }, "Retire tout ce que Declic a ajouté à Windows, puis ferme Declic. Il ne reste plus qu'à supprimer le fichier Declic.exe."),
+    h("div", {}, h("button", { class: "btn danger", onclick: openUninstall }, "Retirer Declic de ce PC…")));
 }
 
 function openUninstall() {
   const data = h("input", { type: "checkbox" });
-  const go = h("button", { class: "btn danger" }, "Retirer et fermer Déclic");
+  const go = h("button", { class: "btn danger" }, "Retirer et fermer Declic");
   go.addEventListener("click", async () => {
     go.disabled = true;
     try {
       await api("POST", "/api/uninstall-pc", { removeData: data.checked });
       openDialog(h("div", { class: "dlg" },
-        h("h2", {}, "Déclic se ferme"),
-        h("p", { class: "help" }, "Son dossier s'ouvre : supprimer le fichier Declic.exe pour terminer. Sauvegarde dans Documents › Déclic - sauvegardes.")));
+        h("h2", {}, "Declic se ferme"),
+        h("p", { class: "help" }, "Son dossier s'ouvre : supprimer le fichier Declic.exe pour terminer. Sauvegarde dans Documents › Declic - sauvegardes.")));
     } catch (e) { toast(e.message, true); go.disabled = false; }
   });
   openDialog(h("div", { class: "dlg" },
-    h("h2", {}, "Retirer Déclic de ce PC ?"),
+    h("h2", {}, "Retirer Declic de ce PC ?"),
     h("ul", { class: "help", style: { margin: 0, paddingLeft: "18px", display: "grid", gap: "4px" } },
       h("li", {}, "Retirés : démarrage avec Windows, entrée du menu Démarrer, « Envoyer vers », menus clic droit, icônes des raccourcis."),
-      h("li", {}, "Une sauvegarde est créée d'abord dans Documents › Déclic - sauvegardes."),
+      h("li", {}, "Une sauvegarde est créée d'abord dans Documents › Declic - sauvegardes."),
       h("li", {}, "Les fichiers reçus du téléphone restent où ils sont."),
-      h("li", {}, "Déclic se ferme ensuite ; le relancer remet tout en place.")),
+      h("li", {}, "Declic se ferme ensuite ; le relancer remet tout en place.")),
     h("label", { class: "switch" }, data, "Mettre aussi les réglages et les raccourcis à la corbeille"),
     h("div", { class: "dlg-foot" }, h("button", { class: "btn", onclick: closeDialog }, "Annuler"), go)));
 }
 
-// Réinitialisation : sauvegarde, nettoyage de ce que Déclic a posé dans Windows, assistant.
+// Réinitialisation : sauvegarde, nettoyage de ce que Declic a posé dans Windows, assistant.
 function openReset() {
   const keep = h("input", { type: "checkbox" });
   const go = h("button", { class: "btn danger" }, "Réinitialiser");
@@ -550,14 +550,14 @@ function openReset() {
       S.data = await api("GET", "/api/state");
       S.selected = S.data.shortcuts[0]?.id || null;
       render();
-      toast("Déclic est reparti de zéro. Sauvegarde dans Documents › Déclic - sauvegardes.");
+      toast("Declic est reparti de zéro. Sauvegarde dans Documents › Declic - sauvegardes.");
       openOnboarding();
     } catch (e) { toast(e.message, true); go.disabled = false; }
   });
   openDialog(h("div", { class: "dlg" },
-    h("h2", {}, "Réinitialiser Déclic ?"),
+    h("h2", {}, "Réinitialiser Declic ?"),
     h("ul", { class: "help", style: { margin: 0, paddingLeft: "18px", display: "grid", gap: "4px" } },
-      h("li", {}, "Une sauvegarde est créée d'abord dans Documents › Déclic - sauvegardes."),
+      h("li", {}, "Une sauvegarde est créée d'abord dans Documents › Declic - sauvegardes."),
       h("li", {}, "Réglages remis par défaut ; démarrage avec Windows, « Envoyer vers » et menus clic droit retirés."),
       h("li", {}, "Le téléphone devra être relié de nouveau (nouveau QR code) : l'ancienne adresse ne marchera plus."),
       h("li", {}, "L'historique du presse-papier et les envois au téléphone sont effacés.")),
@@ -577,7 +577,7 @@ function updateCard() {
     check.disabled = true; state.textContent = "Recherche…";
     try {
       info = await api("GET", "/api/update");
-      if (!info.available) { state.textContent = `Déclic ${S.data.version} est à jour.`; install.hidden = true; notes.hidden = true; }
+      if (!info.available) { state.textContent = `Declic ${S.data.version} est à jour.`; install.hidden = true; notes.hidden = true; }
       else {
         state.textContent = `Version ${info.version} disponible (installée : ${S.data.version}).`;
         notes.textContent = info.notes || ""; notes.hidden = !info.notes;
@@ -591,7 +591,7 @@ function updateCard() {
     if (!info) return;
     if (!info.oneClick) { api("POST", "/api/open-url", { url: info.url }); return; }
     install.disabled = check.disabled = true;
-    state.textContent = "Téléchargement et vérification… Déclic redémarre tout seul ensuite (quelques secondes).";
+    state.textContent = "Téléchargement et vérification… Declic redémarre tout seul ensuite (quelques secondes).";
     try {
       await api("POST", "/api/update/install");
       state.textContent = `Version ${info.version} installée : redémarrage…`;
@@ -599,7 +599,7 @@ function updateCard() {
   });
   return h("div", { class: "card panel" },
     h("h2", {}, "Mises à jour"),
-    h("p", { class: "help" }, "Déclic vérifie de lui-même, discrètement, et prévient quand une nouvelle version sort. L'installation se fait en un clic : raccourcis et réglages sont conservés."),
+    h("p", { class: "help" }, "Declic vérifie de lui-même, discrètement, et prévient quand une nouvelle version sort. L'installation se fait en un clic : raccourcis et réglages sont conservés."),
     h("div", { class: "toolbar" }, check, install),
     state, notes,
     h("label", { class: "switch" }, h("input", { type: "checkbox", checked: !!S.data.config.betaUpdates, onchange: (e) => saveConfig({ betaUpdates: e.target.checked }) }), h("span", {}, "Recevoir aussi les versions bêta (nouveautés en avant-première, parfois moins stables)")));
@@ -677,7 +677,7 @@ function launcherCard(cfg) {
         h("kbd", {}, "Entrée"), h("span", {}, "ouvrir"),
         h("kbd", {}, "Ctrl+Entrée"), h("span", {}, "ouvrir l'emplacement du fichier"),
         h("kbd", {}, "Ctrl+Maj+Entrée"), h("span", {}, "exécuter en tant qu'administrateur"),
-        h("kbd", {}, "Tab ou →"), h("span", {}, "toutes les actions (copier le chemin, envoyer au téléphone, raccourcis Déclic du clic droit…)"),
+        h("kbd", {}, "Tab ou →"), h("span", {}, "toutes les actions (copier le chemin, envoyer au téléphone, raccourcis Declic du clic droit…)"),
         h("kbd", {}, "Clic droit"), h("span", {}, "le menu clic droit de Windows"),
         h("kbd", {}, "f mot"), h("span", {}, "seulement les fichiers"),
         h("kbd", {}, "cb mot"), h("span", {}, "l'historique du presse-papier"),
@@ -688,7 +688,7 @@ function launcherCard(cfg) {
     h("div", { class: "card panel", id: "set-search-files" },
       h("h2", {}, "Recherche de fichiers"),
       toggle("Chercher aussi dans mes fichiers", !cfg.launcherNoFiles, async (v) => { if (await saveConfig({ launcherNoFiles: !v })) { cfg.launcherNoFiles = !v; setTimeout(refresh, 1500); } }),
-      h("p", { class: "help" }, "Déclic garde en mémoire la liste des noms de fichiers (jamais leur contenu, et rien n'est envoyé) du Bureau, des Documents, Téléchargements, Images, Vidéos, Musique et OneDrive. Les dossiers techniques (Windows, Program Files, AppData, node_modules, .git…) sont ignorés."),
+      h("p", { class: "help" }, "Declic garde en mémoire la liste des noms de fichiers (jamais leur contenu, et rien n'est envoyé) du Bureau, des Documents, Téléchargements, Images, Vidéos, Musique et OneDrive. Les dossiers techniques (Windows, Program Files, AppData, node_modules, .git…) sont ignorés."),
       status,
       h("h3", {}, "Disques entiers"),
       h("p", { class: "help" }, "Cocher un disque pour chercher dans tous ses fichiers (D:, disque externe, clé USB…). Un gros disque peut prendre une minute à indexer la première fois."),

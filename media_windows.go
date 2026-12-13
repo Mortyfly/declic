@@ -23,9 +23,9 @@ import (
 // Lecture en cours : GlobalSystemMediaTransportControlsSessionManager (WinRT).
 // Lu ET piloté dans un petit processus à part (« Declic.exe --media-watch ») :
 // si Windows ou un lecteur se comporte mal, seul ce processus tombe, jamais
-// Déclic. Il donne l'état une fois par seconde, exécute les commandes
+// Declic. Il donne l'état une fois par seconde, exécute les commandes
 // (lecture/pause, suivant, précédent) sur la session affichée, et s'arrête
-// avec Déclic.
+// avec Declic.
 
 var (
 	shcore                              = syscall.NewLazyDLL("shcore.dll")
@@ -129,7 +129,7 @@ func (p *winPlatform) mediaNowSMTC() (MediaInfo, error) {
 // qui joue), pas sur celle que Windows juge « courante ». Si le lecteur ne
 // réagit pas, la même commande passe par Windows (WM_APPCOMMAND envoyé au
 // shell : elle ne dépend pas de la fenêtre au premier plan, contrairement
-// aux touches multimédia, que la fenêtre de Déclic garde pour elle).
+// aux touches multimédia, que la fenêtre de Declic garde pour elle).
 // false : rien n'a pu partir, l'appelant envoie la touche.
 func (p *winPlatform) MediaControl(op string) bool {
 	w := &mediaW
@@ -272,7 +272,7 @@ func (w *mediaWatcher) start() {
 	w.mu.Unlock()
 	cmd := exec.Command(exe, args...)
 	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: createNoWindow}
-	stdin, _ := cmd.StdinPipe() // fermé à la sortie de Déclic : le processus s'arrête
+	stdin, _ := cmd.StdinPipe() // fermé à la sortie de Declic : le processus s'arrête
 	out, err := cmd.StdoutPipe()
 	if err == nil {
 		err = cmd.Start()
@@ -623,7 +623,7 @@ func mediaInfoWinRT(art *mediaArt, artTry func()) (MediaInfo, error) {
 								art.key, art.id, art.tries = key, "", 0
 							}
 							art.tries++
-							artTry() // si la lecture de la pochette fait tomber le processus, Déclic s'en passera
+							artTry() // si la lecture de la pochette fait tomber le processus, Declic s'en passera
 							if data := mediaThumbnail(props); len(data) > 0 {
 								tmp := mediaArtPath() + ".tmp"
 								if os.WriteFile(tmp, data, 0o600) == nil && os.Rename(tmp, mediaArtPath()) == nil {

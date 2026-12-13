@@ -46,7 +46,7 @@ func runPopup(url string) {
 		AutoFocus: true,
 		DataPath:  filepath.Join(dataDir(), "fenetre"),
 		WindowOptions: webview2.WindowOptions{
-			Title:  "Déclic — QR code",
+			Title:  "Declic — QR code",
 			Width:  sc(460),
 			Height: sc(640),
 			IconId: 1,

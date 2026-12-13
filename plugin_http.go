@@ -536,7 +536,7 @@ func parsePluginFile(b []byte) (*PluginManifest, error) {
 	}
 	for _, p := range builtinPlugins {
 		if p.Manifest().ID == m.ID {
-			return nil, fmt.Errorf(T("« %s » est une connexion intégrée à Déclic"), m.ID)
+			return nil, fmt.Errorf(T("« %s » est une connexion intégrée à Declic"), m.ID)
 		}
 	}
 	m.Installed = true
@@ -617,7 +617,7 @@ func parseManifest(b []byte) (*PluginManifest, error) {
 	return &m, nil
 }
 
-// Connexions « web » intégrées à Déclic (web/connectors), à activer dans la
+// Connexions « web » intégrées à Declic (web/connectors), à activer dans la
 // page Connexions.
 var embeddedConnectors = func() []pluginImpl {
 	_ = obsPluginImpl // OBS d'abord dans la page Connexions

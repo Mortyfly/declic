@@ -16,8 +16,8 @@ import (
 // FR, micro coupé, OBS qui enregistre…) et dont l'apparence change avec.
 //
 // L'état vient soit de Windows ou d'une connexion (source « wifi »,
-// « keyboard », « obs.recording »… : Déclic le lit, l'affichage reste juste
-// même si on change ailleurs), soit de Déclic lui-même (source vide : état
+// « keyboard », « obs.recording »… : Declic le lit, l'affichage reste juste
+// même si on change ailleurs), soit de Declic lui-même (source vide : état
 // retenu, avancé par l'étape « Changer l'état du bouton »).
 
 type BtnState struct {
@@ -29,7 +29,7 @@ type BtnState struct {
 }
 
 type StateButton struct {
-	Source string     `json:"source"` // "" : retenu par Déclic ; « app » : appli ouverte ou fermée
+	Source string     `json:"source"` // "" : retenu par Declic ; « app » : appli ouverte ou fermée
 	States []BtnState `json:"states"`
 	App    *AppRef    `json:"app,omitempty"` // pour la source « app »
 }
@@ -264,7 +264,7 @@ func pluginSources() []*btnSource {
 						call = st.SetOn
 					}
 					if call == nil {
-						return fmt.Errorf(T("« %s » ne se change pas depuis Déclic"), st.Name)
+						return fmt.Errorf(T("« %s » ne se change pas depuis Declic"), st.Name)
 					}
 					ctx, cancel := contextTimeout(20 * time.Second)
 					defer cancel()
@@ -299,7 +299,7 @@ func findSource(id string) *btnSource {
 }
 
 // ---------------------------------------------------------------------------
-// États retenus par Déclic (etats.json) et lecture des sources (cache court).
+// États retenus par Declic (etats.json) et lecture des sources (cache court).
 
 type buttonStore struct {
 	mu    sync.Mutex

@@ -38,13 +38,13 @@ func TestDiscordWebhook(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	d := &discordPlugin{settings: map[string]string{"webhook": srv.URL + "/api/webhooks/1/abc", "name": "Déclic"}, client: srv.Client(),
+	d := &discordPlugin{settings: map[string]string{"webhook": srv.URL + "/api/webhooks/1/abc", "name": "Declic"}, client: srv.Client(),
 		allow: func(u string) bool { return strings.HasPrefix(u, srv.URL) }}
 	ctx := context.Background()
 	if _, err := d.Do(ctx, "send", map[string]string{"message": "Partie lancée @everyone"}); err != nil {
 		t.Fatal(err)
 	}
-	if got[0]["content"] != "Partie lancée @everyone" || got[0]["username"] != "Déclic" {
+	if got[0]["content"] != "Partie lancée @everyone" || got[0]["username"] != "Declic" {
 		t.Fatalf("message : %+v", got[0])
 	}
 	if am, _ := got[0]["allowed_mentions"].(map[string]any); am == nil {

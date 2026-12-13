@@ -18,7 +18,7 @@ import (
 	"time"
 )
 
-// Faux OBS : protocole obs-websocket 5 réduit à ce que Déclic utilise.
+// Faux OBS : protocole obs-websocket 5 réduit à ce que Declic utilise.
 type fakeOBS struct {
 	ln       net.Listener
 	password string

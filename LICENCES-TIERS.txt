@@ -1,4 +1,4 @@
-Déclic intègre ces logiciels libres. Merci à leurs auteurs.
+Declic intègre ces logiciels libres. Merci à leurs auteurs.
 Texte complet de chaque licence ci-dessous.
 
 ==============================================================================

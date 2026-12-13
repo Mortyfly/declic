@@ -79,7 +79,7 @@ func TestPowerRequestFreshness(t *testing.T) {
 	if op, _ := PendingPower(); op != "" {
 		t.Fatal("pas annulé")
 	}
-	// Juste après le démarrage de Déclic : jamais d'arrêt.
+	// Juste après le démarrage de Declic : jamais d'arrêt.
 	startedAt = time.Now()
 	if c := req("restart", time.Now()); c != 409 {
 		t.Fatal("arrêt juste après le démarrage", c)

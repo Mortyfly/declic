@@ -1,8 +1,8 @@
-# Créer un thème pour Déclic
+# Créer un thème pour Declic
 
 Un thème est un fichier texte `.declictheme` (du JSON). Il s'importe dans
 Réglages › Apparence › « Importer un thème… », ou en le déposant sur la
-fenêtre de Déclic. Le plus simple pour commencer : « Personnaliser » un thème
+fenêtre de Declic. Le plus simple pour commencer : « Personnaliser » un thème
 fourni, puis « Exporter » ; le fichier arrive dans Téléchargements.
 
 Un thème ne contient que des couleurs et quelques réglages d'affichage : pas
@@ -46,7 +46,7 @@ de CSS libre, pas d'image, pas d'adresse. Il peut donc s'échanger sans risque.
   - `text` et `muted` : le texte et le texte secondaire ;
   - `line` : les bordures ;
   - `accent` : boutons principaux, sélection. Le texte posé dessus (noir ou
-    blanc) est choisi par Déclic pour rester lisible.
+    blanc) est choisi par Declic pour rester lisible.
 - `darkColors` : avec `base: "auto"`, les couleurs utilisées quand Windows est
   en sombre (sinon `colors` sert dans les deux cas).
 - `effect` : `none`, `acrylic` (ce qui est derrière la fenêtre, flouté) ou
@@ -55,7 +55,7 @@ de CSS libre, pas d'image, pas d'adresse. Il peut donc s'échanger sans risque.
 - `opacity` : avec un effet, l'opacité du fond, de 0,15 (très transparent) à 1.
 - `radius` : arrondi des cartes et boutons, de 0 à 20 px.
 - `font` : nom d'une police installée sur le PC (lettres, chiffres, espaces,
-  tirets). Absente du PC, Déclic reprend Segoe UI.
+  tirets). Absente du PC, Declic reprend Segoe UI.
 
 L'appli et le mini-lanceur peuvent avoir des thèmes différents (Réglages ›
 Apparence › Thème du mini-lanceur).
@@ -64,7 +64,7 @@ Apparence › Thème du mini-lanceur).
 
 - Vérifier le contraste : `text` sur `surface` doit rester lisible (4,5:1 au
   moins), `muted` aussi.
-- Avec un effet, garder des cartes assez opaques : Déclic ajoute de lui-même
+- Avec un effet, garder des cartes assez opaques : Declic ajoute de lui-même
   un peu d'opacité aux cartes par rapport au fond.
 - Les couleurs des touches de raccourcis ne changent pas : elles restent
   celles choisies pour chaque raccourci.

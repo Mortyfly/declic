@@ -87,7 +87,7 @@ func widgetRoutes2(api *http.ServeMux) {
 		}
 		writeJSON(w, 200, all)
 	})
-	// Widgets déclarés par une connexion (« w:p.ha.salon ») : Déclic les dessine.
+	// Widgets déclarés par une connexion (« w:p.ha.salon ») : Declic les dessine.
 	api.HandleFunc("GET /api/pwidget", func(w http.ResponseWriter, r *http.Request) {
 		full := r.URL.Query().Get("id")
 		wd, m, ok := plugins.Widget(full)
@@ -165,7 +165,7 @@ func widgetRoutes2(api *http.ServeMux) {
 		out := map[string]any{"connected": isYes(st("connected")), "scene": st("scene"), "recording": isYes(st("recording")),
 			"streaming": isYes(st("streaming")), "paused": isYes(st("paused")), "scenes": []string{}}
 		if _, ok := plugins.State("obs.connected"); !ok {
-			out["off"] = true // connexion OBS désactivée dans Déclic
+			out["off"] = true // connexion OBS désactivée dans Declic
 		} else if r.URL.Query().Get("scenes") != "" && isYes(st("connected")) {
 			plugins.mu.Lock()
 			e := plugins.entries["obs"]

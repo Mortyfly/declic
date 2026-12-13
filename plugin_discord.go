@@ -25,10 +25,10 @@ import (
 // Portal), ou à défaut par les raccourcis clavier réglés dans Discord.
 
 var discordManifest = &PluginManifest{
-	ID: "discord", Name: "Discord", Version: "1.1", Author: "Déclic", Glyph: "chat", Color: "#5865F2",
+	ID: "discord", Name: "Discord", Version: "1.1", Author: "Declic", Glyph: "chat", Color: "#5865F2",
 	Description: "Couper le micro ou le son (avec leur état réel), rejoindre un salon vocal, écrire ou envoyer un fichier dans un salon.",
 	Link:        "https://discord.com/developers/applications",
-	Help: "Contrôle direct (conseillé) : sur discord.com/developers/applications, « New Application » (un nom au choix), puis page OAuth2 : copier le Client ID et le Client Secret (« Reset Secret ») ici, et ajouter la redirection http://127.0.0.1 (« Add Redirect », puis enregistrer). Discord demande ensuite une fois d'autoriser Déclic. " +
+	Help: "Contrôle direct (conseillé) : sur discord.com/developers/applications, « New Application » (un nom au choix), puis page OAuth2 : copier le Client ID et le Client Secret (« Reset Secret ») ici, et ajouter la redirection http://127.0.0.1 (« Add Redirect », puis enregistrer). Discord demande ensuite une fois d'autoriser Declic. " +
 		"Sans appli : raccourcis clavier (Paramètres utilisateur › Raccourcis clavier : « Activer/désactiver le micro » et « Activer/désactiver le son », puis la même combinaison ici). " +
 		"Écrire dans un salon : paramètres du salon › Intégrations › Webhooks › Nouveau webhook › « Copier l'URL du webhook ».",
 	Settings: []Field{

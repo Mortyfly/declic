@@ -144,7 +144,7 @@ var catalogMore = []ActionDef{
 		Description: "Affiche un texte dans une fenêtre. Lancé depuis le téléphone, le texte s'affiche sur le téléphone.",
 		Summary:     "{text}",
 		Fields: []Field{
-			{Key: "title", Label: "Titre", Kind: "text", Template: true, Default: "Déclic"},
+			{Key: "title", Label: "Titre", Kind: "text", Template: true, Default: "Declic"},
 			{Key: "text", Label: "Texte", Kind: "textarea", Template: true, Default: "{{résultat}}"},
 		}},
 	{Type: "speak", Name: "Lire à voix haute", Category: catInter, Glyph: "volume",
@@ -221,8 +221,8 @@ var catalogMore = []ActionDef{
 		Fields: []Field{
 			{Key: "what", Label: "Récupérer", Kind: "select", Default: "auto", Options: opts("auto", "Fichiers copiés, sinon l'image", "files", "Seulement les fichiers copiés", "image", "Seulement une image copiée")},
 			{Key: "filter", Label: "Fichiers à garder", Kind: "select", Default: "all", Options: opts("all", "Tous", "images", "Seulement les images")},
-			{Key: "folder", Label: "Dossier où enregistrer une image copiée", Kind: "text", Template: true, Default: "{{images}}\\Presse-papier Déclic",
-				Help: "Une image copiée n'est pas encore un fichier : Déclic l'enregistre ici en PNG."},
+			{Key: "folder", Label: "Dossier où enregistrer une image copiée", Kind: "text", Template: true, Default: "{{images}}\\Presse-papier Declic",
+				Help: "Une image copiée n'est pas encore un fichier : Declic l'enregistre ici en PNG."},
 		}},
 	{Type: "clipboard_set_files", Name: "Copier des fichiers", Category: catText, Glyph: "copy",
 		Description: "Met des fichiers dans le presse-papier, comme Ctrl+C dans l'Explorateur, prêts à coller dans un dossier, un mail, Discord, WhatsApp…",

@@ -28,7 +28,7 @@ async function importPluginText(text) {
       h("li", {}, `${(m.actions || []).length} étape(s), ${(m.states || []).length} état(s), ${(m.widgets || []).length} widget(s)`),
       m.author ? h("li", {}, "Auteur : ", h("span", { translate: "no" }, m.author)) : null,
       h("li", { class: "risk" }, "Contacte uniquement : ", h("code", { translate: "no" }, hostOf), " (adresse à régler ensuite)")),
-    h("p", { class: "help" }, "Une connexion « web » ne contient pas de programme : Déclic envoie seulement les requêtes qu'elle décrit, à l'adresse indiquée dans ses réglages."),
+    h("p", { class: "help" }, "Une connexion « web » ne contient pas de programme : Declic envoie seulement les requêtes qu'elle décrit, à l'adresse indiquée dans ses réglages."),
     h("div", { class: "dlg-foot" },
       h("button", { class: "btn", onclick: closeDialog }, "Annuler"),
       h("button", { class: "btn primary", onclick: async () => {

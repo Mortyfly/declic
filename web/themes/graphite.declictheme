@@ -1,7 +1,7 @@
 {
   "id": "graphite",
   "name": "Graphite",
-  "author": "Déclic",
+  "author": "Declic",
   "version": "1.0",
   "description": "Noir profond, pour les écrans OLED.",
   "base": "dark",

@@ -1,5 +1,5 @@
 "use strict";
-/* Déclic 0.10 — abréviations, menu sur le texte sélectionné. */
+/* Declic 0.10 — abréviations, menu sur le texte sélectionné. */
 
 // ------------------------------------------------------------ abréviations
 
@@ -71,7 +71,7 @@ function renderAbbrevs() {
     h("div", { class: "card panel" },
       h("h2", {}, "Essayer"),
       h("textarea", { class: "prose", placeholder: "Taper une abréviation ici pour l'essayer, par exemple ;date", rows: "3" }),
-      h("p", { class: "help" }, "Confidentialité : pour reconnaître une abréviation, Déclic ne garde en mémoire que les derniers caractères tapés. Rien n'est enregistré ni envoyé. Tout se coupe ici à tout moment.")))));
+      h("p", { class: "help" }, "Confidentialité : pour reconnaître une abréviation, Declic ne garde en mémoire que les derniers caractères tapés. Rien n'est enregistré ni envoyé. Tout se coupe ici à tout moment.")))));
 }
 
 function $$(sel) { return [...document.querySelectorAll(sel)]; }

@@ -154,7 +154,7 @@ func TestOutboxSharedAndRecovered(t *testing.T) {
 	if _, err := a.AddFile(f); err != nil {
 		t.Fatal(err)
 	}
-	// Un second processus Déclic sur les mêmes données : rien ne doit se perdre.
+	// Un second processus Declic sur les mêmes données : rien ne doit se perdre.
 	b := NewOutbox(dir)
 	b.AddText("depuis b")
 	a.AddText("depuis a")

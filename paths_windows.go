@@ -32,7 +32,7 @@ func launchExe() string {
 	return exe
 }
 
-// appIconFile : fichier contenant l'icône de Déclic (index 0).
+// appIconFile : fichier contenant l'icône de Declic (index 0).
 func appIconFile() string {
 	exe, _ := os.Executable()
 	if !storeBuild {

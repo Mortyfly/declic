@@ -1,5 +1,5 @@
 {
-  "id": "wled", "name": "WLED", "version": "1.0", "author": "Déclic",
+  "id": "wled", "name": "WLED", "version": "1.0", "author": "Declic",
   "description": "Rubans et lampes LED WLED : allumer, luminosité, préréglages, couleur.",
   "glyph": "lightbulb", "color": "#FF9500",
   "help": "Dans l'appli WLED : Config › WiFi Setup, noter l'adresse IP (ou wled-xxx.local).",

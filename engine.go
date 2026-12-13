@@ -181,7 +181,7 @@ var catalog = []ActionDef{
 	{Type: "notify", Name: "Notification", Category: catInter, Glyph: "chat",
 		Description: "Affiche une notification Windows.", Summary: "{message}",
 		Fields: []Field{
-			{Key: "title", Label: "Titre", Kind: "text", Template: true, Default: "Déclic"},
+			{Key: "title", Label: "Titre", Kind: "text", Template: true, Default: "Declic"},
 			{Key: "message", Label: "Message", Kind: "textarea", Template: true, Default: "{{résultat}}"},
 		}},
 	{Type: "ask", Name: "Demander un texte", Category: catInter, Glyph: "edit",
@@ -211,7 +211,7 @@ var catalog = []ActionDef{
 		Description: "Envoie une notification sur le téléphone (à activer dans les réglages de la télécommande, ou avec ntfy).",
 		Summary:     "{message}",
 		Fields: []Field{
-			{Key: "title", Label: "Titre", Kind: "text", Template: true, Default: "Déclic"},
+			{Key: "title", Label: "Titre", Kind: "text", Template: true, Default: "Declic"},
 			{Key: "message", Label: "Message", Kind: "textarea", Template: true, Default: "{{résultat}}"},
 			{Key: "priority", Label: "Priorité", Kind: "select", Default: "3", Options: opts("2", "Basse", "3", "Normale", "4", "Haute", "5", "Urgente")},
 			{Key: "click", Label: "Lien ouvert en touchant la notification", Kind: "text", Template: true, Placeholder: "facultatif : https://…"},
@@ -234,7 +234,7 @@ var catalog = []ActionDef{
 		Produces:    true, Summary: "{mode}",
 		Fields: []Field{
 			{Key: "mode", Label: "Capture", Kind: "select", Default: "zone", Options: opts("zone", "Zone choisie à la souris", "full", "Tout l'écran", "window", "La fenêtre active")},
-			{Key: "folder", Label: "Dossier", Kind: "text", Template: true, Default: "{{images}}\\Captures Déclic"},
+			{Key: "folder", Label: "Dossier", Kind: "text", Template: true, Default: "{{images}}\\Captures Declic"},
 			{Key: "copy", Label: "Copier aussi l'image dans le presse-papier", Kind: "bool", Default: "true", Help: "La capture de zone est toujours copiée par Windows."},
 		}},
 	{Type: "file_append", Name: "Écrire dans un fichier", Category: catApps, Glyph: "save",
@@ -472,12 +472,12 @@ func (e *Engine) run(sc *Shortcut, rc *runCtx) RunReport {
 var firstNumber = regexp.MustCompile(`[0-9]+(?:[.,][0-9]+)?`)
 
 // safeExec transforme une panne interne (bug, fichier piégé) en erreur du
-// raccourci au lieu de faire tomber Déclic.
+// raccourci au lieu de faire tomber Declic.
 func (e *Engine) safeExec(nodes []*node, rc *runCtx) (err error) {
 	defer func() {
 		if p := recover(); p != nil {
 			logf("panne interne : %v\n%s", p, debug.Stack())
-			err = fmt.Errorf("erreur interne de Déclic (%v) : détails dans declic.log", p)
+			err = fmt.Errorf("erreur interne de Declic (%v) : détails dans declic.log", p)
 		}
 	}()
 	return e.execNodes(nodes, rc)
@@ -774,7 +774,7 @@ func (e *Engine) exec(a Action, def *ActionDef, rc *runCtx) (string, error) {
 		}
 		dir := cleanPath(val("folder"))
 		if dir == "" {
-			dir = filepath.Join(plat.KnownFolder("pictures"), "Captures Déclic")
+			dir = brandDir(plat.KnownFolder("pictures"), "Captures Declic")
 		}
 		if err := os.MkdirAll(dir, 0o755); err != nil {
 			return "", err

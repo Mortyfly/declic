@@ -1,8 +1,8 @@
-/* Déclic — interface. Les raccourcis sont des touches : c'est le seul élément
+/* Declic — interface. Les raccourcis sont des touches : c'est le seul élément
    expressif. Tout le reste reste sobre, dans l'esprit de Windows 11. */
 
 /* Jetons Fluent (Windows 11) : fond Mica, calque de contenu, cartes, contrôles.
-   La couleur d'accent suit celle de Windows (--sys-accent, injectée par Déclic). */
+   La couleur d'accent suit celle de Windows (--sys-accent, injectée par Declic). */
 :root {
   --bg: #f3f3f3;              /* Mica */
   --nav: transparent;

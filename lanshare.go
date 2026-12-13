@@ -23,16 +23,16 @@ import (
 // Partage sur le réseau local : envoyer des fichiers à n'importe quel PC ou
 // téléphone du même réseau, sans appairage.
 //
-//   - Vers un autre PC qui a Déclic : il est trouvé tout seul (annonce UDP) ;
+//   - Vers un autre PC qui a Declic : il est trouvé tout seul (annonce UDP) ;
 //     le PC qui reçoit affiche « X veut envoyer N fichiers » avec un code à
 //     comparer, et rien n'arrive sans « Accepter ».
-//   - Depuis un téléphone ou un PC sans Déclic : la page /drop du PC (QR code
+//   - Depuis un téléphone ou un PC sans Declic : la page /drop du PC (QR code
 //     à scanner) envoie les fichiers, avec le même accord sur le PC.
-//   - Vers un téléphone sans Déclic : le QR code de téléchargement (qr.go).
+//   - Vers un téléphone sans Declic : le QR code de téléchargement (qr.go).
 
 var catalogLAN = []ActionDef{
 	{Type: "lan_share", Name: "Partager sur le réseau local", Category: catPhone, Glyph: "upload",
-		Description: "Ouvre la fenêtre de partage : les fichiers partent vers un autre PC Déclic du réseau (il doit accepter), ou deviennent un QR code de téléchargement pour un téléphone. Sans fichier : affiche le QR code qui permet à un téléphone ou un PC sans Déclic d'envoyer des fichiers à ce PC.",
+		Description: "Ouvre la fenêtre de partage : les fichiers partent vers un autre PC Declic du réseau (il doit accepter), ou deviennent un QR code de téléchargement pour un téléphone. Sans fichier : affiche le QR code qui permet à un téléphone ou un PC sans Declic d'envoyer des fichiers à ce PC.",
 		Summary:     "{path}",
 		Fields:      []Field{{Key: "path", Label: "Fichier(s), un par ligne (vide = recevoir)", Kind: "textarea", Template: true, Default: "{{entrée}}"}}},
 }
@@ -282,7 +282,7 @@ func (b *Bridge) receiveDrop(r *http.Request, o *dropOffer) ([]string, error) {
 }
 
 // ---------------------------------------------------------------------------
-// Envoi depuis ce PC vers un autre PC Déclic.
+// Envoi depuis ce PC vers un autre PC Declic.
 
 type shareJob struct {
 	ID    string   `json:"id"`
@@ -357,7 +357,7 @@ func addJob(j *shareJob) {
 }
 
 // stageShare : fichiers glissés sur la page Partage (le navigateur intégré ne
-// donne pas leur chemin) : copiés dans un dossier temporaire de Déclic.
+// donne pas leur chemin) : copiés dans un dossier temporaire de Declic.
 func (a *App) stageShare(r *http.Request) (*shareJob, error) {
 	mr, err := r.MultipartReader()
 	if err != nil {
@@ -425,7 +425,7 @@ func (j *shareJob) set(state, msg string) {
 	shareJobs.mu.Unlock()
 }
 
-// sendTo envoie les fichiers du partage à un autre PC Déclic.
+// sendTo envoie les fichiers du partage à un autre PC Declic.
 func (a *App) sendTo(j *shareJob, p peer) {
 	ctx, cancel := context.WithCancel(context.Background())
 	shareJobs.mu.Lock()
@@ -493,14 +493,14 @@ func (a *App) sendTo(j *shareJob, p peer) {
 	req.Header.Set("Content-Type", "application/json")
 	resp, err := cl.Do(req)
 	if err != nil {
-		j.set("failed", "« "+p.Name+" » ne répond pas. Déclic y est-il ouvert, avec le pont téléphone actif ?")
+		j.set("failed", "« "+p.Name+" » ne répond pas. Declic y est-il ouvert, avec le pont téléphone actif ?")
 		return
 	}
 	var got struct{ ID, Code string }
 	msg, _ := io.ReadAll(io.LimitReader(resp.Body, 4096))
 	resp.Body.Close()
 	if resp.StatusCode == http.StatusNotFound {
-		j.set("failed", "« "+p.Name+" » a une version de Déclic trop ancienne pour recevoir : la mettre à jour.")
+		j.set("failed", "« "+p.Name+" » a une version de Declic trop ancienne pour recevoir : la mettre à jour.")
 		return
 	}
 	if resp.StatusCode != 200 || json.Unmarshal(msg, &got) != nil || got.ID == "" {

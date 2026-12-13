@@ -58,7 +58,7 @@ func TestClipboardImageToFiles(t *testing.T) {
 	if !r.OK || !strings.HasSuffix(r.Result, ".jpg") {
 		t.Fatalf("%+v", r)
 	}
-	if !strings.HasPrefix(r.Result, filepath.Join(pics, "Presse-papier Déclic")) {
+	if !strings.HasPrefix(r.Result, filepath.Join(pics, "Presse-papier Declic")) {
 		t.Fatal(r.Result)
 	}
 	if fs, _ := p.ClipboardFiles(); len(fs) != 1 || fs[0] != r.Result {

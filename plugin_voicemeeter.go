@@ -16,7 +16,7 @@ import (
 var vmTargets = []string{"Strip[0]", "Strip[1]", "Strip[2]", "Strip[3]", "Strip[4]", "Bus[0]", "Bus[1]", "Bus[2]", "Bus[3]", "Bus[4]"}
 
 var voicemeeterManifest = &PluginManifest{
-	ID: "voicemeeter", Name: "Voicemeeter", Version: "1.0", Author: "Déclic", Glyph: "mic", Color: "#2C3E50",
+	ID: "voicemeeter", Name: "Voicemeeter", Version: "1.0", Author: "Declic", Glyph: "mic", Color: "#2C3E50",
 	Description: "Couper ou régler les entrées (Strip) et sorties (Bus) de Voicemeeter.",
 	Help:        "Voicemeeter doit être installé et ouvert. Strip[0] est la première entrée, Bus[0] la sortie A1.",
 	Settings:    []Field{},

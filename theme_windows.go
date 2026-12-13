@@ -19,7 +19,7 @@ import (
 )
 
 // Thème de Windows : clair ou sombre, et couleur d'accent choisie par
-// l'utilisateur. Déclic s'y aligne comme une application native.
+// l'utilisateur. Declic s'y aligne comme une application native.
 
 func systemDark() bool {
 	k, err := registry.OpenKey(registry.CURRENT_USER, `Software\Microsoft\Windows\CurrentVersion\Themes\Personalize`, registry.QUERY_VALUE)
@@ -106,7 +106,7 @@ func windowExStyle(ws WindowStyle) uint32 {
 	return 0
 }
 
-// leanWebView : la vue n'affiche que les pages de Déclic (adresse locale) ;
+// leanWebView : la vue n'affiche que les pages de Declic (adresse locale) ;
 // les services d'Edge qui n'y servent à rien (mises à jour de composants,
 // réseau de fond, filtre des sites, lecteur PDF) ne sont pas lancés : moins
 // de mémoire et aucune activité de fond. Un réglage déjà posé est respecté.
@@ -120,7 +120,7 @@ func leanWebView() {
 }
 
 // newWebView crée la vue. Si WebView2 refuse alors que les réglages allégés
-// sont en place (une fenêtre de Déclic d'une version précédente tourne encore
+// sont en place (une fenêtre de Declic d'une version précédente tourne encore
 // avec d'autres réglages), la fenêtre se relance une fois sans eux.
 func newWebView(o webview2.WebViewOptions) webview2.WebView {
 	edge.OnCreateFailed = func(code uintptr) {

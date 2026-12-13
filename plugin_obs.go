@@ -24,7 +24,7 @@ import (
 var obsPluginImpl = registerBuiltin(&obsPlugin{})
 
 var obsManifest = &PluginManifest{
-	ID: "obs", Name: "OBS Studio", Version: "1.0", Author: "Déclic", Glyph: "video", Color: "#302E31",
+	ID: "obs", Name: "OBS Studio", Version: "1.0", Author: "Declic", Glyph: "video", Color: "#302E31",
 	Description: "Scènes, enregistrement, stream, replay, micro et sources d'OBS, depuis un raccourci, le téléphone ou une automatisation.",
 	Help:        "Dans OBS : Outils › Paramètres du serveur WebSocket › cocher « Activer le serveur WebSocket ». « Afficher les informations de connexion » donne le port et le mot de passe à recopier ici.",
 	Link:        "https://obsproject.com",
@@ -109,7 +109,7 @@ var obsManifest = &PluginManifest{
 		{ID: "replay_saved", Name: "Quand un replay est sauvegardé", Description: "Le chemin de la vidéo est dans {{entrée}}."},
 		{ID: "input_muted", Name: "Quand une source est coupée", Match: "Nom de la source (vide = toutes)", Description: "Le nom de la source est dans {{entrée}}."},
 		{ID: "input_unmuted", Name: "Quand une source est rétablie", Match: "Nom de la source (vide = toutes)", Description: "Le nom de la source est dans {{entrée}}."},
-		{ID: "connected", Name: "Quand OBS s'ouvre", Description: "Une fois Déclic connecté à OBS."},
+		{ID: "connected", Name: "Quand OBS s'ouvre", Description: "Une fois Declic connecté à OBS."},
 		{ID: "disconnected", Name: "Quand OBS se ferme"},
 	},
 }
@@ -462,7 +462,7 @@ func (o *obsPlugin) waitReady(ctx context.Context) error {
 	running := o.stop != nil
 	o.mu.Unlock()
 	if !running {
-		return errors.New(T("OBS Studio n'est pas activé : page Connexions de Déclic"))
+		return errors.New(T("OBS Studio n'est pas activé : page Connexions de Declic"))
 	}
 	select {
 	case <-ready:

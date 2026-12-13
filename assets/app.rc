@@ -11,12 +11,12 @@ BEGIN
     BLOCK "040C04B0"
     BEGIN
       VALUE "CompanyName", "MortyFly"
-      VALUE "FileDescription", "Déclic : raccourcis et pont téléphone pour Windows"
+      VALUE "FileDescription", "Declic : raccourcis et pont téléphone pour Windows"
       VALUE "FileVersion", "0.32.0"
       VALUE "InternalName", "Declic"
       VALUE "LegalCopyright", "© MortyFly"
       VALUE "OriginalFilename", "Declic.exe"
-      VALUE "ProductName", "Déclic"
+      VALUE "ProductName", "Declic"
       VALUE "ProductVersion", "0.32.0"
     END
   END

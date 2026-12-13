@@ -10,7 +10,7 @@ import (
 )
 
 // Boîtes « Parcourir » de Windows (fichier ou dossier), ouvertes par la
-// fenêtre de Déclic elle-même, devant elle.
+// fenêtre de Declic elle-même, devant elle.
 
 var (
 	comdlg32              = syscall.NewLazyDLL("comdlg32.dll")

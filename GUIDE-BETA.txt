@@ -1,7 +1,7 @@
-DÉCLIC — GUIDE DU TESTEUR BÊTA
+DECLIC — GUIDE DU TESTEUR BÊTA
 ==============================
 
-Merci de tester Déclic ! Il faut un PC Windows 10 ou 11 et, si possible,
+Merci de tester Declic ! Il faut un PC Windows 10 ou 11 et, si possible,
 un iPhone ou un téléphone Android sur le même Wi-Fi. Compter 20 minutes
 pour le parcours ci-dessous. Pas besoin de tout faire : chaque point testé
 aide.
@@ -25,7 +25,7 @@ PREMIÈRE OUVERTURE
 [ ] 1. L'assistant s'ouvre. Choisir ce qui servirait, aller jusqu'au bout.
        C'était clair ? Trop long ? Un blocage quelque part ?
 [ ] 2. Téléphone : à l'étape du QR code, le viser avec l'appareil photo.
-       Déclic a-t-il vu le téléphone arriver ?
+       Declic a-t-il vu le téléphone arriver ?
 
 SUR LE PC
 [ ] 3. Accueil : cliquer sur une touche. Le raccourci s'est-il lancé ?
@@ -37,7 +37,7 @@ SUR LE PC
        Windows seule → la recherche s'ouvre (pas le menu Démarrer) ?
        Win+E ouvre toujours l'Explorateur ?
 [ ] 5. Clic droit sur une image dans l'Explorateur › « Convertir en PNG »
-       (ou un autre ; regroupés dans un sous-menu « Déclic » s'il y en a
+       (ou un autre ; regroupés dans un sous-menu « Declic » s'il y en a
        beaucoup). Sous Windows 11, ils sont dans « Afficher d'autres
        options », sauf avec le menu complet activé (Réglages › Clavier et
        clic droit).
@@ -59,7 +59,7 @@ SUR LE PC
        Changer la langue avec Win+Espace : la touche suit en quelques
        secondes ? Mettre une image à soi sur une touche (clic sur l'icône).
 [ ] 9. Apparence : passer Windows en mode sombre puis clair (Paramètres ›
-       Personnalisation › Couleurs) et rouvrir Déclic. Ça suit ? Et la
+       Personnalisation › Couleurs) et rouvrir Declic. Ça suit ? Et la
        couleur d'accent de Windows ?
 
 PC ET TÉLÉPHONE (iPhone ou Android)
@@ -83,9 +83,9 @@ PC ET TÉLÉPHONE (iPhone ou Android)
         suivant la recette, puis partager une photo depuis Photos.
 
 LE LENDEMAIN
-[ ] 17. Redémarrer le PC. Déclic se relance tout seul (pointeur orange
+[ ] 17. Redémarrer le PC. Declic se relance tout seul (pointeur orange
         près de l'horloge) ? Ctrl+Alt+Espace marche tout de suite ?
-[ ] 18. Mise à jour : à chaque nouvelle version, Déclic prévient.
+[ ] 18. Mise à jour : à chaque nouvelle version, Declic prévient.
         Réglages › Mises à jour › Installer : tout s'est bien passé ? Les
         raccourcis sont toujours là ? La fenêtre « Quoi de neuf »
         s'affiche ?
@@ -102,7 +102,7 @@ FAIRE UN RETOUR
 - Utile aussi : la version de Windows (10 ou 11), le modèle de téléphone,
   l'antivirus utilisé, et Office, ONLYOFFICE ou LibreOffice.
 
-Et à la fin, en une phrase : Déclic resterait-il installé ? Pour quoi
+Et à la fin, en une phrase : Declic resterait-il installé ? Pour quoi
 faire ?
 
 
@@ -110,5 +110,5 @@ POUR ARRÊTER
 ------------
 Réglages › Avancé › « Repartir de zéro » › Réinitialiser (une sauvegarde
 est faite avant), puis clic droit sur le pointeur orange › Quitter
-Déclic, et supprimer Declic.exe. Les données restent dans %APPDATA%\Declic : supprimer
+Declic, et supprimer Declic.exe. Les données restent dans %APPDATA%\Declic : supprimer
 ce dossier pour tout effacer.

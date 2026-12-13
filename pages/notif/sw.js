@@ -1,4 +1,4 @@
-// Déclic Notifs : reçoit les notifications chiffrées envoyées par le PC.
+// Declic Notifs : reçoit les notifications chiffrées envoyées par le PC.
 // Rien n'est envoyé ailleurs : les 30 dernières restent sur ce téléphone.
 const HIST = "declic-notif-v1";
 
@@ -16,7 +16,7 @@ self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener("push", (e) => {
   let m = {};
   try { m = e.data ? e.data.json() : {}; } catch (_) { m = { body: e.data ? e.data.text() : "" }; }
-  const title = m.title || "Déclic";
+  const title = m.title || "Declic";
   e.waitUntil(Promise.all([
     remember(m),
     self.registration.showNotification(title, { body: m.body || "", tag: m.tag || undefined, icon: "icon-192.png", badge: "icon-192.png", data: m }),

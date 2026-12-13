@@ -1,4 +1,4 @@
-// Déclic — site vitrine : animations au défilement et chorégraphie de Clic.
+// Declic — site vitrine : animations au défilement et chorégraphie de Clic.
 // Sans dépendance (mascot.js vient de l'appli, tel quel).
 (() => {
   "use strict";

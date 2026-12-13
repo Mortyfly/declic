@@ -20,10 +20,10 @@ import (
 
 // ---------------------------------------------------------------------------
 // Mini-lanceur, façon Spotlight / Flow Launcher : une seule recherche pour
-// les raccourcis Déclic, les applis, les fichiers, les réglages de Windows,
+// les raccourcis Declic, les applis, les fichiers, les réglages de Windows,
 // un calcul, le web, le presse-papier et les abréviations. Chaque résultat a
 // ses actions (ouvrir en administrateur, ouvrir l'emplacement, raccourcis
-// Déclic qui s'appliquent au fichier, menu clic droit de Windows…).
+// Declic qui s'appliquent au fichier, menu clic droit de Windows…).
 
 // LItem : un résultat.
 type LItem struct {
@@ -388,7 +388,7 @@ func (l *Launcher) item(id string) (*LItem, bool) {
 	return it, ok
 }
 
-// Raccourcis Déclic.
+// Raccourcis Declic.
 func (l *Launcher) searchShortcuts(lq launcherQuery) []*LItem {
 	var out []*LItem
 	for _, sc := range l.app.store.List() {
@@ -397,9 +397,9 @@ func (l *Launcher) searchShortcuts(lq launcherQuery) []*LItem {
 			continue
 		}
 		out = append(out, &LItem{
-			ID: "sc:" + sc.ID, Kind: "shortcut", Title: sc.Name, Sub: T("Raccourci Déclic"),
+			ID: "sc:" + sc.ID, Kind: "shortcut", Title: sc.Name, Sub: T("Raccourci Declic"),
 			Glyph: sc.Glyph, Color: sc.Color, target: sc.ID, score: s + 14,
-			Actions: []LAction{{ID: "open", Label: T("Lancer"), Glyph: "play", Keys: "Entrée"}, {ID: "edit", Label: T("Modifier dans Déclic"), Glyph: "edit"}},
+			Actions: []LAction{{ID: "open", Label: T("Lancer"), Glyph: "play", Keys: "Entrée"}, {ID: "edit", Label: T("Modifier dans Declic"), Glyph: "edit"}},
 		})
 	}
 	return out
@@ -603,7 +603,7 @@ var launcherCmds = []launcherCmd{
 	{"restart", "Redémarrer le PC", "restart reboot redemarrer", "refresh", "", true},
 	{"logoff", "Se déconnecter", "logoff logout sign out deconnexion fermer session", "people", "", true},
 	{"emptytrash", "Vider la Corbeille", "corbeille recycle bin empty trash", "delete", "", true},
-	{"declic", "Ouvrir Déclic", "declic editeur editor", "bolt", "", false},
+	{"declic", "Ouvrir Declic", "declic editeur editor", "bolt", "", false},
 	{"clip", "Historique du presse-papier", "clipboard historique presse papier", "paste", "", false},
 }
 
@@ -959,7 +959,7 @@ func (l *Launcher) runCmd(id string) (string, error) {
 	return "", plat.System(id)
 }
 
-// fileShortcuts : les raccourcis Déclic proposés au clic droit sur ce fichier.
+// fileShortcuts : les raccourcis Declic proposés au clic droit sur ce fichier.
 func (l *Launcher) fileShortcuts(path string, dir bool) []LAction {
 	ext := strings.ToLower(filepath.Ext(path))
 	var out []LAction
@@ -991,7 +991,7 @@ func (l *Launcher) routes(api *http.ServeMux) {
 		res := l.Search(r.URL.Query().Get("q"))
 		for _, it := range res {
 			if it.Kind == "file" || it.Kind == "folder" {
-				// Les raccourcis Déclic du clic droit, avant « Plus d'options ».
+				// Les raccourcis Declic du clic droit, avant « Plus d'options ».
 				if sc := l.fileShortcuts(it.target, it.Kind == "folder"); len(sc) > 0 {
 					n := len(it.Actions)
 					acts := append([]LAction{}, it.Actions[:n-1]...)

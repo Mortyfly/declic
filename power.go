@@ -85,7 +85,7 @@ var powerOps = map[string]string{
 	"cancel":   "Arrêt annulé.",
 }
 
-// Arrêt et redémarrage différés : Déclic tient lui-même le compte à rebours
+// Arrêt et redémarrage différés : Declic tient lui-même le compte à rebours
 // (en mémoire seulement). Annuler marche donc toujours, un nouvel ordre
 // remplace l'ancien, et rien ne peut être rejoué après un rallumage.
 const powerDelay = 15 * time.Second
@@ -175,7 +175,7 @@ func (b *Bridge) hPower(w http.ResponseWriter, r *http.Request) {
 		if replaced != "" && replaced != op {
 			msg = map[string]string{"shutdown": T("Arrêt du PC dans 15 secondes, à la place du redémarrage."), "restart": T("Redémarrage du PC dans 15 secondes, à la place de l'arrêt.")}[op]
 		}
-		plat.Notify(appName, T(msg)+" "+T("Demandé depuis le téléphone. Pour annuler : le téléphone, ou le menu de l'icône Déclic."))
+		plat.Notify(appName, T(msg)+" "+T("Demandé depuis le téléphone. Pour annuler : le téléphone, ou le menu de l'icône Declic."))
 	case "cancel":
 		had := cancelPower()
 		_ = plat.System("cancel_shutdown") // un arrêt lancé autrement (shutdown /t)

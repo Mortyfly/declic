@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="declic-secret" content="{{SECRET}}">
-<title>Déclic — lanceur</title>
+<title>Declic — lanceur</title>
 <style>
   :root {
     --bg: #f3f3f3; --surface: #fbfbfb; --ink: #1a1a1a; --muted: #5f5f5f; --line: #e5e5e5; --strong: #8a8a8a; --accent: var(--sys-accent, #005fb8); --danger: #c42b1c;
@@ -256,7 +256,7 @@ const icons = new Map(); // id → URL de l'icône (ou null)
 
 async function api(method, path, body) {
   const r = await fetch(path, { method, headers: { "X-Declic-Secret": SECRET, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
-  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || "Déclic ne répond pas");
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || "Declic ne répond pas");
   return r.json();
 }
 function hide() {
@@ -369,7 +369,7 @@ function drawFoot(m) {
   } else {
     items.push(k("Entrée", "valider"), k("Tab", "retour"));
   }
-  const open = el("a", "", tr("Ouvrir Déclic"));
+  const open = el("a", "", tr("Ouvrir Declic"));
   open.addEventListener("click", async () => { try { await api("POST", "/internal/open"); } catch (_) {} hide(); });
   f.replaceChildren(...items, open);
 }
@@ -418,7 +418,7 @@ function drawGrid() {
   const cols = !q && !selection && pages[page] && pages[page].cols ? pages[page].cols : 5;
   grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
   if (!shown.length) {
-    grid.append(el("p", "empty", all.length ? "Aucun raccourci ne correspond." : "Aucun raccourci : en créer dans Déclic."));
+    grid.append(el("p", "empty", all.length ? "Aucun raccourci ne correspond." : "Aucun raccourci : en créer dans Declic."));
     return;
   }
   shown.forEach((s, i) => {
@@ -624,7 +624,7 @@ function drawActs() {
   const off = actFiles.length;
   actItem.actions.forEach((a, j) => {
     const i = j + off;
-    if (a.id.startsWith("sc:") && (j === 0 || !actItem.actions[j - 1].id.startsWith("sc:"))) box.append(el("div", "sect", tr("Raccourcis Déclic")));
+    if (a.id.startsWith("sc:") && (j === 0 || !actItem.actions[j - 1].id.startsWith("sc:"))) box.append(el("div", "sect", tr("Raccourcis Declic")));
     if (a.id === "menu") box.append(el("div", "actsep"));
     const r = el("div", "act");
     r.setAttribute("role", "option"); r.setAttribute("aria-selected", String(i === asel));
@@ -940,7 +940,7 @@ document.addEventListener("mousemove", pmIdle, { passive: true });
 // Réaffiché par le raccourci clavier : liste à jour, recherche vide.
 window.addEventListener("focus", load);
 window.addEventListener("blur", () => setTimeout(() => { if (!document.hasFocus() && !keepState) hide(); }, 80));
-// Après l'affichage par Déclic (fenêtre créée cachée) : curseur dans la recherche.
+// Après l'affichage par Declic (fenêtre créée cachée) : curseur dans la recherche.
 window.declicFocusSearch = () => { const q = $("#q"); if (q) { q.focus(); q.select(); } };
 document.addEventListener("visibilitychange", () => { if (!document.hidden) window.declicFocusSearch(); });
 // Première liste dessinée : la fenêtre peut s'afficher (créée cachée).

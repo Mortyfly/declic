@@ -628,7 +628,7 @@ func (e *Engine) execV27(a Action, def *ActionDef, rc *runCtx) (string, error) {
 	return "", fmt.Errorf("action non gérée : %s", a.Type)
 }
 
-// waitFor : attend (sans bloquer Déclic) que la condition soit vraie.
+// waitFor : attend (sans bloquer Declic) que la condition soit vraie.
 func (e *Engine) waitFor(rc *runCtx, what, target string, timeout float64, onTimeout string) (string, error) {
 	needTarget := what != "online" && what != "clipboard"
 	if needTarget && target == "" {

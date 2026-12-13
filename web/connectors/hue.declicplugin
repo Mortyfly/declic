@@ -1,5 +1,5 @@
 {
-  "id": "hue", "name": "Philips Hue", "version": "1.0", "author": "Déclic",
+  "id": "hue", "name": "Philips Hue", "version": "1.0", "author": "Declic",
   "description": "Lumières, pièces et scènes Philips Hue, par le pont Hue.",
   "glyph": "lightbulb", "color": "#0065D3",
   "help": "Adresse du pont : appli Hue › Paramètres › Ponts Hue › i. Identifiant : appuyer sur le gros bouton du pont, puis lancer l'étape « Associer le pont (Hue) » dans les 30 secondes et coller le résultat dans « Identifiant ».",

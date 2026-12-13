@@ -328,7 +328,7 @@ func windowClass(h uintptr) string {
 	return syscall.UTF16ToString(buf)
 }
 
-// targetWindow : la fenêtre active, en ignorant celles de Déclic (lanceur,
+// targetWindow : la fenêtre active, en ignorant celles de Declic (lanceur,
 // éditeur) pour viser l'appli sur laquelle l'utilisateur travaillait.
 func targetWindow() uintptr {
 	exe, _ := os.Executable()
@@ -581,7 +581,7 @@ func (p *winPlatform) RegisterFileType() error {
 	}
 	for _, kv := range [][3]string{
 		{".declic", "", "Declic.Raccourci"},
-		{"Declic.Raccourci", "", "Raccourci Déclic"},
+		{"Declic.Raccourci", "", "Raccourci Declic"},
 		{`Declic.Raccourci\DefaultIcon`, "", appIconFile() + ",0"},
 		{`Declic.Raccourci\shell\open\command`, "", cmd},
 	} {

@@ -110,7 +110,7 @@ func clipboardFiles(what, folder, filter string) (string, error) {
 	}
 	dir := cleanPath(folder)
 	if dir == "" {
-		dir = filepath.Join(plat.KnownFolder("pictures"), "Presse-papier Déclic")
+		dir = brandDir(plat.KnownFolder("pictures"), "Presse-papier Declic")
 	}
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return "", fmt.Errorf("dossier impossible à créer : %v", err)

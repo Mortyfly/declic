@@ -1,5 +1,5 @@
 {
-  "id": "shelly", "name": "Shelly", "version": "1.0", "author": "Déclic",
+  "id": "shelly", "name": "Shelly", "version": "1.0", "author": "Declic",
   "description": "Prises et relais Shelly (Plus, Pro, Gen 2 et 3).",
   "glyph": "power", "color": "#4AA8E0",
   "help": "Dans l'appli Shelly : réglages de l'appareil › Infos, noter l'adresse IP. Sans mot de passe sur l'appareil.",

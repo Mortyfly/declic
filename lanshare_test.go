@@ -64,7 +64,7 @@ func waitJob(t *testing.T, j *shareJob, states ...string) string {
 	return ""
 }
 
-// Deux PC Déclic : l'un envoie un fichier et un dossier, l'autre accepte.
+// Deux PC Declic : l'un envoie un fichier et un dossier, l'autre accepte.
 func TestLANShareBetweenPCs(t *testing.T) {
 	drops.mu.Lock()
 	drops.list = map[string]*dropOffer{}

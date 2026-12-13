@@ -26,7 +26,7 @@ type RecentFile struct {
 	App  string // « winword.exe »
 }
 
-// RecentApp : une appli ouverte depuis Déclic.
+// RecentApp : une appli ouverte depuis Declic.
 type RecentApp struct {
 	Name   string `json:"name"`
 	Target string `json:"target"`

@@ -8,7 +8,7 @@ import (
 )
 
 // ---------------------------------------------------------------------------
-// Abréviations : on tape « ;adr » n'importe où, Déclic le remplace par le
+// Abréviations : on tape « ;adr » n'importe où, Declic le remplace par le
 // texte complet. Seules les dernières touches tapées sont gardées en mémoire
 // (jamais écrites ni envoyées), le temps de reconnaître une abréviation.
 

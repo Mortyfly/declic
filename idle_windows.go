@@ -5,7 +5,7 @@ var (
 	pSetProcessWorkingSetSize = kernel32.NewProc("SetProcessWorkingSetSize")
 )
 
-// trimWorkingSet : Windows reprend les pages que Déclic n'utilise plus.
+// trimWorkingSet : Windows reprend les pages que Declic n'utilise plus.
 func trimWorkingSet() {
 	h, _, _ := pGetCurrentProcess.Call()
 	pSetProcessWorkingSetSize.Call(h, ^uintptr(0), ^uintptr(0))

@@ -99,7 +99,7 @@ func TestVersionsAndConnect(t *testing.T) {
 		t.Fatalf("%d %s", rr.Code, rr.Body)
 	}
 	rr = bridgeReq(t, h, "GET", "/k/"+tok+"/", "", "", nil)
-	if rr.Code != 200 || !strings.Contains(rr.Body.String(), "Déclic") {
+	if rr.Code != 200 || !strings.Contains(rr.Body.String(), "Declic") {
 		t.Fatalf("télécommande via l'adresse de connexion : %d", rr.Code)
 	}
 	if l := validIOSLinks([]IOSLink{{"A", "https://www.icloud.com/shortcuts/abc"}, {"B", "https://evil.com"}, {"", "https://www.icloud.com/shortcuts/x"}}); len(l) != 1 {

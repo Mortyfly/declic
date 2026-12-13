@@ -26,15 +26,15 @@ var (
 	windowProc          *exec.Cmd
 )
 
-const windowTitle = "Déclic"
+const windowTitle = "Declic"
 
-// findEditorWindow renvoie la fenêtre Déclic déjà ouverte, s'il y en a une.
+// findEditorWindow renvoie la fenêtre Declic déjà ouverte, s'il y en a une.
 func findEditorWindow() uintptr {
 	h, _, _ := pFindWindowW.Call(ptr(utf16p("webview")), ptr(utf16p(windowTitle)))
 	return h
 }
 
-// OpenEditorWindow ouvre la fenêtre Déclic (processus séparé avec WebView2).
+// OpenEditorWindow ouvre la fenêtre Declic (processus séparé avec WebView2).
 // Si WebView2 n'est pas disponible, repli sur Edge en mode application.
 func (p *winPlatform) OpenEditorWindow(url string) {
 	if h := findEditorWindow(); h != 0 {
@@ -157,7 +157,7 @@ func runWindow(url string) {
 // Mini-lanceur : petite fenêtre flottante, gardée en mémoire et cachée entre
 // deux utilisations pour s'afficher instantanément.
 
-const paletteTitle = "Déclic — lanceur"
+const paletteTitle = "Declic — lanceur"
 
 var (
 	pMonitorFromPoint      = user32.NewProc("MonitorFromPoint")

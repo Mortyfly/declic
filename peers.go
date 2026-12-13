@@ -13,7 +13,7 @@ import (
 )
 
 // ---------------------------------------------------------------------------
-// Plusieurs PC : les Déclic d'un même réseau se signalent les uns aux autres
+// Plusieurs PC : les Declic d'un même réseau se signalent les uns aux autres
 // (petit message UDP, sans jeton), pour que la télécommande propose « Ajouter
 // ce PC ». L'accès se donne ensuite sur le PC lui-même (code + « Autoriser »).
 
@@ -79,7 +79,7 @@ func broadcastAddrs() []*net.UDPAddr {
 	return out
 }
 
-// startPeers écoute les autres Déclic et se signale toutes les 30 secondes.
+// startPeers écoute les autres Declic et se signale toutes les 30 secondes.
 func (a *App) startPeers() {
 	c, err := net.ListenUDP("udp4", &net.UDPAddr{Port: peerPort})
 	if err != nil {
@@ -135,7 +135,7 @@ func (a *App) announce(probe bool) {
 	}
 }
 
-// Peers : les autres Déclic vus récemment (une recherche rafraîchit la liste).
+// Peers : les autres Declic vus récemment (une recherche rafraîchit la liste).
 func (a *App) Peers(wait time.Duration) []peer {
 	if wait > 0 {
 		a.announce(true)
@@ -193,7 +193,7 @@ func pairCode() string {
 	return fmt.Sprintf("%04d", n%10000)
 }
 
-// lanOrigin : la demande vient d'une page Déclic du réseau local (télécommande
+// lanOrigin : la demande vient d'une page Declic du réseau local (télécommande
 // d'un autre PC), pas d'un site web ouvert sur le téléphone.
 func lanOrigin(r *http.Request) bool {
 	o := r.Header.Get("Origin")
@@ -216,7 +216,7 @@ func lanOrigin(r *http.Request) bool {
 func (b *Bridge) pairRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /pair", func(w http.ResponseWriter, r *http.Request) {
 		if !lanOrigin(r) {
-			http.Error(w, "Demande refusée : elle ne vient pas de Déclic.", http.StatusForbidden)
+			http.Error(w, "Demande refusée : elle ne vient pas de Declic.", http.StatusForbidden)
 			return
 		}
 		var body struct{ Device string }

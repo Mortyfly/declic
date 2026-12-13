@@ -5,12 +5,12 @@ body:
   - type: markdown
     attributes:
       value: |
-        Déclic est un projet personnel, gratuit et en bêta, fourni sans garantie : les réponses peuvent prendre un peu de temps.
+        Declic est un projet personnel, gratuit et en bêta, fourni sans garantie : les réponses peuvent prendre un peu de temps.
         Avant d'envoyer : retirer toute information personnelle (noms, adresses, chemins de dossiers privés).
   - type: input
     id: version
     attributes:
-      label: Version de Déclic / Déclic version
+      label: Version de Declic / Declic version
       description: Réglages › Avancé › À propos
       placeholder: "0.31.0"
     validations:

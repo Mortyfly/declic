@@ -13,7 +13,7 @@ import (
 )
 
 // Batteries des appareils sans fil (souris, claviers, casques, manettes) :
-// lues directement, sans logiciel du fabricant. Lecture seule : Déclic ne
+// lues directement, sans logiciel du fabricant. Lecture seule : Declic ne
 // change aucun réglage des appareils.
 
 type batteryDevice struct {

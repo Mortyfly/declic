@@ -1,5 +1,5 @@
 "use strict";
-/* Déclic 0.3 — page iPhone, galerie, assistant de démarrage, navigation. */
+/* Declic 0.3 — page iPhone, galerie, assistant de démarrage, navigation. */
 
 const NTFY_APP = "https://apps.apple.com/app/ntfy/id1625396347";
 
@@ -78,7 +78,7 @@ function transferCard(compact) {
     h("span", { class: "ico", "aria-hidden": "true" }, "\uE8EA"),
     h("span", { class: "dz-text" },
       h("strong", {}, "Glisser des photos ou des fichiers ici pour les envoyer au téléphone"),
-      h("span", {}, compact || S.data.store ? "ou clic pour les choisir. Ça marche aussi n'importe où dans la fenêtre." : "ou clic pour les choisir. Ils peuvent aussi être glissés n'importe où dans Déclic, ou envoyés par clic droit › Envoyer vers › Téléphone (Déclic) dans l'Explorateur.")));
+      h("span", {}, compact || S.data.store ? "ou clic pour les choisir. Ça marche aussi n'importe où dans la fenêtre." : "ou clic pour les choisir. Ils peuvent aussi être glissés n'importe où dans Declic, ou envoyés par clic droit › Envoyer vers › Téléphone (Declic) dans l'Explorateur.")));
   const fromPhone = h("div", { class: "transfer-side" },
     h("button", { class: "btn", onclick: sendClipboardToPhone, title: "Texte, image ou fichiers copiés" }, h("span", { class: "ico" }, "\uE77F"), "Envoyer le presse-papier"),
     h("button", { class: "btn ghost", onclick: () => api("POST", "/api/open-folder", { which: "receive" }), title: S.data.config.receiveDir || "" }, h("span", { class: "ico" }, "\uE8B7"), "Reçus du téléphone"));
@@ -151,10 +151,10 @@ function renderBridge() {
         h("ol", { class: "steps-list" },
           h("li", {}, h("span", {}, "Scanner ce code avec l'appareil photo du téléphone (même Wi-Fi que le PC).")),
           h("li", {}, h("span", {}, "iPhone : dans Safari, Partager puis « Sur l'écran d'accueil ». Android : dans Chrome, ⋮ puis « Ajouter à l'écran d'accueil ».")),
-          h("li", {}, h("span", {}, "Le téléphone demande l'accès au réseau local : accepter. Sur le PC, autoriser Déclic dans le pare-feu pour les réseaux privés."))),
+          h("li", {}, h("span", {}, "Le téléphone demande l'accès au réseau local : accepter. Sur le PC, autoriser Declic dans le pare-feu pour les réseaux privés."))),
         h("p", { class: "help" }, "Si Safari affiche une erreur de connexion sécurisée, l'adresse doit commencer par http:// (sans s)."),
         h("p", { class: "help" }, "En partage de connexion (le PC sur le téléphone), le pont marche aussi : dans Windows, passer ce réseau en « privé » pour que le pare-feu laisse passer le téléphone."),
-        h("p", { class: "help" }, "Un VPN actif sur le PC peut bloquer le téléphone : activer son option « réseau local » (LAN, partage local). Déclic ne passe pas par le VPN et ne le ralentit pas."),
+        h("p", { class: "help" }, "Un VPN actif sur le PC peut bloquer le téléphone : activer son option « réseau local » (LAN, partage local). Declic ne passe pas par le VPN et ne le ralentit pas."),
         pcIdentity(cfg),
         h("details", {}, h("summary", { class: "help", style: { cursor: "pointer" } }, "Adresse et jeton (pour l'appli Raccourcis)"),
           h("dl", { class: "kv", style: { marginTop: "10px" } },
@@ -170,7 +170,7 @@ function renderBridge() {
     transferCard(false),
     h("p", { class: "help" }, "Sur le téléphone, les envois apparaissent dans la télécommande, rubrique « Reçu du PC » (et en notification si les notifications sont activées plus bas). Dans l'autre sens, le gros bouton « Envoyer au PC » de la télécommande dépose les fichiers dans « Reçus du téléphone »."),
     receiveDirField(cfg),
-    S.data.store ? null : toggle("Ajouter « Téléphone (Déclic) » au menu Envoyer vers de l'Explorateur (clic droit sur un fichier)", cfg.sendTo, async (v) => {
+    S.data.store ? null : toggle("Ajouter « Téléphone (Declic) » au menu Envoyer vers de l'Explorateur (clic droit sur un fichier)", cfg.sendTo, async (v) => {
       if (!(await saveConfig({ sendTo: v }))) return;
       await new Promise((r) => setTimeout(r, 1500)); // le temps de créer le raccourci
       S.data = await api("GET", "/api/state");
@@ -179,7 +179,7 @@ function renderBridge() {
       renderBridge();
     }),
     !S.data.store && cfg.sendTo && S.data.sendToOK === false ? h("div", { class: "toolbar" },
-      h("span", { class: "warn" }, "L'entrée « Téléphone (Déclic) » manque dans le menu Envoyer vers."),
+      h("span", { class: "warn" }, "L'entrée « Téléphone (Declic) » manque dans le menu Envoyer vers."),
       h("button", { class: "btn small", onclick: async () => {
         try { await api("POST", "/api/sendto/repair"); S.data = await api("GET", "/api/state"); toast("Entrée « Envoyer vers » recréée."); renderBridge(); }
         catch (e) { toast(e.message, true); }
@@ -200,7 +200,7 @@ function renderBridge() {
   inner.append(h("div", { class: "card panel" },
     h("h2", {}, "Allumer et éteindre à distance"),
     toggle("Boutons Éteindre, Redémarrer, Veille et Verrouiller sur la télécommande (bouton ⏻ en haut)", !cfg.noPowerButtons, async (v) => { await saveConfig({ noPowerButtons: !v }); }),
-    h("p", { class: "help" }, "Pour l'allumer, il faut le réveil réseau (Wake-on-LAN) : un PC éteint ne fait plus tourner Déclic, c'est donc une appli du téléphone, la box ou un autre PC qui envoie le signal à sa carte réseau. Valeurs à y renseigner :"),
+    h("p", { class: "help" }, "Pour l'allumer, il faut le réveil réseau (Wake-on-LAN) : un PC éteint ne fait plus tourner Declic, c'est donc une appli du téléphone, la box ou un autre PC qui envoie le signal à sa carte réseau. Valeurs à y renseigner :"),
     w.mac ? h("dl", { class: "kv" },
       h("dt", {}, "Adresse MAC"), h("dd", { class: "copyline" }, h("code", {}, w.mac), copyBtn(w.mac)),
       h("dt", {}, "Adresse IP"), h("dd", {}, h("code", {}, w.ip)),
@@ -513,7 +513,7 @@ async function openOnboarding() {
       body = [
         h("div", { class: "ob-hello" }, m,
           h("div", { class: "ob-keys", "aria-hidden": "true" }, [["#007AFF", "search"], ["#34C759", "phone"], ["#FF9500", "download"], ["#AF52DE", "camera"]].map(([c, g]) => h("span", { class: "key", style: { "--c": c } }, glyphEl({ glyph: g, name: "" }))))),
-        h("h1", {}, "Bienvenue dans Déclic"),
+        h("h1", {}, "Bienvenue dans Declic"),
         h("p", { class: "lead" }, "Des raccourcis qui font le travail : en un clic, une touche, un clic droit, ou tout seuls. Et le téléphone relié au PC."),
         h("p", { class: "help" }, "Deux minutes pour tout mettre en place. Rien n'est envoyé sur Internet."),
       ];
@@ -521,13 +521,13 @@ async function openOnboarding() {
     } else if (name === "profile") {
       body = [
         h("h1", {}, "Pour quoi faire ?"),
-        h("p", { class: "lead" }, "Déclic sait faire beaucoup de choses. Garder seulement ce qui sert : le reste se rajoute à tout moment, dans Réglages › Fonctionnalités."),
+        h("p", { class: "lead" }, "Declic sait faire beaucoup de choses. Garder seulement ce qui sert : le reste se rajoute à tout moment, dans Réglages › Fonctionnalités."),
         profileCards(profile, (p) => { profile = p.key; picked = p.key; uses.clear(); p.uses.forEach((u) => uses.add(u)); draw(); }),
       ];
     } else if (name === "uses") {
       body = [
         h("h1", {}, "Qu'est-ce qui servirait ?"),
-        h("p", { class: "lead" }, "Cocher ce qui est utile : Déclic installe les raccourcis qui vont avec. Tout reste modifiable ensuite."),
+        h("p", { class: "lead" }, "Cocher ce qui est utile : Declic installe les raccourcis qui vont avec. Tout reste modifiable ensuite."),
         h("div", { class: "ob-uses" }, USES.map((u) => {
           const card = h("button", { class: "ob-use", "aria-pressed": String(uses.has(u.key)), onclick: () => {
             uses.has(u.key) ? uses.delete(u.key) : uses.add(u.key);
@@ -551,7 +551,7 @@ async function openOnboarding() {
           h("ol", { class: "steps-list" },
             h("li", {}, h("span", {}, "Ouvrir l'appareil photo du téléphone et viser ce code, puis toucher le lien jaune.")),
             h("li", {}, h("span", {}, "Si le téléphone demande l'accès au réseau local : Autoriser. Si Windows demande l'accès au réseau : cocher « Réseaux privés ».")),
-            h("li", {}, h("span", {}, "iPhone : dans Safari, Partager › « Sur l'écran d'accueil ». Android : dans Chrome, ⋮ › « Ajouter à l'écran d'accueil ». Déclic devient une appli sur le téléphone.")),
+            h("li", {}, h("span", {}, "iPhone : dans Safari, Partager › « Sur l'écran d'accueil ». Android : dans Chrome, ⋮ › « Ajouter à l'écran d'accueil ». Declic devient une appli sur le téléphone.")),
             h("li", {}, h("span", {}, "Si Safari affiche une erreur de connexion sécurisée, l'adresse doit commencer par http:// (sans s).")))) :
           h("p", { class: "warn" }, "Ce PC n'est relié à aucun réseau pour l'instant. Le téléphone pourra être relié plus tard depuis l'onglet Téléphone.")),
         url ? status : null,
@@ -573,11 +573,11 @@ async function openOnboarding() {
         h("h1", {}, "Derniers réglages"),
         h("p", { class: "lead" }, "Les réglages conseillés sont déjà cochés."),
         h("div", { class: "ob-card" },
-          S.data.store ? null : toggle("Lancer Déclic avec Windows (discret, près de l'horloge)", choice.autostart, (v) => (choice.autostart = v)),
+          S.data.store ? null : toggle("Lancer Declic avec Windows (discret, près de l'horloge)", choice.autostart, (v) => (choice.autostart = v)),
           toggle("Garder un historique de ce qui est copié (les mots de passe copiés sont ignorés)", choice.clipHistory, (v) => (choice.clipHistory = v)),
           uses.has("iphone") && !S.data.store ? toggle("Ajouter « Téléphone » au menu Envoyer vers (clic droit sur un fichier)", choice.sendTo, (v) => (choice.sendTo = v)) : null,
           uses.has("files") && !S.data.classicMenu && !S.data.store ? h("div", {},
-            toggle("Afficher les actions Déclic directement au clic droit (menu complet de Windows 10)", choice.classic, (v) => (choice.classic = v)),
+            toggle("Afficher les actions Declic directement au clic droit (menu complet de Windows 10)", choice.classic, (v) => (choice.classic = v)),
             h("p", { class: "help" }, "Sinon, sous Windows 11, elles sont dans « Afficher plus d'options ». L'Explorateur redémarre une seconde.")) : null),
       ];
       nextLabel = "Terminer";
@@ -598,11 +598,11 @@ async function openOnboarding() {
       const pk = S.data.paletteKey, sk = S.data.selectionKey;
       body = [
         h("h1", {}, "Trois gestes à retenir"),
-        h("p", { class: "lead" }, "Ils marchent partout dans Windows, sans ouvrir Déclic."),
+        h("p", { class: "lead" }, "Ils marchent partout dans Windows, sans ouvrir Declic."),
         h("div", { class: "ob-card ob-gestures" },
           h("div", { class: "ob-gesture" },
             h("div", { class: "ob-gesture-head" }, pk ? h("kbd", {}, prettyKey(pk)) : null, h("strong", {}, "Recherche")),
-            h("p", { class: "help" }, "Quelques lettres suffisent : une appli, un fichier, un réglage de Windows, un calcul (12*4,5), un raccourci Déclic. Entrée l'ouvre."),
+            h("p", { class: "help" }, "Quelques lettres suffisent : une appli, un fichier, un réglage de Windows, un calcul (12*4,5), un raccourci Declic. Entrée l'ouvre."),
             toggle("L'ouvrir aussi avec la touche Windows seule (à la place du menu Démarrer)", choice.winKey, (v) => (choice.winKey = v))),
           h("div", { class: "ob-gesture" },
             h("div", { class: "ob-gesture-head" }, sk ? h("kbd", {}, prettyKey(sk)) : null, h("strong", {}, "Menu du texte sélectionné")),
@@ -629,7 +629,7 @@ async function openOnboarding() {
         h("div", { class: "ob-tips" },
           pk ? h("div", { class: "ob-tip" }, h("kbd", {}, prettyKey(pk)), h("span", {}, "ouvre la recherche, de n'importe où : applis, fichiers, raccourcis, calculs. Quelques lettres, puis Entrée.")) : null,
           (S.data.config.abbrevs || []).some((a) => a.key === ";date") ? h("div", { class: "ob-tip" }, h("kbd", {}, ";date"), h("span", {}, "tapé dans n'importe quel texte, devient la date du jour.")) : null,
-          uses.has("files") ? h("div", { class: "ob-tip" }, h("kbd", {}, "Clic droit"), h("span", {}, "sur une image ou un PDF › Déclic : Images → PDF, Convertir en PNG…")) : null,
+          uses.has("files") ? h("div", { class: "ob-tip" }, h("kbd", {}, "Clic droit"), h("span", {}, "sur une image ou un PDF › Declic : Images → PDF, Convertir en PNG…")) : null,
           uses.has("iphone") ? h("div", { class: "ob-tip" }, h("kbd", {}, "Téléphone"), h("span", {}, "« Envoyer au PC » pour les photos, « Scanner un document » pour un PDF.")) : null,
           h("div", { class: "ob-tip" }, h("kbd", {}, "Accueil"), h("span", {}, "les raccourcis en touches : un clic les lance. La Galerie en propose plein d'autres."))),
       ];
@@ -732,7 +732,7 @@ window.addEventListener("hashchange", () => {
 });
 
 // ------------------------------------------------------------ la mascotte
-// Déclic, la mascotte (mascot.js) : dans la barre de gauche, elle salue au
+// Declic, la mascotte (mascot.js) : dans la barre de gauche, elle salue au
 // lancement et « clique » quand un raccourci se lance. Elle accompagne aussi
 // l'assistant, les pages vides et Quoi de neuf. Réglages › Apparence peut la
 // garder immobile ; elle l'est aussi quand Windows réduit les animations.
@@ -744,7 +744,7 @@ function mountBrandMascot() {
   applyMascotStill();
   const img = $(".brand img");
   if (!img || !window.Mascot) return;
-  brandMascot = Mascot.create({ size: 30, label: "Déclic", greet: ["hop", "wave"] });
+  brandMascot = Mascot.create({ size: 30, label: "Declic", greet: ["hop", "wave"] });
   img.replaceWith(brandMascot);
   startRoam();
 }
@@ -786,7 +786,7 @@ whenScriptsReady.then(() => load(false)).then(() => {
   if (!S.data.config.onboarded) openOnboarding();
   else if (S.data.config.seenVersion !== S.data.version) openWhatsNew();
 }).catch((e) => {
-  document.body.replaceChildren(h("div", { class: "page" }, h("div", { class: "page-inner" }, h("h1", {}, "Déclic ne répond pas"), h("p", { class: "lead" }, e.message))));
+  document.body.replaceChildren(h("div", { class: "page" }, h("div", { class: "page-inner" }, h("h1", {}, "Declic ne répond pas"), h("p", { class: "lead" }, e.message))));
 });
 
 // Nom du PC sur la télécommande, et nom réseau (adresse qui ne change pas).
@@ -799,7 +799,7 @@ function pcIdentity(cfg) {
     h("label", { class: "field" }, h("span", {}, "Nom de ce PC sur la télécommande"), name),
     h("p", { class: "help" }, cfg.localOk
       ? `Le téléphone joint ce PC par son nom, ${S.data.localName} : la télécommande continue de marcher même si la box change l'adresse du PC.`
-      : `Après le scan, la télécommande passe d'elle-même au nom ${S.data.localName}, qui ne change pas (si le Wi-Fi le permet). Sinon, si la box change l'adresse du PC, Déclic prévient qu'il faut rescanner.`));
+      : `Après le scan, la télécommande passe d'elle-même au nom ${S.data.localName}, qui ne change pas (si le Wi-Fi le permet). Sinon, si la box change l'adresse du PC, Declic prévient qu'il faut rescanner.`));
 }
 
 // Appareils reliés : chacun ses pages ; renommer ou oublier.

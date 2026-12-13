@@ -16,7 +16,7 @@ func (p *winPlatform) RevealFile(path string) {
 	_ = cmd.Start()
 }
 
-// RemoveAppShortcut retire l'entrée « Déclic » du menu Démarrer (et son
+// RemoveAppShortcut retire l'entrée « Declic » du menu Démarrer (et son
 // dossier s'il est vide).
 func (p *winPlatform) RemoveAppShortcut() {
 	if storeBuild {
@@ -26,9 +26,12 @@ func (p *winPlatform) RemoveAppShortcut() {
 	if err != nil {
 		return
 	}
-	dir := filepath.Join(progs, "Déclic")
-	_ = os.Remove(filepath.Join(dir, "Déclic.lnk"))
-	_ = os.Remove(dir) // seulement s'il est vide
+	dir := filepath.Join(progs, "Declic")
+	_ = os.Remove(filepath.Join(dir, "Declic.lnk"))
+	_ = os.Remove(dir)                    // seulement s'il est vide
+	old := filepath.Join(progs, oldBrand) // nom d'avant 0.33
+	_ = os.Remove(filepath.Join(old, oldBrand+".lnk"))
+	_ = os.Remove(old)
 }
 
 func hideConsole(cmd *exec.Cmd) {

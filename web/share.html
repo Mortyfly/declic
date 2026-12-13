@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="declic-secret" content="{{SECRET}}">
-<title>Déclic — Partager sur le réseau</title>
+<title>Declic — Partager sur le réseau</title>
 <style>
   :root {
     --bg: #f3f3f3; --surface: #fbfbfb; --ink: #1a1a1a; --muted: #5f5f5f; --line: #e5e5e5; --line2: #cccccc;
@@ -61,14 +61,14 @@
 <ul class="files" id="files" hidden></ul>
 
 <section id="send" hidden>
-  <h2>PC avec Déclic sur ce réseau</h2>
+  <h2>PC avec Declic sur ce réseau</h2>
   <div class="list" id="peers"><p class="empty">Recherche…</p></div>
   <div class="status" id="status" hidden>
     <p id="stText"></p>
     <div class="code" id="stCode"></div>
     <progress id="stBar" max="1" value="0" hidden></progress>
   </div>
-  <h2>Téléphone ou PC sans Déclic</h2>
+  <h2>Téléphone ou PC sans Declic</h2>
   <div class="list"><button class="dev" id="qrBtn"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v1M14 20h1M18 18h3v3"/></svg><span><b>QR code de téléchargement</b><small>À scanner avec l'appareil photo, même Wi-Fi, lien valable 30 min</small></span></button></div>
 </section>
 
@@ -101,7 +101,7 @@ let busy = false;
 function renderPeers(list) {
   const box = $("#peers");
   if (!list.length) {
-    box.replaceChildren(Object.assign(document.createElement("p"), { className: "empty", textContent: "Aucun autre PC Déclic visible. Sur l'autre PC : Déclic ouvert, pont téléphone actif, même réseau." }));
+    box.replaceChildren(Object.assign(document.createElement("p"), { className: "empty", textContent: "Aucun autre PC Declic visible. Sur l'autre PC : Declic ouvert, pont téléphone actif, même réseau." }));
     return;
   }
   box.replaceChildren(...list.map((p) => {

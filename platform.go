@@ -30,7 +30,7 @@ type Platform interface {
 	OpenEditorWindow(url string)
 	OpenFolder(path string)
 	RevealFile(path string)  // ouvre le dossier, le fichier sélectionné
-	RemoveAppShortcut()     // retire l'entrée « Déclic » du menu Démarrer
+	RemoveAppShortcut()     // retire l'entrée « Declic » du menu Démarrer
 	// HotkeysChanged demande la réinscription des raccourcis clavier.
 	HotkeysChanged()
 	HotkeyErrors() map[string]string
@@ -49,7 +49,7 @@ type Platform interface {
 
 	// Ajouts 0.3
 	ClipboardSetImagePNG(png []byte) error
-	SetSendTo(enabled bool) error // entrée « Téléphone (Déclic) » du menu Envoyer vers
+	SetSendTo(enabled bool) error // entrée « Téléphone (Declic) » du menu Envoyer vers
 
 	// Ajouts 0.5 : menu clic droit, menu classique de Windows 11
 	SetFileMenu(entries []MenuEntry) error
@@ -83,7 +83,7 @@ type Platform interface {
 	PDFText(pdf string) (string, error)
 	OfficeToPDF(in, out string) error
 
-	// Ajouts 0.4.3 : ferme les autres Déclic (anciennes versions), renvoie leurs chemins
+	// Ajouts 0.4.3 : ferme les autres Declic (anciennes versions), renvoie leurs chemins
 	StopOtherInstances() []string
 
 	// Ajouts 0.4.1 : fichiers copiés dans l'Explorateur (CF_HDROP)
@@ -139,7 +139,7 @@ type Platform interface {
 	// Protect / Unprotect : chiffre un secret pour ce compte Windows (DPAPI).
 	Protect(b []byte) ([]byte, error)
 	Unprotect(b []byte) ([]byte, error)
-	SendToOK() bool // l'entrée « Envoyer vers › Téléphone (Déclic) » existe
+	SendToOK() bool // l'entrée « Envoyer vers › Téléphone (Declic) » existe
 
 	// Ajouts 0.27
 	AudioDevices(capture bool) ([]AudioDevice, error)         // sorties (ou micros) actives

@@ -19,7 +19,7 @@ import (
 	"time"
 )
 
-const appName = "Déclic"
+const appName = "Declic"
 const version = "0.32.0"
 
 var (
@@ -59,7 +59,7 @@ func openLog(dir string) {
 }
 
 // recoverHTTP : une panne pendant une requête est notée dans le journal et
-// renvoyée comme une erreur, au lieu de couper la connexion (« Déclic ne
+// renvoyée comme une erreur, au lieu de couper la connexion (« Declic ne
 // répond plus »).
 func recoverHTTP(w http.ResponseWriter, r *http.Request) {
 	p := recover()
@@ -71,10 +71,10 @@ func recoverHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	logf("panne interne (%s %s) : %v\n%s", r.Method, r.URL.Path, p, debug.Stack())
 	defer func() { _ = recover() }() // en-têtes déjà envoyés : tant pis
-	writeErr(w, 500, fmt.Sprintf(T("erreur interne de Déclic (%v) : détails dans declic.log"), p))
+	writeErr(w, 500, fmt.Sprintf(T("erreur interne de Declic (%v) : détails dans declic.log"), p))
 }
 
-// safeGo lance une tâche de fond qui ne peut pas faire tomber Déclic.
+// safeGo lance une tâche de fond qui ne peut pas faire tomber Declic.
 func safeGo(name string, f func()) {
 	go func() {
 		defer func() {
@@ -86,7 +86,7 @@ func safeGo(name string, f func()) {
 	}()
 }
 
-// crashedLastTime : Déclic s'est-il arrêté brutalement depuis le dernier
+// crashedLastTime : Declic s'est-il arrêté brutalement depuis le dernier
 // démarrage ? (taille de crash.log retenue dans crash.seen)
 func crashedLastTime(dir string) bool {
 	st, err := os.Stat(filepath.Join(dir, "crash.log"))
@@ -288,7 +288,7 @@ func main() {
 	}
 	if storeBuild {
 		if v := otherAutostart(); v != "" {
-			store.Warnings = append(store.Warnings, T("La version téléchargée de Déclic se lance aussi avec Windows : deux Déclic se disputeraient le démarrage. Pour n'en garder qu'une : Paramètres de Windows › Applications › Démarrage, désactiver « Declic » (éditeur MortyFly) et garder « Déclic » (éditeur MortyFly)."))
+			store.Warnings = append(store.Warnings, T("La version téléchargée de Declic se lance aussi avec Windows : deux Declic se disputeraient le démarrage. Pour n'en garder qu'une : Paramètres de Windows › Applications › Démarrage, désactiver « Declic » (éditeur MortyFly) et garder « Declic » (éditeur MortyFly)."))
 		}
 	}
 	exe, _ := os.Executable()
@@ -335,11 +335,11 @@ func main() {
 	// téléphone utilisait encore l'adresse, on prévient.
 	go mdns.watchNetwork(func(old, cur string) {
 		if old != "" && cur != "" && app.bridge.usesIP() && store.Config().BridgeOn() {
-			plat.Notify("Déclic : l'adresse du PC a changé", "Sur le téléphone, ouvrir la télécommande depuis le QR code de l'onglet Téléphone : elle passera au nom du PC, qui ne change pas.")
+			plat.Notify("Declic : l'adresse du PC a changé", "Sur le téléphone, ouvrir la télécommande depuis le QR code de l'onglet Téléphone : elle passera au nom du PC, qui ne change pas.")
 		}
 	})
 	if mode == "updated" {
-		plat.Notify("Déclic est à jour", "Version "+version+" installée. Raccourcis et réglages n'ont pas bougé.")
+		plat.Notify("Declic est à jour", "Version "+version+" installée. Raccourcis et réglages n'ont pas bougé.")
 	}
 	if updateRepo != "" && !storeBuild {
 		go func() {
@@ -347,13 +347,13 @@ func main() {
 			ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 			defer cancel()
 			if u, err := checkUpdate(ctx); err == nil && u.Available {
-				plat.Notify("Mise à jour de Déclic disponible", "Version "+u.Version+" : Réglages › Mises à jour, un clic pour l'installer.")
+				plat.Notify("Mise à jour de Declic disponible", "Version "+u.Version+" : Réglages › Mises à jour, un clic pour l'installer.")
 			}
 		}()
 	}
 	for _, p := range replaced {
 		if !strings.EqualFold(p, exe) && !strings.EqualFold(filepath.Base(p), "Declic.old.exe") {
-			store.Warnings = append(store.Warnings, "Une ancienne version de Déclic tournait encore ("+p+") : elle a été fermée. Supprimer ce fichier évite qu'elle revienne.")
+			store.Warnings = append(store.Warnings, "Une ancienne version de Declic tournait encore ("+p+") : elle a été fermée. Supprimer ce fichier évite qu'elle revienne.")
 		}
 	}
 	if store.Config().Autostart {
@@ -366,8 +366,8 @@ func main() {
 	// Navigateur à part du mini-lanceur (0.19.7 à 0.20.1) : plus utilisé.
 	go func() { _ = os.RemoveAll(filepath.Join(dir, "lanceur")) }()
 	if crashedLastTime(dir) {
-		logf("Déclic s'était arrêté brutalement : détails dans crash.log")
-		store.Warnings = append(store.Warnings, T("Déclic s'est arrêté brutalement la dernière fois. Réglages › Diagnostic › « Signaler un problème » aide à le corriger."))
+		logf("Declic s'était arrêté brutalement : détails dans crash.log")
+		store.Warnings = append(store.Warnings, T("Declic s'est arrêté brutalement la dernière fois. Réglages › Diagnostic › « Signaler un problème » aide à le corriger."))
 	}
 	if len(store.Warnings) > 0 {
 		go func() {
@@ -433,13 +433,13 @@ func main() {
 	markStopped(dir)
 }
 
-// Témoin de fonctionnement : présent tant que Déclic tourne. S'il est encore
-// là au démarrage suivant, Déclic s'est arrêté sans passer par une sortie
+// Témoin de fonctionnement : présent tant que Declic tourne. S'il est encore
+// là au démarrage suivant, Declic s'est arrêté sans passer par une sortie
 // prévue (fermeture forcée, arrêt de Windows, panne hors de Go…).
 func markRunning(dir string) (stoppedBadly bool) {
 	p := filepath.Join(dir, "running.flag")
 	if b, err := os.ReadFile(p); err == nil {
-		logf("Déclic s'était arrêté sans prévenir (démarré le %s, aucune sortie prévue notée)", strings.TrimSpace(string(b)))
+		logf("Declic s'était arrêté sans prévenir (démarré le %s, aucune sortie prévue notée)", strings.TrimSpace(string(b)))
 		stoppedBadly = true
 	}
 	_ = os.WriteFile(p, []byte(time.Now().Format("2006-01-02 15:04:05")+fmt.Sprintf(" pid %d", os.Getpid())), 0o600)

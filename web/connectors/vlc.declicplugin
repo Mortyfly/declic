@@ -1,5 +1,5 @@
 {
-  "id": "vlc", "name": "VLC", "version": "1.0", "author": "Déclic",
+  "id": "vlc", "name": "VLC", "version": "1.0", "author": "Declic",
   "description": "Lecture, pause, piste suivante, volume et plein écran dans VLC.",
   "glyph": "play", "color": "#FF8800",
   "help": "Dans VLC : Outils › Préférences › Afficher les paramètres « Tous » › Interface › Interfaces principales : cocher « Web » ; puis Interfaces principales › Lua : choisir un mot de passe. Redémarrer VLC.",

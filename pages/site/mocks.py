@@ -1,4 +1,4 @@
-# Écrans de Déclic recréés en HTML pour le site (styles : ui.css, vie : ui.js).
+# Écrans de Declic recréés en HTML pour le site (styles : ui.css, vie : ui.js).
 import html
 e = html.escape
 
@@ -24,7 +24,7 @@ U = {
   "steps": [("delete", "Fermer une appli", "Discord, Spotify", "#3d8bff"), ("chat", "Notification", "C'est parti pour 25 minutes", "#ff4d6a"),
             ("recent", "Attendre", "25 minutes", "#a46cff"), ("music", "Lancer la musique", "Playlist Focus, volume 30 %", "#2fbf65")],
   "keys3": ["Ctrl", "Alt", "Espace"], "ph": "Rechercher une appli, un fichier, un calcul…", "q1": "capt",
-  "res": [("search", "Capture → texte", "Raccourci Déclic", "#3d8bff"), ("camera", "Capture d'écran", "Raccourci Déclic", "#a46cff"), ("phone", "Capture vers le téléphone", "Raccourci Déclic", "#2fbf65"),
+  "res": [("search", "Capture → texte", "Raccourci Declic", "#3d8bff"), ("camera", "Capture d'écran", "Raccourci Declic", "#a46cff"), ("phone", "Capture vers le téléphone", "Raccourci Declic", "#2fbf65"),
           ("view", "Outil Capture d'écran", "Application", "#0f9ad8"), ("globe", "Rechercher « capt » sur le web", "Web", "#6d6963")],
   "q2": "1250*12", "calc": ("15 000", "Entrée : copier le résultat"), "pf": [("Entrée", "lancer"), ("Tab", "actions"), ("Échap", "fermer")],
   "share": ("Partage", "Glisser ici pour envoyer au téléphone", "Envoyer", "Presse-papier"),
@@ -57,7 +57,7 @@ U = {
   "steps": [("delete", "Close an app", "Discord, Spotify", "#3d8bff"), ("chat", "Notification", "Here we go, 25 minutes", "#ff4d6a"),
             ("recent", "Wait", "25 minutes", "#a46cff"), ("music", "Play music", "Focus playlist, volume 30%", "#2fbf65")],
   "keys3": ["Ctrl", "Alt", "Space"], "ph": "Search apps, files, maths…", "q1": "scre",
-  "res": [("search", "Screenshot → text", "Déclic shortcut", "#3d8bff"), ("camera", "Screenshot", "Déclic shortcut", "#a46cff"), ("phone", "Screenshot to phone", "Déclic shortcut", "#2fbf65"),
+  "res": [("search", "Screenshot → text", "Declic shortcut", "#3d8bff"), ("camera", "Screenshot", "Declic shortcut", "#a46cff"), ("phone", "Screenshot to phone", "Declic shortcut", "#2fbf65"),
           ("view", "Snipping Tool", "App", "#0f9ad8"), ("globe", "Search \"scre\" on the web", "Web", "#6d6963")],
   "q2": "1250*12", "calc": ("15,000", "Enter: copy the result"), "pf": [("Enter", "run"), ("Tab", "actions"), ("Esc", "close")],
   "share": ("Share", "Drop here to send to the phone", "Send", "Clipboard"),
@@ -126,7 +126,7 @@ def win(title_logo, inner, side=None, cls=""):
         u, on = side
         sd = '<div class="ui-side">' + "".join(f'<small>{e(h)}</small>' + "".join(f'<span class="{"on" if x == on else ""}">{e(x)}</span>' for x in items) for h, items in u["side"]) + "</div>"
     title_logo = title_logo.replace("<svg ", '<svg class="logo" ', 1)
-    return (f'<div class="ui ui-win u3d {cls}"><div class="ui-tt">{title_logo}<span>Déclic</span><span class="wb"><i>—</i><i>▢</i><i>✕</i></span></div>'
+    return (f'<div class="ui ui-win u3d {cls}"><div class="ui-tt">{title_logo}<span>Declic</span><span class="wb"><i>—</i><i>▢</i><i>✕</i></span></div>'
             f'<div class="ui-wc">{sd}<div class="ui-main">{inner}</div></div><div class="ui-osd" data-osd><span class="ic"></span><span class="tx"></span></div></div>')
 
 def pc_desk(u, logo):

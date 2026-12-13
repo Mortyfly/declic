@@ -1,5 +1,5 @@
 "use strict";
-// Connexions : des applis pilotées par Déclic (OBS…). Leurs actions sont des
+// Connexions : des applis pilotées par Declic (OBS…). Leurs actions sont des
 // étapes de raccourci, leurs événements des automatisations, leur état des
 // variables ({{obs.scene}}).
 
@@ -202,7 +202,7 @@ function renderConnections() {
   const view = $("#view-connections");
   view.replaceChildren(h("div", { class: "page" }, h("div", { class: "page-inner" },
     h("div", {}, h("h1", {}, "Connexions"),
-      h("p", { class: "lead" }, "Déclic pilote d'autres applis. Leurs actions deviennent des étapes de raccourci, leurs événements des automatisations, et leur état des variables.")),
+      h("p", { class: "lead" }, "Declic pilote d'autres applis. Leurs actions deviennent des étapes de raccourci, leurs événements des automatisations, et leur état des variables.")),
     h("div", { class: "toolbar" },
       h("button", { class: "btn", onclick: pickPluginFile }, h("span", { class: "ico" }, "\uE8B5"), "Importer une connexion (.declicplugin)"),
       S.data.config.devMode ? h("button", { class: "btn", onclick: () => api("POST", "/api/plugins/example").then((r) => toast(t("Exemple et documentation dans Téléchargements : ") + r.path)).catch((e) => toast(e.message, true)) }, "Exemple et documentation") : null),

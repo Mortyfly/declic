@@ -59,7 +59,7 @@ func (p *winPlatform) SetFileMenu(entries []MenuEntry) error {
 		return nil // version Store : registre isolé par Windows, menus invisibles
 	}
 	listFile := filepath.Join(dataDir(), "menu-cles.json")
-	// 1. On retire tout ce que Déclic avait posé (liste gardée à part).
+	// 1. On retire tout ce que Declic avait posé (liste gardée à part).
 	var old []string
 	if b, err := os.ReadFile(listFile); err == nil {
 		_ = json.Unmarshal(b, &old)
@@ -89,7 +89,7 @@ func (p *winPlatform) SetFileMenu(entries []MenuEntry) error {
 		base := menuBase(t)
 		list := byTarget[t]
 		if len(list) <= 3 {
-			// Peu d'entrées : directement dans le menu, avec l'icône Déclic.
+			// Peu d'entrées : directement dans le menu, avec l'icône Declic.
 			for _, e := range list {
 				path := base + `\Declic.` + e.ID
 				if err := setVerb(path, e.Name, icon, cmd(e.ID)); err != nil && firstErr == nil {
@@ -99,7 +99,7 @@ func (p *winPlatform) SetFileMenu(entries []MenuEntry) error {
 			}
 			continue
 		}
-		// Sinon un sous-menu « Déclic ».
+		// Sinon un sous-menu « Declic ».
 		path := base + `\Declic`
 		k, _, err := registry.CreateKey(registry.CURRENT_USER, path, registry.ALL_ACCESS)
 		if err != nil {
@@ -108,7 +108,7 @@ func (p *winPlatform) SetFileMenu(entries []MenuEntry) error {
 			}
 			continue
 		}
-		_ = k.SetStringValue("MUIVerb", "Déclic")
+		_ = k.SetStringValue("MUIVerb", "Declic")
 		_ = k.SetStringValue("Icon", icon)
 		_ = k.SetStringValue("SubCommands", "")
 		k.Close()

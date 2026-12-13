@@ -14,7 +14,7 @@ import (
 // inversement, sans rien perdre. La version Store range ses données dans un
 // dossier privé du paquet (Windows l'impose) ; la version téléchargée sait
 // le lire et l'écrire, donc c'est elle qui fait les échanges, toujours avec
-// une sauvegarde préalable dans Documents › Déclic - sauvegardes.
+// une sauvegarde préalable dans Documents › Declic - sauvegardes.
 
 const storePackagePrefix = "MortyFly.Dclic_"
 
@@ -60,7 +60,7 @@ func dataTime(dir string) time.Time {
 	return t
 }
 
-// backupDir zippe les données d'un dossier dans Documents › Déclic - sauvegardes.
+// backupDir zippe les données d'un dossier dans Documents › Declic - sauvegardes.
 func backupDir(dir, label string) (string, error) {
 	var files []string
 	for _, n := range dataFiles {
@@ -72,7 +72,7 @@ func backupDir(dir, label string) (string, error) {
 	if len(files) == 0 {
 		return "", nil
 	}
-	dest := filepath.Join(plat.KnownFolder("documents"), "Déclic - sauvegardes")
+	dest := brandDir(plat.KnownFolder("documents"), "Declic - sauvegardes")
 	if err := os.MkdirAll(dest, 0o755); err != nil {
 		return "", err
 	}
@@ -162,7 +162,7 @@ func storeSwitchWarning(dir string) string {
 		return ""
 	}
 	if st := dataTime(src); !st.IsZero() && st.After(dataTime(dir).Add(time.Minute)) {
-		return T("La version Microsoft Store de Déclic a des raccourcis plus récents que celle-ci. Pour les reprendre : Réglages › Sauvegarde et partage › « Reprendre les données de la version Store ».")
+		return T("La version Microsoft Store de Declic a des raccourcis plus récents que celle-ci. Pour les reprendre : Réglages › Sauvegarde et partage › « Reprendre les données de la version Store ».")
 	}
 	return ""
 }

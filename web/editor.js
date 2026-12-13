@@ -1,5 +1,5 @@
 "use strict";
-/* Déclic — éditeur de raccourcis. JavaScript sans dépendance. */
+/* Declic — éditeur de raccourcis. JavaScript sans dépendance. */
 
 const SECRET = document.querySelector('meta[name="declic-secret"]').content;
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -113,7 +113,7 @@ async function api(method, path, body) {
   try {
     res = await fetch(path, opt);
   } catch (e) {
-    throw new Error("Déclic ne répond plus. Relancer l'application.");
+    throw new Error("Declic ne répond plus. Relancer l'application.");
   }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || `Erreur ${res.status}`);
@@ -354,7 +354,7 @@ function renderEditor() {
   // Options
   const hk = hotkeyInput(sc.hotkey || "", true, (v) => { sc.hotkey = v; changed(sc, true); });
   inner.append(h("div", { class: "options" },
-    toggle("Dans le menu de l'icône Déclic", sc.inTray, (v) => { sc.inTray = v; changed(sc); }),
+    toggle("Dans le menu de l'icône Declic", sc.inTray, (v) => { sc.inTray = v; changed(sc); }),
     toggle("Dans le menu du texte sélectionné", sc.selMenu, (v) => { sc.selMenu = v; changed(sc); }),
     moduleOn("phone") || sc.remote ? toggle("Accessible depuis le téléphone", sc.remote, (v) => { sc.remote = v; changed(sc, true); }) : null,
     h("span", { class: "hotkey" }, h("span", { class: "help" }, "Raccourci clavier"), hk),
@@ -695,7 +695,7 @@ function fieldEl(sc, a, f, refresh) {
         input.dispatchEvent(new Event("input"));
       });
     } }, h("span", { class: "ico", "aria-hidden": "true" }, "\uE721"), "Choisir…");
-    // « Parcourir… » : l'Explorateur de Windows (seulement dans la fenêtre Déclic).
+    // « Parcourir… » : l'Explorateur de Windows (seulement dans la fenêtre Declic).
     const browseBtn = window.declicPickPath ? h("button", { type: "button", class: "btn small pick-btn", title: "Choisir dans l'Explorateur de Windows", onclick: async (e) => {
       e.preventDefault();
       let v = "";
@@ -867,7 +867,7 @@ function openCatalog(sc, at = sc.actions.length) {
 function openIconPicker(sc) {
   openFacePicker(sc, () => { changed(sc, true); renderEditorHeadOnly(sc); }, {
     title: t("Icône et couleur"),
-    help: sc.states ? t("Chaque état du bouton a aussi sa propre apparence (section « Bouton à états »).") : t("Si une icône Windows existe déjà pour ce raccourci, elle est mise à jour automatiquement (l'image perso reste propre à Déclic et au téléphone)."),
+    help: sc.states ? t("Chaque état du bouton a aussi sa propre apparence (section « Bouton à états »).") : t("Si une icône Windows existe déjà pour ce raccourci, elle est mise à jour automatiquement (l'image perso reste propre à Declic et au téléphone)."),
   });
 }
 
@@ -902,9 +902,9 @@ function openInstall(sc) {
   } }, "Retirer les icônes") : null;
   openDialog(h("div", { class: "dlg" },
     h("h2", {}, "Icône Windows pour « ", sc.name, " »"),
-    h("p", { class: "help", style: { fontSize: "14px" } }, "Déclic dessine l'icône et crée un vrai raccourci Windows qui lance ce raccourci en un clic."),
+    h("p", { class: "help", style: { fontSize: "14px" } }, "Declic dessine l'icône et crée un vrai raccourci Windows qui lance ce raccourci en un clic."),
     h("label", { class: "switch" }, desk, "Sur le bureau"),
-    S.data.store ? null : h("label", { class: "switch" }, start, "Dans le menu Démarrer (dossier Déclic)"),
+    S.data.store ? null : h("label", { class: "switch" }, start, "Dans le menu Démarrer (dossier Declic)"),
     h("p", { class: "help" }, "Pour l'avoir dans la barre des tâches : clic droit sur l'icône créée, puis « Épingler à la barre des tâches ». Windows interdit aux applications de le faire elles-mêmes."),
     status,
     files.length ? testIconButton(sc, status) : null,
@@ -1078,7 +1078,7 @@ window.addEventListener("beforeunload", () => {
 
 
 
-// Langue de l'interface (Déclic se recharge pour l'appliquer).
+// Langue de l'interface (Declic se recharge pour l'appliquer).
 function langCard(cfg) {
   const sel = h("select", { "aria-label": "Langue", style: { maxWidth: "280px" } },
     h("option", { value: "" }, "Automatique (langue de Windows)"),

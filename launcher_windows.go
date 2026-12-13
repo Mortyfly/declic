@@ -25,7 +25,7 @@ import (
 // ---------------------------------------------------------------------------
 // Mini-lanceur, côté Windows : applis installées, icônes, menu clic droit de
 // l'Explorateur (le vrai, avec « Ouvrir avec », « Envoyer vers », 7-Zip…
-// et les raccourcis Déclic du clic droit).
+// et les raccourcis Declic du clic droit).
 
 var (
 	pSHCreateItemFromParsingName = shell32.NewProc("SHCreateItemFromParsingName")
@@ -307,7 +307,7 @@ func hbitmapPNG(hbm uintptr) ([]byte, int, error) {
 
 // ---------------------------------------------------------------------------
 // Menu clic droit de l'Explorateur, affiché depuis la fenêtre système de
-// Déclic (son fil a la boucle de messages qui fait vivre les sous-menus).
+// Declic (son fil a la boucle de messages qui fait vivre les sous-menus).
 
 type shellMenuReq struct {
 	target string

@@ -1,8 +1,8 @@
 # Connexions (plugins) — format
 
-Une **connexion** permet à Déclic de piloter une autre appli. Elle apporte :
+Une **connexion** permet à Declic de piloter une autre appli. Elle apporte :
 
-| Élément | Devient dans Déclic | Exemple OBS |
+| Élément | Devient dans Declic | Exemple OBS |
 | --- | --- | --- |
 | **Actions** | des étapes de raccourci (« Ajouter une étape ») | Changer de scène |
 | **États** | des variables `{{id.état}}` et des conditions | `{{obs.scene}}`, `{{obs.recording}}` |
@@ -20,7 +20,7 @@ communauté : si le format suffit pour OBS, il suffira pour les autres.
   "id": "obs",
   "name": "OBS Studio",
   "version": "1.0",
-  "author": "Déclic",
+  "author": "Declic",
   "description": "Scènes, enregistrement, stream…",
   "glyph": "video",
   "color": "#302E31",
@@ -47,7 +47,7 @@ communauté : si le format suffit pour OBS, il suffira pour les autres.
 - `id` : minuscules, chiffres et tirets. Une action devient l'étape `id.action`
   (`obs.scene`), un événement le déclencheur `id.événement`, un état la
   variable `{{id.état}}`.
-- Champs (`settings` et `fields`) : mêmes types que les étapes de Déclic —
+- Champs (`settings` et `fields`) : mêmes types que les étapes de Declic —
   `text`, `textarea`, `number`, `select`, `bool`, `password` (réglages
   seulement : chiffré pour le compte Windows, jamais renvoyé à l'interface).
   `template: true` accepte les variables ; `suggest` demande une liste de
@@ -76,11 +76,11 @@ communauté : si le format suffit pour OBS, il suffira pour les autres.
 
 Depuis la 0.17, une connexion peut être **un simple fichier JSON**, sans
 programme : le même manifeste, plus une section `http` (adresse de l'appli),
-une `request` par action et un `poll` par état. Déclic envoie les requêtes
+une `request` par action et un `poll` par état. Declic envoie les requêtes
 décrites, et seulement à l'adresse des réglages. Elles s'installent par
 glisser-déposer ou « Importer une connexion », se testent en mode
 développeur (Réglages › Avancé), et peuvent déclarer des **widgets**
-(`value`, `toggle`, `buttons`) que Déclic dessine sur l'Accueil et le
+(`value`, `toggle`, `buttons`) que Declic dessine sur l'Accueil et le
 téléphone, et des **extensions du mini-lanceur** (section `launcher` : un
 mot-clé comme « ia » envoie la suite de la saisie à une action, la réponse
 s'affiche dans la recherche ; code dans `launcher_ext.go`).
@@ -93,18 +93,18 @@ Le moteur est dans `plugin_http.go`.
 ## Plus tard : connexions avec programme
 
 Pour ce qu'une API HTTP ne permet pas (WebSocket, DLL…), une connexion
-pourra apporter un programme, lancé par Déclic et qui dialogue en JSON, une
+pourra apporter un programme, lancé par Declic et qui dialogue en JSON, une
 ligne par message, sur son entrée et sa sortie standard :
 | Sens | Message |
 | --- | --- |
-| Déclic → plugin | `{"type":"start","settings":{…}}`, `{"type":"stop"}` |
-| Déclic → plugin | `{"type":"action","id":"42","action":"scene","params":{…}}` |
-| Déclic → plugin | `{"type":"options","id":"43","source":"scenes"}` |
-| plugin → Déclic | `{"type":"result","id":"42","ok":true,"result":"…"}` ou `"error":"…"` |
-| plugin → Déclic | `{"type":"status","status":"ok","message":""}` |
-| plugin → Déclic | `{"type":"state","id":"scene","value":"Jeu"}` |
-| plugin → Déclic | `{"type":"event","id":"scene_changed","detail":"Jeu","input":"Jeu"}` |
+| Declic → plugin | `{"type":"start","settings":{…}}`, `{"type":"stop"}` |
+| Declic → plugin | `{"type":"action","id":"42","action":"scene","params":{…}}` |
+| Declic → plugin | `{"type":"options","id":"43","source":"scenes"}` |
+| plugin → Declic | `{"type":"result","id":"42","ok":true,"result":"…"}` ou `"error":"…"` |
+| plugin → Declic | `{"type":"status","status":"ok","message":""}` |
+| plugin → Declic | `{"type":"state","id":"scene","value":"Jeu"}` |
+| plugin → Declic | `{"type":"event","id":"scene_changed","detail":"Jeu","input":"Jeu"}` |
 
 N'importe quel langage fait l'affaire (Node, Python, C#, Go…), et un plugin
-qui plante ne fait pas tomber Déclic. Avant installation, Déclic affichera
+qui plante ne fait pas tomber Declic. Avant installation, Declic affichera
 ce que le plugin demande et préviendra qu'il exécute du code sur le PC.

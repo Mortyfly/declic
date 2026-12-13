@@ -133,7 +133,7 @@ func showMenu(hwnd uintptr) {
 		add(mfString, menuCancelPower, fmt.Sprintf("%s (%d s)", label, int(left.Seconds()+0.5)))
 		add(mfSeparator, 0, "")
 	}
-	add(mfString, menuOpen, T("Ouvrir Déclic"))
+	add(mfString, menuOpen, T("Ouvrir Declic"))
 	pSetMenuDefaultItem.Call(m, menuOpen, 0)
 	if pk := trayApp.store.Config().PaletteHotkey(); pk != "" {
 		add(mfString, menuPalette, T("Recherche")+"\t"+prettyHotkey(pk))
@@ -186,7 +186,7 @@ func showMenu(hwnd uintptr) {
 		add(mfString|mfGrayed, 0, T("Pont téléphone : désactivé"))
 	}
 	add(mfSeparator, 0, "")
-	add(mfString, menuQuit, T("Quitter Déclic"))
+	add(mfString, menuQuit, T("Quitter Declic"))
 
 	var pt point
 	pGetCursorPos.Call(uintptr(unsafe.Pointer(&pt)))
@@ -336,7 +336,7 @@ func wndProc(hwnd, msg, wparam, lparam uintptr) uintptr {
 		}
 		return 1
 	case wmDestroy:
-		logf("arrêt : fenêtre de Déclic fermée par Windows")
+		logf("arrêt : fenêtre de Declic fermée par Windows")
 		removeTrayIcon()
 		pPostQuitMessage.Call(0)
 		return 0

@@ -1,4 +1,4 @@
-// Déclic, la mascotte : un curseur en triangle, en pixels. Au repos, c'est
+// Declic, la mascotte : un curseur en triangle, en pixels. Au repos, c'est
 // un pur curseur ; le temps d'un geste, lui poussent deux pattes et deux bras
 // fins en arc de cercle (bras extensibles pour pointer en haut, grimper, faire
 // des tractions). Vue de face, profil droit et profil gauche.

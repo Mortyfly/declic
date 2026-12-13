@@ -171,7 +171,7 @@ func installUpdate(ctx context.Context, exe string) (string, string, error) {
 		return "", "", err
 	}
 	if !newerVersion(rel.Tag, version) {
-		return "", "", errors.New("Déclic est déjà à jour")
+		return "", "", errors.New("Declic est déjà à jour")
 	}
 	bin, ok := rel.asset(exeAsset)
 	sum, ok2 := rel.asset(exeAsset + ".sha256")
@@ -205,7 +205,7 @@ func installUpdate(ctx context.Context, exe string) (string, string, error) {
 	// Windows autorise à renommer un exe en cours d'exécution, pas à l'écraser.
 	if err := os.Rename(exe, old); err != nil {
 		_ = os.Remove(tmp)
-		return "", "", fmt.Errorf("impossible de remplacer %s (%v) : déplacer Déclic dans un dossier personnel, par exemple Documents", filepath.Base(exe), err)
+		return "", "", fmt.Errorf("impossible de remplacer %s (%v) : déplacer Declic dans un dossier personnel, par exemple Documents", filepath.Base(exe), err)
 	}
 	if err := os.Rename(tmp, exe); err != nil {
 		_ = os.Rename(old, exe)
@@ -280,6 +280,6 @@ func (a *App) hUpdateInstall(w http.ResponseWriter, r *http.Request) {
 		time.Sleep(30 * time.Second)
 		logf("mise à jour : la version %s n'a pas pris le relais, retour à %s", ver, version)
 		rollbackUpdate(exe)
-		plat.Notify("Mise à jour de Déclic annulée", "La version "+ver+" n'a pas démarré : la version "+version+" est remise.")
+		plat.Notify("Mise à jour de Declic annulée", "La version "+ver+" n'a pas démarré : la version "+version+" est remise.")
 	}()
 }

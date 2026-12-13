@@ -41,7 +41,7 @@ var learnClock = time.Now // remplacé dans les tests
 func hourBucket(t time.Time) int { return t.Hour() / (24 / hourBuckets) }
 
 // noteContext : appelé à l'ouverture de la recherche. L'appli active est lue
-// en sautant les fenêtres de Déclic (la recherche est déjà devant).
+// en sautant les fenêtres de Declic (la recherche est déjà devant).
 func (l *Launcher) noteContext() {
 	app, _ := plat.WindowOp("active_app", "")
 	app = strings.ToLower(strings.TrimSpace(app))
@@ -215,8 +215,8 @@ func (l *Launcher) Suggestions(n int) []*LItem {
 	for _, cd := range cands {
 		if strings.HasPrefix(cd.id, "sc:") {
 			if sc, ok := l.app.store.Get(strings.TrimPrefix(cd.id, "sc:")); ok {
-				add(&LItem{ID: cd.id, Kind: "shortcut", Title: sc.Name, Sub: T("Raccourci Déclic"), Glyph: sc.Glyph, Color: sc.Color, target: sc.ID,
-					Actions: []LAction{{ID: "open", Label: T("Lancer"), Glyph: "play", Keys: "Entrée"}, {ID: "edit", Label: T("Modifier dans Déclic"), Glyph: "edit"}}})
+				add(&LItem{ID: cd.id, Kind: "shortcut", Title: sc.Name, Sub: T("Raccourci Declic"), Glyph: sc.Glyph, Color: sc.Color, target: sc.ID,
+					Actions: []LAction{{ID: "open", Label: T("Lancer"), Glyph: "play", Keys: "Entrée"}, {ID: "edit", Label: T("Modifier dans Declic"), Glyph: "edit"}}})
 			}
 			continue
 		}

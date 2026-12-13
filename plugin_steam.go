@@ -18,9 +18,9 @@ import (
 // est ouvert et quel jeu tourne (automatisations « quand un jeu démarre »).
 
 var steamManifest = &PluginManifest{
-	ID: "steam", Name: "Steam", Version: "1.0", Author: "Déclic", Glyph: "game", Color: "#1B2838",
+	ID: "steam", Name: "Steam", Version: "1.0", Author: "Declic", Glyph: "game", Color: "#1B2838",
 	Description: "Lancer un jeu Steam, ouvrir la bibliothèque ; savoir quel jeu tourne.",
-	Help:        "Rien à régler : Déclic lit la liste des jeux installés par Steam.",
+	Help:        "Rien à régler : Declic lit la liste des jeux installés par Steam.",
 	Settings:    []Field{},
 	Actions: []PluginAction{
 		{ID: "launch", Name: "Lancer un jeu Steam", Glyph: "game", Summary: "{game}",

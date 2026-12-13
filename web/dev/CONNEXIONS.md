@@ -1,12 +1,12 @@
-# Créer une connexion pour Déclic
+# Créer une connexion pour Declic
 
-Une connexion permet à Déclic de piloter une appli ou un appareil : ses
+Une connexion permet à Declic de piloter une appli ou un appareil : ses
 **actions** deviennent des étapes de raccourci, ses **états** des variables
 (`{{id.état}}`) et des boutons à états, ses **widgets** des cases de
 l'Accueil et du téléphone.
 
 Une connexion « web » est **un seul fichier JSON** (`.declicplugin`), sans
-programme : Déclic envoie les requêtes qu'il décrit, uniquement à l'adresse
+programme : Declic envoie les requêtes qu'il décrit, uniquement à l'adresse
 indiquée dans ses réglages. Elle convient à toute appli qui a une API HTTP
 locale ou en ligne : Home Assistant, WLED, Shelly, Elgato, VLC, Philips Hue…
 
@@ -19,7 +19,7 @@ locale ou en ligne : Home Assistant, WLED, Shelly, Elgato, VLC, Philips Hue…
    choisir une action, ses paramètres, « Essayer ». La réponse brute et le
    journal (états, erreurs) s'affichent.
 4. Partager : le fichier `.declicplugin` s'installe par glisser-déposer dans
-   Déclic, ou par « Importer une connexion ».
+   Declic, ou par « Importer une connexion ».
 
 ## Le manifeste
 
@@ -45,7 +45,7 @@ locale ou en ligne : Home Assistant, WLED, Shelly, Elgato, VLC, Philips Hue…
 
 - `id` : minuscules, chiffres, tirets (2 à 30). Une action `power` devient
   l'étape `ma-lampe.power`, un état `on` la variable `{{ma-lampe.on}}`.
-- `glyph` : une icône de Déclic (bolt, play, mic, wifi, video, home…).
+- `glyph` : une icône de Declic (bolt, play, mic, wifi, video, home…).
 
 ### Réglages
 
@@ -124,7 +124,7 @@ jamais réaffiché). Chaque réglage s'utilise ensuite comme `{{host}}`,
 
 ### Widgets
 
-Déclic dessine les widgets (aucun code d'affichage) :
+Declic dessine les widgets (aucun code d'affichage) :
 
 ```json
 "widgets": [
@@ -168,13 +168,13 @@ s'affiche dans le mini-lanceur, prête à copier ou à coller :
 - Le mot-clé n'est actif que si la connexion est activée. La liste des mots-clés
   est visible dans Réglages › Recherche.
 
-La connexion « Assistant IA » (`ia`) fournie avec Déclic en est un exemple
+La connexion « Assistant IA » (`ia`) fournie avec Declic en est un exemple
 complet : OpenAI, Mistral ou Ollama (à installer soi-même), avec l'adresse et la clé en réglages.
 
 ## Bonnes pratiques
 
 - Textes en français, impersonnels (« Choisir la lumière », pas « Choisis »).
-- Une erreur claire vaut mieux qu'un silence : Déclic affiche le code et le
+- Une erreur claire vaut mieux qu'un silence : Declic affiche le code et le
   début de la réponse de l'appli.
 - Ne jamais mettre de jeton dans le fichier : un réglage `password`.
 

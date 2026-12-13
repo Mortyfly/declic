@@ -60,7 +60,7 @@ func TestStoreSwitch(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(own, takeBackMarker)); err == nil {
 		t.Fatal("la demande doit être effacée")
 	}
-	zips, _ := filepath.Glob(filepath.Join(docs, "Déclic - sauvegardes", "*.zip"))
+	zips, _ := filepath.Glob(filepath.Join(docs, "Declic - sauvegardes", "*.zip"))
 	if len(zips) != 1 {
 		t.Fatalf("sauvegarde attendue : %v", zips)
 	}

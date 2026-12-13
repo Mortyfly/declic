@@ -21,7 +21,7 @@ type Automations struct {
 }
 
 var triggerLabels = map[string]string{
-	"startup":     "au démarrage de Déclic",
+	"startup":     "au démarrage de Declic",
 	"time":        "à heure fixe",
 	"app_start":   "à l'ouverture d'une appli",
 	"app_stop":    "à la fermeture d'une appli",

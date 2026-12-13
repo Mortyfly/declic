@@ -1,8 +1,8 @@
 "use strict";
-/* Déclic 0.2 — automatisations, galerie, presse-papier, rangement, diagnostic. */
+/* Declic 0.2 — automatisations, galerie, presse-papier, rangement, diagnostic. */
 
 const TRIGGER_TYPES = [
-  ["startup", "Au démarrage de Déclic"],
+  ["startup", "Au démarrage de Declic"],
   ["time", "À une heure précise"],
   ["app_start", "Quand une appli s'ouvre"],
   ["app_stop", "Quand une appli se ferme"],
@@ -49,7 +49,7 @@ const TRIGGER_HELP = {
   webhook: "Un appel (GET ou POST) à cette adresse lance le raccourci, depuis le réseau local (Stream Deck, Home Assistant, IFTTT par un relais…). Le texte envoyé (corps, ou ?input=…) est dans {{entrée}}. L'adresse est secrète : la garder pour soi.",
   wake: "Au retour de veille ou de veille prolongée, avant même le déverrouillage. La durée du sommeil (minutes) est dans {{entrée}}.",
   app_focus: "Quand la fenêtre de l'appli devient la fenêtre active : un profil par appli (touches, son, lumières…). Plusieurs programmes possibles, séparés par des virgules. Le programme est dans {{entrée}}.",
-  interval: "À compter du démarrage de Déclic, tant que le PC est allumé.",
+  interval: "À compter du démarrage de Declic, tant que le PC est allumé.",
   online: "Quand la connexion revient après une coupure (vérifié sur deux relevés).",
   offline: "Quand Internet ne répond plus (vérifié sur deux relevés, environ 20 secondes).",
   media_change: "Quand un nouveau morceau ou une nouvelle vidéo démarre (Spotify, navigateur…). « Artiste – Titre » est dans {{entrée}}. Filtre facultatif : un mot du titre, de l'artiste ou de l'appli.",
@@ -275,7 +275,7 @@ async function renderClipboard() {
           if (!confirm("Effacer l'historique ? Les éléments épinglés sont conservés.")) return;
           await api("POST", "/api/clip/clear"); load2Clips();
         } }, "Effacer l'historique")),
-      h("p", { class: "help" }, "Astuce : le menu de l'icône Déclic (clic droit) ouvre directement cette page. Les éléments épinglés ne sont jamais effacés.")),
+      h("p", { class: "help" }, "Astuce : le menu de l'icône Declic (clic droit) ouvre directement cette page. Les éléments épinglés ne sont jamais effacés.")),
     search, list)));
   await load2Clips();
   clearTimeout(S.clipTimer);
@@ -313,7 +313,7 @@ async function loadRuns() {
       h("td", { style: { whiteSpace: "nowrap", color: "var(--muted)" } }, new Date(r.startedAt).toLocaleTimeString("fr-FR")),
       h("td", { style: { fontWeight: 600 } }, r.name),
       h("td", {}, SOURCE_LABELS[r.source] || r.source),
-      h("td", { class: r.ok ? "" : "err" }, r.ok ? (r.stopped ? "Arrêté par une condition" : `OK (${r.durationMs} ms)`) : (r.error || "Échec")))) : [h("tr", {}, h("td", { class: "help" }, "Aucune exécution depuis le démarrage de Déclic."))]));
+      h("td", { class: r.ok ? "" : "err" }, r.ok ? (r.stopped ? "Arrêté par une condition" : `OK (${r.durationMs} ms)`) : (r.error || "Échec")))) : [h("tr", {}, h("td", { class: "help" }, "Aucune exécution depuis le démarrage de Declic."))]));
   } catch (e) {
     if (t) t.replaceChildren(h("tr", {}, h("td", { class: "help" }, "Impossible de lire l'historique : " + e.message)));
   }
