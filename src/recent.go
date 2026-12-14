@@ -71,7 +71,7 @@ func isShortcutFile(p string) bool {
 func (r *recentApps) note(a RecentApp) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	a.At = time.Now().UnixMilli()
+	a.At = learnClock().UnixMilli() // même horloge que le classement (tests)
 	key := appKey(a.Target, a.Exe)
 	out := []RecentApp{a}
 	for _, x := range r.list {
