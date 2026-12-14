@@ -36,26 +36,45 @@ func pollingRequest(r *http.Request) bool {
 const (
 	idleCheckEvery = 2 * time.Minute
 	idleAfter      = 4 * time.Minute
+	// Toujours au repos : la mémoire est rendue de nouveau de temps en temps
+	// (les relevés des autres programmes en reprennent un peu).
+	idleRetrimEvery = 30 * time.Minute
 )
+
+// idleTrimDue : faut-il rendre la mémoire maintenant ? first : premier
+// passage de cette période de repos (noté dans le journal).
+func idleTrimDue(now time.Time, last, trimmedFor int64, trimmedAt time.Time) (due, first bool) {
+	if now.Sub(time.UnixMilli(last)) < idleAfter {
+		return false, false
+	}
+	if last != trimmedFor {
+		return true, true
+	}
+	return now.Sub(trimmedAt) >= idleRetrimEvery, false
+}
 
 func startIdleTrim() {
 	noteActivity()
 	go func() {
-		trimmed := int64(0) // activité déjà traitée
+		trimmedFor := int64(0) // activité dont la période de repos a déjà commencé
+		var trimmedAt time.Time
 		for {
 			time.Sleep(idleCheckEvery)
 			expireSounds(10 * time.Minute)
 			last := lastActivity.Load()
-			if time.Since(time.UnixMilli(last)) < idleAfter || last == trimmed {
+			due, first := idleTrimDue(time.Now(), last, trimmedFor, trimmedAt)
+			if !due {
 				continue
 			}
-			trimmed = last
+			trimmedFor, trimmedAt = last, time.Now()
 			var before, after runtime.MemStats
 			runtime.ReadMemStats(&before)
 			debug.FreeOSMemory()
 			trimWorkingSet()
 			runtime.ReadMemStats(&after)
-			logf("au repos : mémoire rendue à Windows (tas %d → %d Ko)", (before.HeapSys-before.HeapReleased)/1024, (after.HeapSys-after.HeapReleased)/1024)
+			if first {
+				logf("au repos : mémoire rendue à Windows (tas %d → %d Ko)", (before.HeapSys-before.HeapReleased)/1024, (after.HeapSys-after.HeapReleased)/1024)
+			}
 		}
 	}()
 }
