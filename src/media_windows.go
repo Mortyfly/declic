@@ -402,6 +402,7 @@ func MediaWatch(noArt bool) int {
 	if noArt {
 		art = nil
 	}
+	ticks := 0
 	for {
 		m, err := mediaInfoWinRT(art, func() { emit(map[string]bool{"artTry": true}) })
 		if err != nil {
@@ -421,9 +422,26 @@ func MediaWatch(noArt bool) int {
 			emit(map[string]any{"ack": id, "ok": ok, "why": why})
 			time.Sleep(200 * time.Millisecond) // le lecteur change d'état, puis on relit
 		case <-time.After(time.Second):
+			ticks++
+			if ticks%mediaWatchCheckEvery != 0 {
+				break
+			}
+			// Le service de lecture de Windows garde un peu de mémoire à
+			// chaque relevé, sans jamais la rendre (~6 Mo par heure). Au-delà
+			// du plafond, le processus s'arrête proprement entre deux
+			// commandes : Declic le relance aussitôt, à neuf.
+			if committedMemory() > mediaWatchMaxMemory {
+				return 0
+			}
+			trimWorkingSet()
 		}
 	}
 }
+
+const (
+	mediaWatchCheckEvery = 300      // relevés (~5 minutes)
+	mediaWatchMaxMemory  = 80 << 20 // au démarrage : ~55 Mo
+)
 
 // withMediaSession ouvre le gestionnaire de Windows et choisit la session :
 // celle qui joue vraiment passe avant celle que Windows considère comme

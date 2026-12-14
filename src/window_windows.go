@@ -7,6 +7,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"runtime/debug"
 	"strings"
 	"sync"
 	"syscall"
@@ -334,6 +335,10 @@ func paletteSleepSoon() {
 				return
 			}
 			_ = webview2.Suspend(wv)
+			// Le processus du lanceur rend aussi sa propre mémoire (elle
+			// revient à la demande à l'affichage suivant).
+			debug.FreeOSMemory()
+			trimWorkingSet()
 		})
 	})
 }

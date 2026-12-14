@@ -642,7 +642,9 @@ func (a *App) startEditorServer() error {
 			}
 			defer recoverHTTP(w, r)
 			noFraming(w)
-			noteActivity()
+			if !pollingRequest(r) {
+				noteActivity()
+			}
 			mux.ServeHTTP(w, r)
 		}),
 	}
