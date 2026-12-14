@@ -234,13 +234,22 @@ func (x *FileIndex) Status() map[string]any {
 // fileMatch : score d'un nom pour les mots cherchés (0 = pas trouvé).
 func fileMatch(name string, words []string, full string) float64 {
 	score := 0.0
+	var mask uint64 // lettres du nom, calculées au premier mot introuvable
 	for _, w := range words {
 		i := strings.Index(name, w)
 		if i < 0 {
-			if full == "" || !strings.Contains(full, w) {
+			if full != "" && strings.Contains(full, w) {
+				score += 5 // trouvé dans le chemin seulement
+				continue
+			}
+			if mask == 0 && fuzzyMayMatch(name, w) {
+				mask = charMask(name)
+			}
+			f := fuzzyWord(name, mask, w)
+			if f == 0 {
 				return 0
 			}
-			score += 5 // trouvé dans le chemin seulement
+			score += f // à peu près (lettres dans l'ordre, faute de frappe)
 			continue
 		}
 		switch {

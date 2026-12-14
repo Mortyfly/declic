@@ -183,6 +183,7 @@ func textMatch(title, keywords string, words []string) float64 {
 	k := fold(keywords)
 	tc := compact(t) // « wi-fi » → « wifi », « Visual Studio » → « visualstudio »
 	score := 0.0
+	var mask uint64 // lettres du titre, calculées au premier mot introuvable
 	for _, w := range words {
 		i := strings.Index(t, w)
 		switch {
@@ -203,7 +204,14 @@ func textMatch(title, keywords string, words []string) float64 {
 				score += 18
 				continue
 			}
-			return 0
+			if mask == 0 && fuzzyMayMatch(t, w) {
+				mask = charMask(t)
+			}
+			f := fuzzyWord(t, mask, w)
+			if f == 0 {
+				return 0
+			}
+			score += f
 		}
 	}
 	// Titre identique à la recherche (accents, espaces et tirets ignorés).
@@ -323,14 +331,26 @@ func (l *Launcher) Search(raw string) []*LItem {
 		if lq.only == "files" {
 			limit = 40
 		}
-		// Les fichiers passent après les applis, réglages et raccourcis de même
-		// pertinence : un nom de fichier qui contient « wifi » ne doit pas cacher
-		// le réglage Wi-Fi.
-		penalty := 18.0
+		// Les fichiers passent après les applis, jeux, réglages et raccourcis :
+		// un fichier « NU » ne doit pas cacher l'appli Nuvio, ni un nom de
+		// fichier qui contient « wifi » le réglage Wi-Fi.
+		penalty := 40.0
 		if lq.only == "files" {
 			penalty = 0
 		}
+		// Un raccourci ou un exe trouvé dans les fichiers qui est déjà une
+		// appli de la liste : une seule ligne, celle de l'appli.
+		appKeys := map[string]bool{}
+		for _, it := range out {
+			if it.Kind == "app" {
+				appKeys[strings.ToLower(it.target)] = true
+				appKeys["exe:"+appKey(it.target, it.extra)] = true
+			}
+		}
 		for _, h := range l.files.Search(lq.q, limit, freshEntries()) {
+			if !h.dir && len(appKeys) > 0 && isAppFile(h.path, appKeys) {
+				continue
+			}
 			add(fileItem(h.path, h.dir, h.score-penalty))
 		}
 	}
@@ -901,10 +921,61 @@ func pasteText(text string) {
 	}
 }
 
+// isAppFile : ce fichier (raccourci, exe) lance une appli déjà dans les résultats.
+func isAppFile(p string, appKeys map[string]bool) bool {
+	if appKeys[strings.ToLower(p)] {
+		return true
+	}
+	exe := ""
+	switch strings.ToLower(filepath.Ext(p)) {
+	case ".exe":
+		exe = p
+	case ".lnk":
+		exe = expandWinEnv(lnkTarget(p))
+	default:
+		return false
+	}
+	return exe != "" && appKeys["exe:"+appKey(p, exe)]
+}
+
+// noteLaunchedFile : un programme ou un raccourci ouvert depuis les fichiers
+// (raccourci du Bureau…) compte parmi les applis récentes.
+func (l *Launcher) noteLaunchedFile(p string) {
+	ext := strings.ToLower(filepath.Ext(p))
+	exe := ""
+	switch ext {
+	case ".exe":
+		exe = p
+	case ".lnk":
+		exe = expandWinEnv(lnkTarget(p))
+		if !strings.EqualFold(filepath.Ext(exe), ".exe") {
+			return // raccourci vers un document ou un dossier : pas une appli
+		}
+	case ".url": // lien Steam, Epic… oui ; simple site web, non
+		b, err := os.ReadFile(p)
+		if err != nil {
+			return
+		}
+		for _, ln := range strings.Split(string(b), "\n") {
+			if u := strings.ToLower(strings.TrimSpace(ln)); strings.HasPrefix(u, "url=") &&
+				(strings.HasPrefix(u, "url=http:") || strings.HasPrefix(u, "url=https:") || strings.HasPrefix(u, "url=file:")) {
+				return
+			}
+		}
+	case ".appref-ms":
+	default:
+		return
+	}
+	l.recents.note(RecentApp{Name: strings.TrimSuffix(filepath.Base(p), filepath.Ext(p)), Target: p, Exe: exe})
+}
+
 func (l *Launcher) runFile(it *LItem, action string) (string, error) {
 	p := it.target
 	if _, err := os.Stat(p); err != nil {
 		return "", errors.New(T("ce fichier n'existe plus"))
+	}
+	if (action == "open" || action == "admin") && it.extra == "" {
+		l.noteLaunchedFile(p)
 	}
 	switch action {
 	case "open":

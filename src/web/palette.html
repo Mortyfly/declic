@@ -28,10 +28,10 @@
   /* La mascotte, perchée au bout de la barre de recherche (pieds sur son bord du bas). */
   .bar .mascot { align-self: flex-end; margin: 0 -6px 1px 0; cursor: pointer; }
   .recents { display: flex; gap: 4px; padding: 8px 14px 0; overflow-x: auto; scrollbar-width: none; }
-  .recents button { flex: none; width: 64px; display: grid; justify-items: center; gap: 3px; border: 0; background: none; border-radius: 8px; padding: 6px 2px; color: inherit; font: 11px var(--font, inherit); cursor: pointer; }
+  .recents button { flex: none; width: 62px; display: grid; justify-items: center; gap: 3px; border: 0; background: none; border-radius: 8px; padding: 6px 2px; color: inherit; font: 11px var(--font, inherit); cursor: pointer; }
   .recents button:hover { background: var(--hover, rgba(127,127,127,.15)); }
   .recents button[aria-selected="true"] { background: var(--accent-soft, rgba(0,120,212,.18)); outline: 2px solid var(--accent, #0078d4); outline-offset: -2px; }
-  .recents button span { max-width: 60px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .8; }
+  .recents button span { max-width: 58px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .8; }
   .recents .ic { width: 32px; height: 32px; display: grid; place-items: center; }
   .recents .ic img { width: 28px; height: 28px; }
   .tabs { display: flex; gap: 2px; padding: 6px 14px 0; overflow-x: auto; scrollbar-width: none; }
@@ -162,7 +162,9 @@
   .key .glyph { color: color-mix(in srgb, var(--c) 78%, var(--ink)); font-size: 23px; }
   .key .name { font: 600 13px/1.15 var(--label); text-transform: uppercase; letter-spacing: .03em; text-shadow: none; }
   .recents button { font: 600 10.5px var(--label); text-transform: uppercase; letter-spacing: .04em; }
-  .recents button[aria-selected="true"] { background: linear-gradient(180deg, var(--surface), var(--cap-2)); outline: 0; box-shadow: inset 0 1px 0 var(--cap-hi), 0 2px 0 var(--edge), 0 0 0 2px var(--accent); }
+  /* Cadre de sélection à l'intérieur de la case : rien ne dépasse sur la
+     voisine ni n'est coupé par le bord de la rangée (qui défile). */
+  .recents button[aria-selected="true"] { background: linear-gradient(180deg, var(--surface), var(--cap-2)); outline: 0; box-shadow: inset 0 0 0 2px var(--accent), inset 0 -3px 0 var(--edge); }
   .row, .act { border-radius: 8px; }
   .row[aria-selected="true"], .act[aria-selected="true"] { background: linear-gradient(180deg, var(--surface), var(--cap-2)); box-shadow: inset 0 1px 0 var(--cap-hi), 0 1px 0 var(--edge), 0 2px 0 var(--edge); }
   .row[aria-selected="true"]::before, .act[aria-selected="true"]::before { left: 4px; height: 6px; width: 6px; margin-top: -3px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 7px var(--accent); }
@@ -215,6 +217,41 @@
   [data-look="lcd"] .row.calc .t { text-shadow: 0 0 10px color-mix(in srgb, var(--lcd-ink) 40%, transparent); }
   [data-look="lcd"] .answer .atext, [data-look="lcd"] .msg { background: var(--lcd-well); border-color: var(--lcd-edge); }
   [data-look="lcd"] .foot { box-shadow: inset 0 1px 0 var(--lcd-line); }
+  /* ------------------------------------------------- barre de défilement
+     Console : une glissière creusée dans le châssis, un curseur strié comme
+     ceux des potentiomètres. Effet console : une colonne de points sur
+     l'écran, un curseur en pavé lumineux tramé. */
+  ::-webkit-scrollbar { width: 14px; height: 14px; }
+  ::-webkit-scrollbar-corner { background: transparent; }
+  ::-webkit-scrollbar-track { margin: 6px 0; border: 4px solid transparent; border-radius: 7px; background: var(--groove) padding-box; box-shadow: inset 0 0 0 4px var(--bg), inset 0 2px 3px 4px rgba(0,0,0,.18); }
+  ::-webkit-scrollbar-thumb { min-height: 34px; border: 1px solid var(--edge); border-radius: 5px;
+    background: repeating-linear-gradient(180deg, transparent 0 3px, color-mix(in srgb, var(--edge) 55%, transparent) 3px 4px) center / 6px 13px no-repeat, linear-gradient(90deg, var(--surface), var(--cap-2));
+    box-shadow: inset 0 1px 0 var(--cap-hi), 0 1px 2px rgba(0,0,0,.25); }
+  ::-webkit-scrollbar-thumb:hover { background: repeating-linear-gradient(180deg, transparent 0 3px, color-mix(in srgb, var(--accent) 70%, transparent) 3px 4px) center / 6px 13px no-repeat, linear-gradient(90deg, var(--surface), var(--cap-2)); }
+  ::-webkit-scrollbar-thumb:active { background: repeating-linear-gradient(180deg, transparent 0 3px, var(--accent) 3px 4px) center / 6px 13px no-repeat, linear-gradient(90deg, var(--cap-2), var(--surface)); }
+  [data-look="lcd"] ::-webkit-scrollbar-track { border: 0; margin: 8px 0; box-shadow: none;
+    background: radial-gradient(circle, color-mix(in srgb, var(--lcd-ink) 28%, transparent) 1px, transparent 1.4px) center top / 14px 5px repeat-y; }
+  [data-look="lcd"] ::-webkit-scrollbar-thumb { border: 3px solid transparent; border-radius: 2px; box-shadow: 0 0 8px color-mix(in srgb, var(--lcd-ink) 30%, transparent) inset;
+    background: repeating-linear-gradient(180deg, color-mix(in srgb, var(--lcd-ink) 62%, transparent) 0 2px, color-mix(in srgb, var(--lcd-ink) 22%, transparent) 2px 3px) padding-box; }
+  [data-look="lcd"] ::-webkit-scrollbar-thumb:hover, [data-look="lcd"] ::-webkit-scrollbar-thumb:active {
+    background: repeating-linear-gradient(180deg, var(--lcd-ink) 0 2px, color-mix(in srgb, var(--lcd-ink) 35%, transparent) 2px 3px) padding-box; }
+
+  /* ------------------------------------------------- mouvements
+     Rien ne retarde l'affichage : le repère de sélection glisse seulement
+     d'une ligne à l'autre. Effet console : curseur de saisie en bloc. */
+  [data-look="lcd"] input { caret-shape: block; }
+  .list { position: relative; }
+  .list .selhi { position: absolute; left: 10px; right: 10px; top: 0; height: 48px; border-radius: 8px; pointer-events: none; z-index: 0;
+    background: linear-gradient(180deg, var(--surface), var(--cap-2)); box-shadow: inset 0 1px 0 var(--cap-hi), 0 1px 0 var(--edge), 0 2px 0 var(--edge);
+    transition: transform .11s cubic-bezier(.3,.7,.3,1), height .11s; }
+  .list .selhi::before { content: ""; position: absolute; left: 4px; top: 50%; height: 6px; width: 6px; margin-top: -3px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 7px var(--accent); }
+  [data-look="lcd"] .list .selhi { background: var(--selbg); box-shadow: 0 0 0 1px var(--lcd-edge); }
+  .list.glide .row { z-index: 1; }
+  .list.glide .row[aria-selected="true"] { background: transparent; box-shadow: none; }
+  .list.glide .row[aria-selected="true"]::before { display: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .list .selhi { transition: none; }
+  }
   @media (forced-colors: active) {
     .bar { border: 2px solid CanvasText; }
     .key { forced-color-adjust: none; background: Canvas; color: CanvasText; border: 2px solid CanvasText; box-shadow: none; }
@@ -225,6 +262,8 @@
     .row .ic.tile { forced-color-adjust: none; background: Canvas; border: 1px solid CanvasText; }
     .row .ic .g { color: CanvasText; }
     .msg { border: 2px solid CanvasText; }
+    .list .selhi { display: none; }
+    .list.glide .row[aria-selected="true"] { outline: 3px solid Highlight; }
   }
 </style>
 </head>
@@ -253,6 +292,7 @@ let results = [], rsel = 0, searchSeq = 0, searchTimer = 0, lastQ = null;
 let actItem = null, asel = 0;
 let keepState = false; // retour du menu clic droit : on garde la recherche
 const icons = new Map(); // id → URL de l'icône (ou null)
+const RECENTS_MAX = 10; // la rangée du haut : 10 cases tiennent sur la largeur (Alt+1 … Alt+0)
 
 async function api(method, path, body) {
   const r = await fetch(path, { method, headers: { "X-Declic-Secret": SECRET, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
@@ -387,10 +427,10 @@ function drawTabs(hidden) {
 }
 
 function drawRecents() {
-  $("#recents").replaceChildren(...recents.slice(0, 8).map((it, i) => {
+  $("#recents").replaceChildren(...recents.slice(0, RECENTS_MAX).map((it, i) => {
     const b = el("button");
     b.setAttribute("aria-selected", String(i === recSel));
-    b.title = it.title + (i < 9 ? "  (Alt+" + (i + 1) + ")" : "");
+    b.title = it.title + "  (Alt+" + ((i + 1) % 10) + ")";
     b.append(it.kind === "shortcut" && it.image ? iconFor({ ...it, image: "" }) : iconFor(it), el("span", "", it.title));
     b.querySelector("span:last-child").setAttribute("translate", "no");
     b.addEventListener("mousedown", (e) => e.preventDefault());
@@ -515,10 +555,14 @@ function iconFor(it) {
 function drawList() {
   const list = $("#list");
   list.replaceChildren();
+  list.classList.remove("glide");
   if (!results.length) {
     list.append(el("p", "empty", lastQ === null ? tr("Recherche…") : tr("Aucun résultat.")));
     return;
   }
+  const hi = el("div", "selhi"); hi.setAttribute("aria-hidden", "true");
+  list.append(hi);
+
   if (rsel >= results.length) rsel = results.length - 1;
   results.forEach((it, i) => {
     const r = el("div", "row" + (it.kind === "calc" ? " calc" : ""));
@@ -536,11 +580,24 @@ function drawList() {
     r.addEventListener("contextmenu", (e) => { e.preventDefault(); rsel = i; markList(); contextMenu(it, e.clientX, e.clientY); });
     list.append(r);
   });
+  placeHi(false);
+}
+
+// placeHi : le repère de sélection sous la ligne choisie (glisse si anim).
+function placeHi(anim) {
+  const list = $("#list"), hi = list.querySelector(".selhi"), row = list.querySelectorAll(".row")[rsel];
+  if (!hi || !row) { list.classList.remove("glide"); return; }
+  if (!anim) hi.style.transition = "none";
+  hi.style.transform = "translateY(" + row.offsetTop + "px)";
+  hi.style.height = row.offsetHeight + "px";
+  if (!anim) { void hi.offsetHeight; hi.style.transition = ""; }
+  list.classList.add("glide");
 }
 
 function markList() {
-  [...$("#list").children].forEach((b, i) => b.setAttribute?.("aria-selected", String(i === rsel)));
-  $("#list").children[rsel]?.scrollIntoView({ block: "nearest" });
+  $("#list").querySelectorAll(".row").forEach((b, i) => b.setAttribute("aria-selected", String(i === rsel)));
+  $("#list").querySelectorAll(".row")[rsel]?.scrollIntoView({ block: "nearest" });
+  placeHi(true);
   drawFoot("list");
 }
 
@@ -792,10 +849,10 @@ document.addEventListener("keydown", (e) => {
     return;
   }
   // Grille
-  if (e.altKey && /^[1-9]$/.test(e.key) && recents[Number(e.key) - 1] && !selection) { e.preventDefault(); runItem(recents[Number(e.key) - 1], "open"); return; }
+  if (e.altKey && /^[0-9]$/.test(e.key) && recents[(Number(e.key) + 9) % 10] && !selection) { e.preventDefault(); runItem(recents[(Number(e.key) + 9) % 10], "open"); return; }
   const cols = getComputedStyle($("#grid")).gridTemplateColumns.split(" ").length || 5;
   // Rangée des applis récentes : ↑ depuis la première ligne, ← →, Entrée, ↓ pour revenir.
-  const nrec = Math.min(8, recents.length);
+  const nrec = Math.min(RECENTS_MAX, recents.length);
   if (recSel >= 0) {
     switch (e.key) {
       case "ArrowLeft": e.preventDefault(); recSel = Math.max(0, recSel - 1); drawRecents(); return;
@@ -942,6 +999,9 @@ window.addEventListener("focus", load);
 window.addEventListener("blur", () => setTimeout(() => { if (!document.hasFocus() && !keepState) hide(); }, 80));
 // Après l'affichage par Declic (fenêtre créée cachée) : curseur dans la recherche.
 window.declicFocusSearch = () => { const q = $("#q"); if (q) { q.focus(); q.select(); } };
+// declicFocusInput : retour à la fenêtre ; le champ reprend le clavier si
+// rien d'autre ne l'a (sans resélectionner le texte tapé).
+window.declicFocusInput = () => { const q = $("#q"); if (q && (document.activeElement === document.body || !document.activeElement)) q.focus(); };
 document.addEventListener("visibilitychange", () => { if (!document.hidden) window.declicFocusSearch(); });
 // Première liste dessinée : la fenêtre peut s'afficher (créée cachée).
 Promise.resolve(load()).catch(() => {}).finally(() => { if (window.declicReady) window.declicReady(); });

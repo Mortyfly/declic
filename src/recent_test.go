@@ -143,3 +143,37 @@ func TestWebhookTrigger(t *testing.T) {
 	}
 	t.Fatalf("raccourci non lancé : %v", p.EventsCopy())
 }
+
+func TestRecentAppsOneEntryPerProgram(t *testing.T) {
+	r := &recentApps{}
+	exe := `C:\Program Files\Google\Chrome\Application\chrome.exe`
+	r.note(RecentApp{Name: "Google Chrome", Target: `C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Google Chrome.lnk`, Exe: exe, Icon: "chrome.ico"})
+	r.note(RecentApp{Name: "Notes", Target: `C:\Windows\notepad.exe`, Exe: `C:\Windows\notepad.exe`})
+	r.note(RecentApp{Name: "Chrome", Target: `C:\Users\x\Desktop\Chrome.lnk`, Exe: exe})
+	r.note(RecentApp{Name: "chrome", Target: exe, Exe: exe}) // l'exe ouvert seul
+	got := r.all()
+	if len(got) != 2 {
+		t.Fatalf("attendu 2 applis, obtenu %d : %+v", len(got), got)
+	}
+	if got[0].Name != "Chrome" || !strings.HasSuffix(got[0].Target, `Desktop\Chrome.lnk`) {
+		t.Fatalf("l'exe doit garder le nom et la cible du raccourci : %+v", got[0])
+	}
+}
+
+func TestNoteLaunchedFile(t *testing.T) {
+	d := t.TempDir()
+	web := filepath.Join(d, "Site.url")
+	game := filepath.Join(d, "Jeu.url")
+	doc := filepath.Join(d, "notes.txt")
+	_ = os.WriteFile(web, []byte("[InternetShortcut]\r\nURL=https://example.com\r\n"), 0o644)
+	_ = os.WriteFile(game, []byte("[InternetShortcut]\r\nURL=steam://rungameid/42\r\n"), 0o644)
+	_ = os.WriteFile(doc, []byte("x"), 0o644)
+	l := &Launcher{}
+	for _, p := range []string{web, game, doc} {
+		l.noteLaunchedFile(p)
+	}
+	got := l.recents.all()
+	if len(got) != 1 || got[0].Name != "Jeu" {
+		t.Fatalf("seul le jeu compte comme appli : %+v", got)
+	}
+}

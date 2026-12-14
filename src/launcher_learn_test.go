@@ -77,19 +77,17 @@ func TestLauncherLearnsContext(t *testing.T) {
 		}
 		return out
 	}
-	if s := sug("explorer.exe"); len(s) < 2 || s[0] != "Photoshop" {
-		t.Fatalf("suggestions dans l'Explorateur : %v", s)
+	// Suggestions de la recherche vide : la dernière appli lancée à gauche,
+	// quelle que soit l'appli active.
+	now = now.Add(time.Minute)
+	run("chrome.exe", "pho", "Photoshop")
+	if s := sug("chrome.exe"); len(s) < 2 || s[0] != "Photoshop" {
+		t.Fatalf("suggestions : la plus récente d'abord : %v", s)
 	}
-	if s := sug("chrome.exe"); len(s) < 2 || s[0] != "Photos" {
-		t.Fatalf("suggestions dans le navigateur : %v", s)
-	}
-	// Une vieille habitude s'efface : trois mois plus tard, une appli lancée
-	// cette semaine passe devant malgré moins de lancements.
-	now = now.Add(90 * 24 * time.Hour)
+	now = now.Add(time.Minute)
 	run("", "spot", "Spotify")
-	run("", "spot", "Spotify")
-	if s := sug(""); len(s) == 0 || s[0] != "Spotify" {
-		t.Fatalf("habitude ancienne : %v", s)
+	if s := sug("explorer.exe"); len(s) < 3 || s[0] != "Spotify" || s[1] != "Photoshop" {
+		t.Fatalf("suggestions : ordre de lancement : %v", s)
 	}
 	// Un raccourci lancé depuis la grille du mini-lanceur compte aussi.
 	sc := app.store.List()[0]

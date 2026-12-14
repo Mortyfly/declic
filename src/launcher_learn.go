@@ -167,30 +167,37 @@ func (l *Launcher) useBoost(id string) float64 {
 	return useScore(u, l.current())
 }
 
-// Suggestions : la rangée du haut de la recherche vide. Applis et raccourcis
-// les plus probables là, maintenant (appli active, heure, habitudes), puis
-// les applis récentes pour compléter.
+// Suggestions : la rangée du haut de la recherche vide. Les applis et
+// raccourcis lancés le plus récemment, le plus récent à gauche : un ordre
+// qu'on peut prévoir. (Le classement intelligent, selon l'appli active et
+// l'heure, sert aux résultats tapés.)
 func (l *Launcher) Suggestions(n int) []*LItem {
-	l.mu.Lock()
-	c := l.current()
 	type cand struct {
-		id    string
-		score float64
+		id string
+		at int64 // secondes
 	}
-	var cands []cand
+	last := map[string]int64{}
+	l.mu.Lock()
 	for id, u := range l.use {
-		if !strings.HasPrefix(id, "app:") && !strings.HasPrefix(id, "sc:") {
-			continue
-		}
-		if s := useScore(u, c); s > 6 {
-			cands = append(cands, cand{id, s})
+		if strings.HasPrefix(id, "app:") || strings.HasPrefix(id, "sc:") {
+			last[id] = u.At
 		}
 	}
 	apps := l.apps
 	l.mu.Unlock()
+	for _, a := range l.recents.all() {
+		id := "app:" + strings.ToLower(a.Target)
+		if at := a.At / 1000; at > last[id] {
+			last[id] = at
+		}
+	}
+	cands := make([]cand, 0, len(last))
+	for id, at := range last {
+		cands = append(cands, cand{id, at})
+	}
 	sort.Slice(cands, func(i, j int) bool {
-		if cands[i].score != cands[j].score {
-			return cands[i].score > cands[j].score
+		if cands[i].at != cands[j].at {
+			return cands[i].at > cands[j].at
 		}
 		return cands[i].id < cands[j].id
 	})
@@ -207,10 +214,18 @@ func (l *Launcher) Suggestions(n int) []*LItem {
 	out := []*LItem{}
 	seen := map[string]bool{}
 	add := func(it *LItem) {
-		if it != nil && !seen[it.ID] && len(out) < n {
-			seen[it.ID] = true
-			out = append(out, it)
+		if it == nil || seen[it.ID] || len(out) >= n {
+			return
 		}
+		if it.Kind == "app" { // raccourci et exe d'origine : une seule fois
+			k := "exe:" + appKey(it.target, it.extra)
+			if seen[k] {
+				return
+			}
+			seen[k] = true
+		}
+		seen[it.ID] = true
+		out = append(out, it)
 	}
 	for _, cd := range cands {
 		if strings.HasPrefix(cd.id, "sc:") {
@@ -223,9 +238,6 @@ func (l *Launcher) Suggestions(n int) []*LItem {
 		if a, ok := byTarget[cd.id]; ok {
 			add(appItem(a))
 		}
-	}
-	for _, it := range l.RecentAppItems(n) {
-		add(it)
 	}
 	l.remember(out)
 	return out

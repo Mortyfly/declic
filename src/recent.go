@@ -49,13 +49,43 @@ func (r *recentApps) load(dir string) {
 	}
 }
 
+// appKey : ce qui identifie une appli parmi les récentes. Un raccourci du
+// Bureau, l'entrée du menu Démarrer et l'exe d'origine sont la même appli.
+func appKey(target, exe string) string {
+	if exe != "" && strings.EqualFold(filepath.Ext(exe), ".exe") {
+		return strings.ToLower(filepath.Clean(exe))
+	}
+	return strings.ToLower(target)
+}
+
+// isShortcutFile : un raccourci (son nom et son icône sont plus lisibles que
+// ceux de l'exe : « Google Chrome » plutôt que « chrome »).
+func isShortcutFile(p string) bool {
+	switch strings.ToLower(filepath.Ext(p)) {
+	case ".lnk", ".url", ".appref-ms":
+		return true
+	}
+	return strings.HasPrefix(strings.ToLower(p), "shell:")
+}
+
 func (r *recentApps) note(a RecentApp) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	a.At = time.Now().UnixMilli()
+	key := appKey(a.Target, a.Exe)
 	out := []RecentApp{a}
 	for _, x := range r.list {
-		if !strings.EqualFold(x.Target, a.Target) && len(out) < 16 {
+		if appKey(x.Target, x.Exe) == key || strings.EqualFold(x.Target, a.Target) {
+			// Même appli : l'exe lancé seul garde le nom et l'icône du raccourci.
+			if !isShortcutFile(a.Target) && isShortcutFile(x.Target) {
+				out[0].Name, out[0].Target, out[0].Icon, out[0].Store = x.Name, x.Target, x.Icon, x.Store
+				if out[0].Exe == "" {
+					out[0].Exe = x.Exe
+				}
+			}
+			continue
+		}
+		if len(out) < 16 {
 			out = append(out, x)
 		}
 	}
@@ -96,9 +126,15 @@ func appItem(a AppEntry) *LItem {
 // RecentAppItems : les applis récentes, prêtes à lancer (et leurs icônes).
 func (l *Launcher) RecentAppItems(n int) []*LItem {
 	out := []*LItem{}
+	seen := map[string]bool{}
 	for _, a := range l.recents.all() {
 		if len(out) >= n {
 			break
+		}
+		if k := appKey(a.Target, a.Exe); seen[k] {
+			continue // ancienne liste : deux entrées pour la même appli
+		} else {
+			seen[k] = true
 		}
 		it := appItem(AppEntry{Name: a.Name, Target: a.Target, Exe: a.Exe, Icon: a.Icon, Store: a.Store})
 		it.Sub = agoFR(a.At / 1000)

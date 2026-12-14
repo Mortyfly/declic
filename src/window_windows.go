@@ -270,6 +270,12 @@ var (
 	paletteView        webview2.WebView
 	framelessProc      = syscall.NewCallback(func(hwnd, msg, wparam, lparam, id, ref uintptr) uintptr {
 		switch msg {
+		case 0x0006: // WM_ACTIVATE : la fenêtre repasse devant (clic, Alt+Tab,
+			// retour d'un menu) : le clavier revient au champ de recherche.
+			if paletteView != nil && wparam&0xFFFF != 0 {
+				webview2.FocusView(paletteView)
+				paletteView.Eval(`window.declicFocusInput && window.declicFocusInput()`)
+			}
 		case 0x0083: // WM_NCCALCSIZE
 			if wparam != 0 {
 				return 0
@@ -283,6 +289,10 @@ var (
 				if flags&0x40 != 0 {                                               // SWP_SHOWWINDOW
 					paletteAwake()
 					_ = webview2.SetVisible(paletteView, true)
+					// À chaque ouverture, le champ de recherche est prêt à taper
+					// (texte précédent sélectionné : la frappe le remplace).
+					webview2.FocusView(paletteView)
+					paletteView.Eval(`window.declicFocusSearch && window.declicFocusSearch()`)
 				} else if flags&0x80 != 0 { // SWP_HIDEWINDOW
 					_ = webview2.SetVisible(paletteView, false)
 					paletteSleepSoon()
