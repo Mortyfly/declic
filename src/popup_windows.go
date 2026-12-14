@@ -4,7 +4,6 @@ package main
 
 import (
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"runtime"
@@ -17,7 +16,7 @@ import (
 // ShowPopup : petite fenêtre au premier plan (QR code…), dans son propre processus.
 func (p *winPlatform) ShowPopup(url string) {
 	exe, _ := os.Executable()
-	cmd := exec.Command(exe, "--popup", url)
+	cmd := childCommand(exe, "--popup", url)
 	if err := cmd.Start(); err != nil {
 		openInEdge(url)
 		return

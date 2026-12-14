@@ -51,7 +51,7 @@ func (p *winPlatform) OpenEditorWindow(url string) {
 		return // une fenêtre est en train de s'ouvrir
 	}
 	exe, _ := os.Executable()
-	cmd := exec.Command(exe, "--window", url)
+	cmd := childCommand(exe, "--window", url)
 	if err := cmd.Start(); err != nil {
 		windowMu.Unlock()
 		logf("fenêtre : %v, repli sur Edge", err)
@@ -245,7 +245,7 @@ func (p *winPlatform) ShowPalette(url string) {
 // startPalette lance le processus du mini-lanceur.
 func (p *winPlatform) startPalette(url string) {
 	exe, _ := os.Executable()
-	cmd := exec.Command(exe, "--palette", url)
+	cmd := childCommand(exe, "--palette", url)
 	if err := cmd.Start(); err != nil {
 		p.OpenEditorWindow(strings.TrimSuffix(url, "palette") + "#shortcuts")
 		return

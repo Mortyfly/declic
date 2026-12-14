@@ -186,6 +186,9 @@ func main() {
 	secret := loadSecret(dir)
 
 	args := os.Args[1:]
+	if len(args) >= 2 && (args[0] == "--window" || args[0] == "--popup" || args[0] == "--palette") {
+		exitWithParent()
+	}
 	if len(args) >= 2 && args[0] == "--window" {
 		runWindow(args[1])
 		return
