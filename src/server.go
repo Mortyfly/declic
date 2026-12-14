@@ -1255,7 +1255,11 @@ func (b *Bridge) Apply() {
 	b.srv = &http.Server{Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		defer recoverHTTP(w, r)
 		noFraming(w)
-		noteActivity()
+		// La télécommande ouverte relit boutons et widgets toutes les 2,5 s :
+		// seules les actions (pas les lectures) comptent comme une activité.
+		if r.Method != http.MethodGet && r.Method != http.MethodHead {
+			noteActivity()
+		}
 		routes.ServeHTTP(w, r)
 	}), ReadHeaderTimeout: 15 * time.Second}
 	go func(s *http.Server) { _ = s.Serve(tlsRefusingListener{ln}) }(b.srv)

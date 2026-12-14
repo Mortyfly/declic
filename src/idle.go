@@ -18,7 +18,7 @@ var lastActivity atomic.Int64 // dernière activité (millisecondes Unix)
 
 func noteActivity() { lastActivity.Store(time.Now().UnixMilli()) }
 
-// pollingRequest : relevé automatique fait en boucle par un autre programme
+// pollingRequest (serveur local) : relevé automatique fait en boucle par un autre programme
 // (lecture en cours, widget d'un plugin, lus toutes les 2 s par un shell ou
 // une barre de widgets). Il ne compte pas comme une activité : sinon Declic
 // ne passerait jamais au repos tant que ce programme tourne.
