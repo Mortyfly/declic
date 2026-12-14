@@ -57,7 +57,9 @@ remplacer Declic.exe au même endroit, le relancer.
   seule, à activer dans la page Recherche). Elle s'ouvre sur les Favoris ;
   Tab pour changer de page. Quelques lettres suffisent : applis, fichiers,
   raccourcis Declic, réglages de Windows, calculs (12*4,5 ou
-  « 10 km en miles »), recherche web. Entrée ouvre, Ctrl+Entrée ouvre
+  « 10 km en miles »), recherche web. Une faute de frappe est tolérée
+  (« umpot » trouve « impot »). En haut, les dix dernières applis et
+  raccourcis lancés (Alt+1 à Alt+0). Entrée ouvre, Ctrl+Entrée ouvre
   l'emplacement du fichier, Ctrl+Maj+Entrée lance en administrateur,
   Tab (ou →) montre toutes les actions, le clic droit affiche le vrai
   menu de Windows. « f mot » ne cherche que les fichiers, « cb mot » dans

@@ -2,6 +2,28 @@ DECLIC — NOUVEAUTÉS, VERSION PAR VERSION
 ========================================
 
 
+VERSION 0.35.0
+--------------
+- RECHERCHE TOLÉRANTE AUX FAUTES : une faute de frappe ne fait plus
+  rater un résultat (« umpot » trouve « impot sur les revenus »,
+  « telegrma » trouve Telegram), et les lettres dans l'ordre suffisent
+  (« vscd » trouve VS Code). Les résultats exacts restent en tête.
+- APPLIS AVANT LES FICHIERS : applis, jeux, raccourcis Declic et
+  réglages passent devant les fichiers. Un raccourci du Bureau qui ouvre
+  une appli déjà affichée n'apparaît plus en double.
+- APPLIS RÉCENTES : en haut de la recherche, les dix dernières applis et
+  raccourcis lancés, le plus récent à gauche (Alt+1 à Alt+0). Un
+  raccourci ou un programme ouvert depuis les fichiers compte aussi, une
+  seule fois par appli.
+- CHAMP DE RECHERCHE : à chaque ouverture, il est prêt à taper, sans
+  clic.
+- MINI-LANCEUR : barre de défilement au style de la console et de
+  l'effet écran ; le repère de sélection glisse d'une ligne à l'autre.
+- FERMETURE : quitter Declic ferme aussi le mini-lanceur. Avant, l'ancien
+  restait caché en mémoire et revenait au raccourci clavier, même après
+  une mise à jour.
+
+
 VERSION 0.34.0
 --------------
 - SÉCURITÉ DES COMMANDES : dans « Exécuter une commande », une variable
