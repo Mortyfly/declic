@@ -77,6 +77,10 @@ T = {
    ("Puissant, jamais encombrant", "Seuls les modules utiles s'affichent. Un profil au choix au premier lancement (L'essentiel, Jeu et stream, Bureau et études, Tout), à changer quand on veut.", ["Corbeille de 30 jours", "Annulation", "Rien de supprimé sans accord"]),
   ],
   "mq": [["OBS Studio", "Discord", "Steam", "Home Assistant", "Philips Hue", "Elgato Key Light", "Voicemeeter"], ["Nanoleaf", "Govee", "Shelly", "WLED", "VLC", "Webhooks", "Soundboard", "Plugins"]],
+  "perfk": "Léger par nature", "perfh": "Puissant quand il faut. Discret le reste du temps.",
+  "perfsub": "Declic est principalement développé en Go et adapte sa consommation mémoire à l'utilisation : elle augmente pendant une recherche ou un transfert, puis Declic restitue à Windows les ressources devenues inutiles.",
+  "perf": [("~60", "Mo", "Au repos", "Tous les processus de Declic compris."), ("~150", "Mo", "En utilisation active", "Recherche, envoi de fichier, texte d'une capture."), ("~80", "Mo", "Après 1 minute", "Le mini-lanceur passe en sommeil et libère la majeure partie de sa mémoire, tout en restant prêt à se rouvrir sans rechargement."), ("~60", "Mo", "Après quelques minutes d'inactivité", "Sans activité prolongée, Declic libère également les ressources inutilisées de son processus principal.")],
+  "perfnote": "Mesuré sur un PC sous Windows 11, avec le Gestionnaire des tâches. Les chiffres varient selon le matériel et les modules activés.",
   "bk": "Les petits plus", "bh": "Plein de détails qui changent tout.",
   "notif": ("Des notifs jusque sur le téléphone", "Même loin de la maison. Envoyées par le PC lui-même, chiffrées de bout en bout, sans compte ni appli à installer.",
             [("Rendu vidéo terminé ✓", "maintenant"), ("Batterie de la manette : 15 %", "il y a 2 min"), ("Téléchargement rangé dans Documents", "il y a 5 min")]),
@@ -141,6 +145,10 @@ T = {
    ("Powerful, never cluttered", "Only the useful modules show up. Pick a profile on first launch (The essentials, Gaming and streaming, Work and study, All) and change it any time.", ["30-day bin", "Undo", "Nothing deleted without asking"]),
   ],
   "mq": [["OBS Studio", "Discord", "Steam", "Home Assistant", "Philips Hue", "Elgato Key Light", "Voicemeeter"], ["Nanoleaf", "Govee", "Shelly", "WLED", "VLC", "Webhooks", "Soundboard", "Plugins"]],
+  "perfk": "Performance by design", "perfh": "Powerful when needed. Lightweight when idle.",
+  "perfsub": "Declic is mainly written in Go and adapts its memory use to what you're doing: it goes up during a search or a transfer, then Declic hands the resources it no longer needs back to Windows.",
+  "perf": [("~60", "MB", "At idle", "All Declic processes combined."), ("~150", "MB", "In active use", "Searching, sending a file, copying text from a screenshot."), ("~80", "MB", "After 1 minute", "The launcher goes to sleep and releases most of its memory, while staying ready to reopen without reloading."), ("~60", "MB", "After a few idle minutes", "After a longer idle period, Declic also frees the unused resources of its main process.")],
+  "perfnote": "Measured on a Windows 11 PC with Task Manager. Actual usage varies with hardware and enabled modules.",
   "bk": "The little extras", "bh": "Small details, big difference.",
   "notif": ("Notifications on your phone", "Even away from home. Sent by the PC itself, end-to-end encrypted, no account and no app to install.",
             [("Video render done ✓", "now"), ("Controller battery: 15%", "2 min ago"), ("Download filed in Documents", "5 min ago")]),
@@ -215,6 +223,7 @@ def page(k):
     nt = t["notif"]
     toasts = "".join(f'<div class="toast"><div class="ap">{LOGO}</div><div><b>Declic</b><small>{e(a)}</small></div><time>{e(b)}</time></div>' for a, b in nt[2])
     mods = "".join(f'<div class="mod{" on" if on else ""}" role="switch" tabindex="0" aria-checked="{"true" if on else "false"}"{' data-k="clic"' if j == 3 else ''}><span>{e(n)}</span><span class="sw"></span></div>' for j, (n, on) in enumerate(t["mods"][2]))
+    perfstats = "".join(f'<div class="perf-stat"><b><small class="approx">≈</small>{e(n.lstrip("~"))}<small> {e(u)}</small></b><strong>{e(h)}</strong><span>{e(x)}</span></div>' for n, u, h, x in t["perf"])
     stats = "".join(f'<div class="stat" data-reveal style="--d:{i * .08}s"><b data-count="{n}" data-from="{f}">{f}</b><span>{e(x)}</span></div>' for i, (n, f, x) in enumerate(t["stats"]))
     clinks = {"show": SHOW, "guide": GUIDE[k], "forum": FORUM}
     comm = "".join(f'<div class="card comm-card" data-reveal style="--d:{i * .08:.2f}s"><div class="big-ic">{I[ic]}</div><h3>{e(h)}</h3><p>{e(d)}</p>'
@@ -297,6 +306,20 @@ def page(k):
 </div></section>
 
 <div class="marquee" aria-hidden="true">{mrow(t["mq"][0], False)}{mrow(t["mq"][1], True)}</div>
+
+<section class="sec perf-sec"><div class="wrap">
+  <p class="kicker" data-reveal>{e(t["perfk"])}</p>
+  <h2 data-reveal>{e(t["perfh"])}</h2>
+  <p class="sub" data-reveal>{e(t["perfsub"])}</p>
+  <div class="perf" data-reveal>
+    <svg class="perf-graph" viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden="true">
+      <path class="perf-area" d="M0,150 L110,150 L140,40 L280,40 L310,130 L430,128 L470,150 L600,150 L600,200 L0,200 Z"/>
+      <path class="perf-line" pathLength="1" vector-effect="none" d="M0,150 L110,150 L140,40 L280,40 L310,130 L430,128 L470,150 L600,150"/>
+    </svg>
+    <div class="perf-stats">{perfstats}</div>
+  </div>
+  <p class="perf-note" data-reveal>{e(t["perfnote"])}</p>
+</div></section>
 
 <section class="sec" style="padding-top:20px"><div class="wrap">
   <p class="kicker" data-reveal>{e(t["bk"])}</p>
