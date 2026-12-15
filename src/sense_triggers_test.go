@@ -47,7 +47,7 @@ func TestSensorTriggers(t *testing.T) {
 
 	p.mu.Lock()
 	p.State = SenseState{AC: 0, Battery: 19, Monitors: 2, Locked: true, IdleSec: 90}
-	p.DevList = []string{"Souris USB", "Bluetooth : AirPods Pro de Max", "Casque (AirPods Pro de Max Stereo)"}
+	p.DevList = []string{"Souris USB", "Bluetooth : AirPods Pro de Alex", "Casque (AirPods Pro de Alex Stereo)"}
 	p.SSID = "Bureau-5G"
 	p.mu.Unlock()
 	a.checkSense()
@@ -59,7 +59,7 @@ func TestSensorTriggers(t *testing.T) {
 		got = append(got, r.Result)
 	}
 	j := strings.Join(got, "|")
-	for _, want := range []string{"casque:AirPods Pro de Max", "batt:19", "verrou:", "ecran:2", "absent:1", "bureau:Bureau-5G"} {
+	for _, want := range []string{"casque:AirPods Pro de Alex", "batt:19", "verrou:", "ecran:2", "absent:1", "bureau:Bureau-5G"} {
 		if !strings.Contains(j, want) {
 			t.Errorf("manque %q dans %q", want, got)
 		}

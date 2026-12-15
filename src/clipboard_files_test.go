@@ -14,7 +14,7 @@ import (
 )
 
 func TestDropFilesRoundTrip(t *testing.T) {
-	in := []string{`C:\Users\Max\Images\été 🌞.jpg`, `D:\a.pdf`}
+	in := []string{`C:\Users\Alex\Images\été 🌞.jpg`, `D:\a.pdf`}
 	if out := parseDropFiles(buildDropFiles(in)); len(out) != 2 || out[0] != in[0] || out[1] != in[1] {
 		t.Fatalf("%q", out)
 	}
