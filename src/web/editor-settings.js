@@ -45,7 +45,7 @@ function versionsCard() {
     if (!r.installed) return;
     card.hidden = false;
     const newer = r.storeTime && (!r.ownTime || r.storeTime > r.ownTime + 60000);
-    card.append(h("h2", {}, "Version Microsoft Store"),
+    card.append(...[h("h2", {}, "Version Microsoft Store"),
       h("p", { class: "help" }, "La version Microsoft Store de Declic est aussi installée sur ce PC. N'en lancer qu'une à la fois ; pour passer de l'une à l'autre sans rien perdre :"),
       h("dl", { class: "kv" }, h("dt", {}, "Cette version"), h("dd", {}, when(r.ownTime)), h("dt", {}, "Version Store"), h("dd", {}, when(r.storeTime))),
       newer ? h("p", { class: "warn" }, "Les raccourcis de la version Store sont plus récents.") : null,
@@ -58,7 +58,8 @@ function versionsCard() {
           if (!confirm("Copier les raccourcis et réglages de cette version vers la version Store ? Ce que la version Store avait est sauvegardé avant. Fermer la version Store si elle est ouverte.")) return;
           try { const b = await api("POST", "/api/store-sync/give"); toast("Copié vers la version Store." + (b.backup ? " Sauvegarde : " + b.backup : "")); } catch (e) { toast(e.message, true); }
         } }, "Copier vers la version Store")),
-      h("p", { class: "help" }, "Pour que cette version-ci ne se lance plus avec Windows : Réglages › Général › Démarrage."));
+      h("p", { class: "help" }, "Pour que cette version-ci ne se lance plus avec Windows : Réglages › Général › Démarrage."),
+    ].filter(Boolean));
   }).catch(() => {});
   return card;
 }

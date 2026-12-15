@@ -145,13 +145,14 @@ function renderBridge() {
   // Connexion
   const conn = h("div", { class: "card panel" });
   if (!cfg.bridgeEnabled || !running || !remoteURL) {
-    conn.append(
+    conn.append(...[
       h("div", { class: "panel-row", style: { justifyContent: "space-between", alignItems: "center" } },
         h("h2", {}, "Connexion"),
         toggle("Pont activé", cfg.bridgeEnabled, async (v) => { await saveConfig({ bridgeEnabled: v }); S.data = await api("GET", "/api/state"); renderBridge(); renderNavStatus(); })),
       br.error ? h("p", { class: "warn" }, br.error) : null,
       !S.data.lan.length ? h("p", { class: "warn" }, "Aucun réseau détecté : connecter le PC au Wi-Fi ou au câble.") : null,
-      !cfg.bridgeEnabled ? h("p", { class: "help" }, "Le pont est coupé : le téléphone ne peut pas joindre ce PC.") : null);
+      !cfg.bridgeEnabled ? h("p", { class: "help" }, "Le pont est coupé : le téléphone ne peut pas joindre ce PC.") : null,
+    ].filter(Boolean)); // append() natif écrirait « null » en toutes lettres
   } else {
     conn.append(h("div", { class: "hero-phone" },
       h("div", { class: "qr" }, qrImg(remoteURL)),

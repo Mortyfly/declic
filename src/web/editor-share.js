@@ -119,13 +119,14 @@ function renderShareSide() {
   const side = $("#shareSide");
   const info = S.share.info;
   if (!side || !info) return;
-  side.replaceChildren(
+  side.replaceChildren(...[
     h("h2", {}, "Recevoir"),
     info.receive ? h("div", { class: "share-qr" }, qrImg(info.receive)) : null,
     info.receive ? h("p", { class: "help" }, "Depuis un téléphone ou un PC sans Declic (même réseau) : scanner ce QR code, ou ouvrir cette adresse dans le navigateur, puis choisir les fichiers.") : null,
     info.receive ? h("p", { class: "copyline" }, h("code", {}, info.receive), copyBtn(info.receive)) : null,
     h("p", { class: "help" }, "Les autres PC Declic voient ce PC tout seuls. Rien n'arrive sans « Accepter » ici, après comparaison d'un code."),
-    h("p", { class: "help" }, t("Fichiers reçus dans :") + " ", h("code", { translate: "no" }, S.data.config.receiveDir || "")));
+    h("p", { class: "help" }, t("Fichiers reçus dans :") + " ", h("code", { translate: "no" }, S.data.config.receiveDir || "")),
+  ].filter(Boolean));
 }
 
 function renderShare() {

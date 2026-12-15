@@ -258,9 +258,10 @@ function launchKey(sc, edit) {
   key.addEventListener("contextmenu", (e) => { e.preventDefault(); S.selected = sc.id; switchTab("shortcuts"); render(); });
   const home = pages()[0];
   const fav = home && home.items.includes(sc.id);
-  cell.append(
+  cell.append(...[
     h("button", { class: "launch-edit", title: "Modifier", "aria-label": "Modifier « " + sc.name + " »", onclick: (e) => { e.stopPropagation(); S.selected = sc.id; switchTab("shortcuts"); render(); } }, "\uE70F"),
-    home ? h("button", { class: "launch-fav" + (fav ? " on" : ""), title: fav ? `Retirer de « ${home.name} »` : `Ajouter à « ${home.name} »`, "aria-pressed": String(!!fav), onclick: (e) => { e.stopPropagation(); toggleFavorite(sc); } }, fav ? "★" : "☆") : null);
+    home ? h("button", { class: "launch-fav" + (fav ? " on" : ""), title: fav ? `Retirer de « ${home.name} »` : `Ajouter à « ${home.name} »`, "aria-pressed": String(!!fav), onclick: (e) => { e.stopPropagation(); toggleFavorite(sc); } }, fav ? "★" : "☆") : null,
+  ].filter(Boolean));
   return cell;
 }
 
