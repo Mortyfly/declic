@@ -2,6 +2,15 @@ DECLIC — NOUVEAUTÉS, VERSION PAR VERSION
 ========================================
 
 
+VERSION 0.35.1
+--------------
+- MOINS DE MÉMOIRE : au repos, Declic rend bien sa mémoire à Windows,
+  même quand une barre de widgets ou la télécommande du téléphone
+  restent ouvertes, et recommence toutes les 30 minutes. Le
+  mini-lanceur caché ne garde presque plus rien en mémoire, et la
+  lecture en cours ne grossit plus au fil des heures.
+
+
 VERSION 0.35.0
 --------------
 - RECHERCHE TOLÉRANTE AUX FAUTES : une faute de frappe ne fait plus
