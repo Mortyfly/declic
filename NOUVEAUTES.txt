@@ -2,6 +2,14 @@ DECLIC — NOUVEAUTÉS, VERSION PAR VERSION
 ========================================
 
 
+VERSION 0.35.2
+--------------
+- CORRECTIF : avec le pont du téléphone coupé, les pages Téléphone et
+  Partage affichaient « null » à la place des informations. C'est
+  corrigé.
+- ANGLAIS : orthographe harmonisée dans l'interface en anglais.
+
+
 VERSION 0.35.1
 --------------
 - MOINS DE MÉMOIRE : au repos, Declic rend bien sa mémoire à Windows,
