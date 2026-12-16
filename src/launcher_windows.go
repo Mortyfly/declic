@@ -133,6 +133,9 @@ func (p *winPlatform) Apps() []AppEntry {
 
 // storeApps : Get-StartApps (lent : une fois par heure au plus).
 func (p *winPlatform) storeApps() []AppEntry {
+	if !launcherOpened.Load() && time.Since(startTime) < 10*time.Minute {
+		return nil // voir launcherOpened
+	}
 	appsCacheMu.Lock()
 	if time.Since(storeAppsAt) < time.Hour && storeApps != nil {
 		out := storeApps

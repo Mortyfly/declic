@@ -5,7 +5,6 @@ package main
 import (
 	"bytes"
 	"context"
-	"encoding/base64"
 	"encoding/binary"
 	"errors"
 	"fmt"
@@ -343,15 +342,6 @@ func psQuote(s string) string {
 
 const psPrelude = "$ProgressPreference='SilentlyContinue';[Console]::OutputEncoding=[System.Text.Encoding]::UTF8;$OutputEncoding=[System.Text.Encoding]::UTF8;\n"
 
-func encodePS(script string) string {
-	u := utf16.Encode([]rune(psPrelude + script))
-	b := make([]byte, len(u)*2)
-	for i, c := range u {
-		binary.LittleEndian.PutUint16(b[i*2:], c)
-	}
-	return base64.StdEncoding.EncodeToString(b)
-}
-
 func (p *winPlatform) Command(ctx context.Context, shell, script string, visible bool) *exec.Cmd {
 	var cmd *exec.Cmd
 	if shell == "cmd" || shell == cmdDelayed {
@@ -366,15 +356,9 @@ func (p *winPlatform) Command(ctx context.Context, shell, script string, visible
 		}
 		cmd.SysProcAttr = &syscall.SysProcAttr{CmdLine: opts + ` "chcp 65001 >nul & ` + script + `"`}
 	} else {
-		args := []string{"-NoProfile", "-ExecutionPolicy", "Bypass"}
-		if !visible {
-			args = append(args, "-NonInteractive")
-		} else {
-			args = append(args, "-NoExit")
-		}
-		args = append(args, "-EncodedCommand", encodePS(script))
-		cmd = exec.CommandContext(ctx, "powershell.exe", args...)
-		cmd.SysProcAttr = &syscall.SysProcAttr{}
+		// Script de l'utilisateur : il peut charger ses propres modules ou fichiers .ps1,
+		// que la stratégie d'exécution par défaut de Windows (Restricted) bloquerait.
+		cmd = psCommand(ctx, script, visible, "-ExecutionPolicy", "Bypass")
 	}
 	if visible {
 		cmd.SysProcAttr.CreationFlags = createNewConsole
@@ -386,10 +370,34 @@ func (p *winPlatform) Command(ctx context.Context, shell, script string, visible
 	return cmd
 }
 
+// psCommand : PowerShell reçoit le script en clair (-Command), lisible par qui
+// inspecte la ligne de commande. Pas d'-EncodedCommand : un script en base64 dans
+// un PowerShell caché est le procédé typique des logiciels malveillants, et les
+// antivirus le signalent. Limite : 32 767 caractères pour toute la ligne de commande.
+func psCommand(ctx context.Context, script string, visible bool, extra ...string) *exec.Cmd {
+	args := append([]string{"-NoProfile"}, extra...)
+	if !visible {
+		args = append(args, "-NonInteractive")
+	} else {
+		args = append(args, "-NoExit")
+	}
+	args = append(args, "-Command", psPrelude+script)
+	cmd := exec.CommandContext(ctx, "powershell.exe", args...)
+	cmd.SysProcAttr = &syscall.SysProcAttr{}
+	if visible {
+		cmd.SysProcAttr.CreationFlags = createNewConsole
+	} else {
+		cmd.SysProcAttr.CreationFlags = createNoWindow
+	}
+	return cmd
+}
+
+// runPS : scripts internes de Declic (cmdlets et .NET intégrés à Windows), qui
+// n'ont pas besoin de contourner la stratégie d'exécution.
 func (p *winPlatform) runPS(script string, timeout time.Duration) (string, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
-	cmd := p.Command(ctx, "powershell", script, false)
+	cmd := psCommand(ctx, script, false)
 	var out, errb bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &errb
 	err := cmd.Run()

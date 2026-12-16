@@ -13,6 +13,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 	"unicode"
 	"unicode/utf8"
@@ -85,6 +86,13 @@ func NewLauncher(app *App) *Launcher {
 	return l
 }
 
+// launcherOpened : le lanceur a déjà été ouvert depuis le démarrage. Avant cela, et
+// pendant les 10 premières minutes, la liste des applis se passe de PowerShell
+// (Get-StartApps) : rien n'est lancé en arrière-plan juste après le démarrage.
+var launcherOpened atomic.Bool
+
+var startTime = time.Now()
+
 // Start : premiers index en arrière-plan, puis rafraîchis régulièrement.
 func (l *Launcher) Start() {
 	go func() {
@@ -150,8 +158,9 @@ func (l *Launcher) refreshApps() {
 // Opened : le lanceur vient de s'ouvrir ; on rafraîchit ce qui a vieilli.
 func (l *Launcher) Opened() {
 	l.noteContext()
+	first := !launcherOpened.Swap(true) // première ouverture : ajouter les applis du Store
 	l.mu.Lock()
-	old := time.Since(l.appsAt) > 10*time.Minute
+	old := first || time.Since(l.appsAt) > 10*time.Minute
 	l.mu.Unlock()
 	if old {
 		go l.refreshApps()
