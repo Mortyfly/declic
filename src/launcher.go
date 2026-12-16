@@ -301,6 +301,11 @@ func parseLauncherQuery(raw string) launcherQuery {
 
 // Search renvoie les résultats classés.
 func (l *Launcher) Search(raw string) []*LItem {
+	if !launcherOpened.Swap(true) {
+		// Recherche venue d'ailleurs que du lanceur (téléphone, choix d'une appli dans
+		// l'éditeur) avant sa première ouverture : charger aussi les applis du Store.
+		go l.refreshApps()
+	}
 	lq := parseLauncherQuery(raw)
 	var out []*LItem
 	if lq.q == "" && lq.only == "" {
