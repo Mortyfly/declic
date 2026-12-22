@@ -1485,7 +1485,7 @@ function drawFull(grid, page, kind, dir) {
   grid.style.gridTemplateColumns = "minmax(0, 1fr)";
   grid.classList.remove("tight", "tighter", "cols-wide", "editing", "slide-l", "slide-r");
   if (dir) { void grid.offsetWidth; grid.classList.add(dir > 0 ? "slide-l" : "slide-r"); }
-  WidgetBig.mount(slot, { kind: kind === "game" ? "perf" : kind, title: WIDGETS[kind], opts, timer }, fullHost);
+  WidgetBig.mount(slot, { kind: kind === "game" ? "perf" : kind, title: WIDGETS[kind], opts, timer, idle: page.idle || 0 }, fullHost);
 }
 function drawKeys(dir) {
   const grid = $("#grid");
@@ -1629,6 +1629,7 @@ $("#editPage").addEventListener("click", () => {
   const full = fullKind(page);
   openSheet("Page « " + page.name + " » sur cet appareil",
     FULL_WIDGETS().length ? sheetRow("g-phone", full ? WIDGETS[full] : "Un seul widget, en plein", full ? "En plein. Toucher pour changer ou revenir aux touches." : "La musique, la météo, l'heure… sur toute la page", () => fullSheet(page)) : "",
+    ...(full === "media" ? [el("h4", "", "Horloge sans musique"), idleSeg(page)] : []),
     ...(full ? [] : isLandscape() ? [...land, ...portrait] : [...portrait, ...land]),
     phoneOnly ? "" : sheetRow(page.own ? "g-phone" : "g-sync", page.own ? "Disposition propre à cet appareil" : "Même disposition que sur le PC",
       page.own ? "Toucher pour reprendre celle du PC" : "Ranger ici donne à cet appareil sa propre disposition (le PC ne bouge pas)",
@@ -1642,6 +1643,16 @@ $("#editPage").addEventListener("click", () => {
       await pageSettings({ hide: true }); closeSheet(); setEditing(false); loadShortcuts();
     }, "danger"));
 });
+// Mode veille d'une page Média : l'horloge après quelques minutes sans musique.
+function idleSeg(page) {
+  const seg = el("div", "seg");
+  for (const n of [0, 1, 5, 15, 30]) {
+    const b = el("button", (page.idle || 0) === n ? "on" : "", n ? n + " min" : "Jamais");
+    b.addEventListener("click", async () => { haptic(); closeSheet(); setEditing(false); await pageSettings({ idle: n }); });
+    seg.append(b);
+  }
+  return seg;
+}
 // Le widget qui prend toute la page, sur cet appareil seulement.
 function fullSheet(page) {
   const full = fullKind(page), pickFull = (v) => async () => { haptic(); closeSheet(); setEditing(false); await pageSettings({ full: v }); };
@@ -1694,7 +1705,11 @@ async function newPhonePage() {
     const r = await (await call("POST", "/api/pages", JSON.stringify({ name: n.trim() }), "application/json")).json();
     store(pageKey(), r.id); madePage = true;
     await loadShortcuts();
-    setEditing(true);
+    if (!FULL_WIDGETS().length) { setEditing(true); return; }
+    openSheet("Que mettre sur cette page ?",
+      sheetRow("g-edit", "Touches et widgets", "Une grille à remplir et à ranger", () => { haptic(); closeSheet(); setEditing(true); }),
+      el("h4", "", "Un seul widget, en plein"),
+      ...FULL_WIDGETS().map((k) => sheetRow(WIDGET_ICONS[k], WIDGETS[k], null, async () => { haptic(); closeSheet(); await pageSettings({ full: "w:" + k }); })));
   } catch (e) { toast(e.message, true); }
 }
 const WIDGET_ICONS = { game: "g-game", media: "g-music", perf: "g-settings", apps: "g-bolt", volume: "g-volume", mixer: "g-volume", obs: "g-video", var: "g-edit", timer: "g-recent", weather: "g-cloud", clip: "g-paste", net: "g-wifi", clock: "g-recent", date: "g-calendar", batteries: "g-battery" };

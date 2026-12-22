@@ -12,6 +12,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"sync"
@@ -148,7 +149,12 @@ func (p *otherPlatform) Ask(_ context.Context, q, d string) (string, bool, error
 	p.event("question %q", q)
 	return d, d != "", nil
 }
+
+var delayedVar = regexp.MustCompile(`!(DECLIC_V\d+)!`)
+
 func (p *otherPlatform) Command(ctx context.Context, shell, script string, visible bool) *exec.Cmd {
+	// Écriture de cmd (scriptvars.go) quand la simulation tourne sur Windows.
+	script = delayedVar.ReplaceAllString(script, "${$1}")
 	cmd := exec.CommandContext(ctx, "sh", "-c", script)
 	cmd.WaitDelay = commandGrace
 	return cmd

@@ -13,7 +13,8 @@
 
    Une page peut aussi n'être qu'un seul widget, posé dans la page au lieu de
    flotter : WidgetBig.mount(place, { kind, title, opts, timer }, host) et
-   WidgetBig.unmount(). host.menu : le bouton « … » de la page (téléphone).
+   WidgetBig.unmount(). idle : minutes sans musique avant l'horloge (Média).
+   host.menu : le bouton « … » de la page (téléphone).
 
    Une vue = une fonction de VIEWS qui remplit le corps et rend { every, tick,
    stop }. Rien ne tourne quand la vue est fermée. */
@@ -190,7 +191,7 @@
       // Sans les ondes, il ne reste que le tempo de la danse : une écoute toutes les deux secondes suffit.
       if (!showBars && (!clic || Date.now() - heardAt < 2000)) return;
       heardAt = Date.now();
-      if (busy || document.hidden || w.ctx.off || !m.playing) return;
+      if (busy || document.hidden || w.ctx.off || (rest && !rest.hidden) || !m.playing) return;
       busy = true;
       try {
         const r0 = performance.now(), a = await host.api("GET", "/api/audio/live?since=" + seq), r1 = performance.now();
@@ -288,13 +289,34 @@
       try { const q = await host.api("GET", "/api/media/queue"); if (cur === w.ctx) { lastQ = q; drawList(); } } catch (_) {}
       reading = 0;
     };
+    // Mode veille d'une page : l'horloge quand plus rien ne joue. Elle vit sans
+    // le PC (éteint, en veille) ; un toucher rend le lecteur pour un moment.
+    let heardOK = Date.now(), quiet = Date.now(), rest = null, restIv = 0;
+    if (w.ctx.page && w.idle > 0) {
+      rest = el("button", "wb-rest"); rest.type = "button"; rest.hidden = true; rest.setAttribute("aria-label", t("Revenir au lecteur"));
+      const hm = own(el("span", "wb-time xl")), dd = own(el("span", "wb-artist")), was = own(el("span", "wb-album")), in_ = el("span", "wb-restin"); in_.append(hm, dd, was); rest.append(in_); w.ctx.box.append(rest);
+      rest.addEventListener("click", () => { quiet = Date.now(); look(); });
+      const look = () => {
+        if (m.playing && Date.now() - heardOK < 15000) quiet = Date.now();
+        const on = Date.now() - quiet >= w.idle * 60000;
+        if (rest.hidden === on) { rest.hidden = !on; w.ctx.box.classList.toggle("resting", on); }
+        if (!on) return;
+        const d = new Date();
+        hm.textContent = d.toLocaleTimeString(loc(), { hour: "2-digit", minute: "2-digit" }); dd.textContent = d.toLocaleDateString(loc(), { weekday: "long", day: "numeric", month: "long" });
+        was.textContent = m.title ? [m.title, m.artist].filter(Boolean).join(" · ") : "";
+        // Jamais tout à fait au même endroit : l'écran ne marque pas.
+        const k = Math.floor(d / 60000); in_.style.transform = `translate(${Math.sin(k * 1.7) * 18}px, ${Math.cos(k * 1.1) * 14}px)`;
+      };
+      for (const ev of ["pointerdown", "keydown"]) body.addEventListener(ev, () => { quiet = Date.now(); });
+      restIv = setInterval(look, 1000);
+    }
     const live = setInterval(listen, 120);
     w.raf = requestAnimationFrame(beat);
     return {
       every: 1000,
       async tick() {
         const [x, vs, wv] = await Promise.all([host.api("GET", "/api/media"), host.api("GET", "/api/media/volume"), host.api("GET", "/api/media/wave")]);
-        m = x; heights = wv.key === (m.title || "") + "|" + (m.artist || "") ? wv.wave : [];
+        m = x; heardOK = Date.now(); heights = wv.key === (m.title || "") + "|" + (m.artist || "") ? wv.wave : [];
         player = vs.player.app || ""; vRow.hidden = !player; vApp.textContent = player;
         const v = player && !wantPC ? vs.player : vs.pc;
         vApp.setAttribute("aria-pressed", String(!wantPC)); vPC.setAttribute("aria-pressed", String(wantPC));
@@ -322,7 +344,7 @@
         }
         readQueue();
       },
-      stop() { clearInterval(live); cancelAnimationFrame(w.raf); if (artURL) URL.revokeObjectURL(artURL); },
+      stop() { clearInterval(live); clearInterval(restIv); cancelAnimationFrame(w.raf); if (artURL) URL.revokeObjectURL(artURL); },
     };
   };
 
@@ -528,7 +550,7 @@
   // place ; elle s'arrête quand sa page n'est plus à l'écran.
   function mount(slot, w, h) {
     if (!VIEWS[w.kind] || (w.kind === "timer" && !w.timer)) return false;
-    const sig = JSON.stringify([w.kind, w.opts || {}]);
+    const sig = JSON.stringify([w.kind, w.opts || {}, w.idle || 0]);
     slot.classList.add("wb-slot");
     if (cur && cur.page === sig) {
       if (cur.box.parentNode !== slot) slot.replaceChildren(cur.box);
@@ -545,7 +567,7 @@
       const p = box.parentNode; if (!p) return;
       let top = p.getBoundingClientRect().top; // page remise en haut, où qu'elle ait défilé
       for (let e = p.parentNode; e && e.nodeType === 1; e = e.parentNode) top += e.scrollTop;
-      const v = Math.max(250, Math.floor(innerHeight - top - (h.below ? h.below() : 32))) + "px";
+      const v = Math.max(200, Math.floor(innerHeight - top - (h.below ? h.below() : 32))) + "px";
       if (p.style.height !== v) p.style.height = v;
     };
     w.ctx = c; cur = c;
@@ -720,6 +742,25 @@ html.wb-on { overflow: hidden; } html.wb-on .toast { z-index: 90; }
 @container wbpage (min-width: 600px) and (max-height: 600px) {
   .wb-media { overflow: auto; grid-template-rows: auto minmax(200px, 1fr); } .wb-media .wb-art { align-self: start; } .wb-media .wb-list { overflow: visible; }
 }
+/* Téléphone couché : tout le lecteur tient sans défiler. */
+@container wbpage (min-width: 480px) and (max-height: 340px) {
+  .wb-page .wb-media { padding: 10px 16px 12px; gap: 10px 22px; grid-template-columns: minmax(0, 32%) minmax(0, 1fr); grid-template-rows: calc(100cqh - 22px) minmax(180px, auto); }
+  .wb-page .wb-media .wb-art { align-self: center; margin-top: 26px; width: min(100%, 100cqh - 60px); } .wb-page .wb-media .wb-art.wide { width: 100%; }
+  .wb-media .wb-info { align-self: center; } .wb-media .wb-title { font-size: 20px; padding-right: 50px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .wb-media .wb-artist { font-size: 14px; margin-top: 1px; padding-right: 50px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wb-media .wb-album, .wb-media .wb-vsrc { display: none; } .wb-media .wb-wave { height: 28px; margin-top: 6px; } .wb-media .wb-times { margin-top: 0; font-size: 12px; }
+  .wb-media .wb-ctl { margin-top: 0; } .wb-media .wb-ctl .wb-b { height: 40px; } .wb-media .wb-b.wb-main { width: 46px; height: 46px; } .wb-media .wb-b.wb-main .wb-i svg { width: 24px; height: 24px; }
+  .wb-media .wb-vol { margin-top: 0; } .wb-media .wb-vol .wb-b { height: 34px; }
+}
+/* Performances et réseau : les courbes prennent la hauteur libre. */
+@container wbpage (min-width: 761px) and (min-height: 520px) {
+  .wb-page[data-kind="perf"] .wb-body, .wb-page[data-kind="net"] .wb-body { display: flex; }
+  [data-kind="perf"] .wb-body > .wb-tiles, [data-kind="net"] .wb-body > .wb-tiles { flex: 1 0 auto; grid-template-rows: minmax(200px, 1fr) auto; }
+  [data-kind="net"] .wb-body > .wb-tiles { grid-template-rows: minmax(200px, 1fr); }
+  .wb-tiles > .wb-tile:not(.wide) { grid-template-rows: auto minmax(96px, 1fr) auto; align-content: stretch; }
+  .wb-tiles > .wb-tile:not(.wide) .wb-plot { height: auto; } .wb-tiles > .wb-tile:not(.wide) .wb-chart { position: absolute; inset: 0; }
+}
+.wb-rest { position: absolute; inset: 0; z-index: 5; width: 100%; padding: 0; border: 0; border-radius: inherit; background: #050505; color: #d8d8d8; font: inherit; font-family: inherit; display: grid; place-items: center; text-align: center; cursor: pointer; box-shadow: none; animation: wb-in 1.2s ease-out; }
+.wb-restin { display: grid; gap: 10px; justify-items: center; max-width: 88%; transition: transform 2s; } .wb-rest .wb-artist::first-letter { text-transform: uppercase; } .wb-rest .wb-time.xl { font-size: min(30cqw, 46cqh, 260px); } .wb-rest .wb-artist { font-size: clamp(16px, 3cqw, 28px); } .wb-page.resting .wb-err { display: none; }
 @container wbpage (min-width: 1000px) and (min-height: 470px) {
   .wb-media { grid-template: "art side" minmax(0, 1fr) "info side" auto / minmax(0, 1.15fr) minmax(330px, 1fr); gap: 22px 40px; }
   .wb-media .wb-art { width: min(100%, 100cqh - 420px, 560px); min-width: 130px; } .wb-media .wb-art.wide { width: min(100%, (100cqh - 420px) * 1.777, 760px, var(--w, 420px) * 1.5); }

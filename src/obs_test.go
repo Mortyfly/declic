@@ -11,6 +11,7 @@ import (
 	"encoding/json"
 	"net"
 	"net/http"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"sync"
@@ -315,7 +316,7 @@ func TestOBSPlugin(t *testing.T) {
 		t.Fatal("état d'une connexion désactivée")
 	}
 	// Réglages relus depuis le disque.
-	ps2 := NewPlugins(plugins.path[:strings.LastIndex(plugins.path, "/")], builtinPlugins)
+	ps2 := NewPlugins(filepath.Dir(plugins.path), builtinPlugins)
 	if c := ps2.conf["obs"]; c == nil || c.Settings["port"] != f.port() || c.Secrets["password"] == "" {
 		t.Fatalf("réglages perdus : %+v", c)
 	}

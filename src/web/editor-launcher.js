@@ -143,14 +143,12 @@ function renderLauncherDom() {
   const tabs = h("div", { class: "page-tabs", role: "tablist" },
     pg.map((p) => { const mob = p.where === "phone" || (p.where || "").startsWith("dev:"); return h("button", { role: "tab", "aria-selected": String(p.id === launcherPage), onclick: () => setPage(p.id), title: mob ? t("Page des appareils seulement") : null }, mob ? h("span", { class: "ico tab-phone", "aria-hidden": "true" }, "\uE8EA") : null, p.name, h("span", { class: "count" }, String(p.items.filter((id) => !id.startsWith("w:")).length))); }),
     h("button", { role: "tab", "aria-selected": String(launcherPage === ALL_PAGE), onclick: () => setPage(ALL_PAGE) }, "Tous", h("span", { class: "count" }, String(all.length))),
-    h("button", { class: "page-new", title: "Nouvelle page", "aria-label": "Nouvelle page", onclick: async () => {
-      const name = prompt("Nom de la nouvelle page :", "Page " + (pg.length + 1));
-      if (!name || !name.trim()) return;
+    h("button", { class: "page-new", title: "Nouvelle page", "aria-label": "Nouvelle page", onclick: () => newPageDialog(t("Page") + " " + (pg.length + 1), async (name, full) => {
       await refreshPages();
       const id = "p" + Date.now().toString(36);
       launcherPage = id; launcherEdit = true;
-      await savePages([...pages(), { id, name: name.trim(), items: [] }]);
-    } }, "\uE710"));
+      await savePages([...pages(), { id, name, items: [], full }]);
+    }) }, "\uE710"));
 
   // Outils de la page
   let tools = null;
@@ -817,9 +815,12 @@ function pageLayoutBar(page) {
   const full = pageFull(page);
   const fullSel = moduleOn("widgets") && FULL_WIDGETS().length ? h("select", { "aria-label": "Affichage de la page", onchange: (e) => update({ full: e.target.value }) },
     h("option", { value: "", selected: !full }, "Touches et widgets"),
-    h("optgroup", { label: "Un seul widget, en plein" }, FULL_WIDGETS().map((k) => h("option", { value: "w:" + k, selected: full === k }, WIDGETS[k].name)))) : null;
+    h("optgroup", { label: "Un seul widget, en plein" }, fullOptions(full))) : null;
   return h("div", { class: "page-layout" },
     fullSel ? h("label", { class: "inline-field" }, h("span", {}, "Affichage"), fullSel) : null,
+    full === "media" ? h("label", { class: "inline-field", title: t("Pour une tablette posée sur le bureau : la musique qui reprend, ou un toucher, ramène le lecteur.") }, h("span", {}, "Horloge sans musique"),
+      h("select", { "aria-label": "Horloge sans musique", onchange: (e) => update({ idle: Number(e.target.value) }) },
+        IDLE_CHOICES.map((n) => h("option", { value: String(n), selected: (page.idle || 0) === n }, n ? t("Après") + " " + n + " min" : "Jamais")))) : null,
     full && WIDGETS[full].opts ? h("button", { class: "btn", onclick: () => widgetOptsDialog(page, "w:" + full) }, "Régler le widget") : null,
     moduleOn("phone") ? h("label", { class: "inline-field" }, h("span", {}, "Afficher sur"), whereSel) : null,
     full ? null : h("label", { class: "inline-field" }, h("span", {}, "Colonnes"), colsSel),

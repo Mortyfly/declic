@@ -1278,3 +1278,8 @@ html.fx .step .num { background: var(--flyout); }
 .resting *, .resting *::before, .resting *::after { animation-play-state: paused !important; transition: none !important; }
 /* Page « un seul widget, en plein » : jusqu'au bas de la fenêtre. */
 .page.launcher:has(.wb-slot) { padding-bottom: 14px; }
+/* Nouvelle page : ce qu'elle montre. */
+.page-kinds { display: grid; gap: 8px; margin: 14px 0 4px; }
+.page-kind { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: var(--r-s); background: var(--surface-2); cursor: pointer; }
+.page-kind > span { display: grid; gap: 4px; flex: 1; min-width: 0; } .page-kind small { color: var(--muted); } .page-kind select { margin-top: 6px; justify-self: start; }
+.page-kind:has(input:checked) { box-shadow: 0 0 0 2px var(--accent); }

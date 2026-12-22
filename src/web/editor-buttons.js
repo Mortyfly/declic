@@ -1054,6 +1054,28 @@ const bigHost = {
 // page). Le minuteur garde son décompte quand on change de page.
 const FULL_WIDGETS = () => (window.WidgetBig ? Object.keys(WIDGETS).filter((k) => WidgetBig.has(k === "game" ? "perf" : k)) : []);
 const fullTimers = {};
+const IDLE_CHOICES = [0, 1, 5, 15, 30];
+const fullOptions = (sel) => FULL_WIDGETS().map((k) => h("option", { value: "w:" + k, selected: sel === k }, WIDGETS[k].name));
+// Nouvelle page : son nom, et ce qu'elle montre.
+function newPageDialog(name, done) {
+  const input = h("input", { type: "text", value: name, maxlength: "40", "aria-label": "Nom de la page" });
+  const kinds = moduleOn("widgets") && FULL_WIDGETS().length;
+  const which = kinds ? h("select", { "aria-label": "Widget en plein" }, fullOptions("media")) : null;
+  const radio = (v, title, sub, extra) => h("label", { class: "page-kind" }, h("input", { type: "radio", name: "page-kind", value: v, checked: v === "" }),
+    h("span", {}, h("strong", {}, title), h("small", {}, sub), extra));
+  const box = kinds ? h("div", { class: "page-kinds" }, radio("", "Touches et widgets", "Une grille à remplir et à ranger"), radio("full", "Un seul widget, en plein", "La musique, la météo, l'heure… sur toute la page", which)) : null;
+  if (which) which.addEventListener("pointerdown", () => { box.querySelector('[value="full"]').checked = true; });
+  if (which) which.addEventListener("change", () => { box.querySelector('[value="full"]').checked = true; });
+  const ok = () => {
+    const n = input.value.trim(); if (!n) { input.focus(); return; }
+    const full = box && box.querySelector('[value="full"]').checked ? which.value : "";
+    closeDialog(); done(n, full);
+  };
+  input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); ok(); } });
+  openDialog(h("div", { class: "dlg" }, h("h2", {}, "Nouvelle page"), h("label", { class: "field" }, h("span", {}, "Nom de la page"), input), box,
+    h("div", { class: "dlg-foot" }, h("button", { class: "btn", onclick: closeDialog }, "Annuler"), h("button", { class: "btn primary", onclick: ok }, "Créer la page"))));
+  input.focus(); input.select();
+}
 function pageFull(page) {
   const k = moduleOn("widgets") && page && page.full ? page.full.slice(2) : "";
   return FULL_WIDGETS().includes(k) ? k : "";
@@ -1062,7 +1084,7 @@ function fullWidget(page, kind) {
   const opts = (page.wopts || {})["w:" + kind] || {}, slot = h("div", { class: "full-slot" });
   const id = page.id + JSON.stringify(opts);
   const timer = kind === "timer" ? (fullTimers[id] = fullTimers[id] || makeTimerWidget(opts).timer) : null;
-  return { slot, show: () => WidgetBig.mount(slot, { kind: kind === "game" ? "perf" : kind, title: WIDGETS[kind].name, opts, timer }, bigHost) };
+  return { slot, show: () => WidgetBig.mount(slot, { kind: kind === "game" ? "perf" : kind, title: WIDGETS[kind].name, opts, timer, idle: page.idle || 0 }, bigHost) };
 }
 // Une case de page qui contient un widget.
 function widgetCell(item, page, edit) {

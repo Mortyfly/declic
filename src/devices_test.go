@@ -46,6 +46,7 @@ func TestDevicesPages(t *testing.T) {
 		Sizes    map[string]string `json:"sizes"`
 		Where    string            `json:"where"`
 		Full     string            `json:"full"`
+		Idle     int               `json:"idle"`
 	}
 	pagesOf := func(dev string) []pg {
 		var out []pg
@@ -74,8 +75,8 @@ func TestDevicesPages(t *testing.T) {
 		t.Fatalf("PC : %+v", p)
 	}
 	// Un seul widget en plein sur l'iPad : les autres gardent la grille.
-	do(ipad, "POST", "/api/pages/p1/settings", `{"full":"w:media"}`)
-	if a, b := pagesOf(ipad)[0], pagesOf(tel)[0]; a.Full != "w:media" || len(a.Items) != 3 || b.Full != "" || app.store.Config().LauncherPages[0].Full != "" {
+	do(ipad, "POST", "/api/pages/p1/settings", `{"full":"w:media","idle":5}`)
+	if a, b := pagesOf(ipad)[0], pagesOf(tel)[0]; a.Full != "w:media" || a.Idle != 5 || b.Idle != 0 || len(a.Items) != 3 || b.Full != "" || app.store.Config().LauncherPages[0].Full != "" {
 		t.Fatalf("en plein : %+v %+v", a, b)
 	}
 	// Choisi sur le PC, il vaut partout sauf où l'appareil a son choix.

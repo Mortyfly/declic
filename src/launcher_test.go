@@ -167,6 +167,9 @@ func TestLauncherSearchKinds(t *testing.T) {
 
 func TestLauncherFilesAndActions(t *testing.T) {
 	app, p := launcherApp(t)
+	for _, k := range []string{"OneDrive", "OneDriveConsumer", "OneDriveCommercial"} {
+		t.Setenv(k, "") // pas les vrais dossiers du PC qui teste
+	}
 	root := t.TempDir()
 	must := func(err error) {
 		if err != nil {

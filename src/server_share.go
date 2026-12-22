@@ -611,7 +611,7 @@ func (a *App) exportPage(id string) (string, error) {
 		}
 		return out
 	}
-	page := &LauncherPage{Name: pg.Name, Items: add(pg.Items), Cols: pg.Cols, PhoneCols: pg.PhoneCols, Sizes: pg.Sizes, WOpts: pg.WOpts, PhoneOwn: pg.PhoneOwn, Apps: pg.Apps, AppsMode: pg.AppsMode, Full: pg.Full}
+	page := &LauncherPage{Name: pg.Name, Items: add(pg.Items), Cols: pg.Cols, PhoneCols: pg.PhoneCols, Sizes: pg.Sizes, WOpts: pg.WOpts, PhoneOwn: pg.PhoneOwn, Apps: pg.Apps, AppsMode: pg.AppsMode, Full: pg.Full, Idle: pg.Idle}
 	if pg.PhoneOwn {
 		page.PhoneItems = add(pg.PhoneItems)
 	}
@@ -639,7 +639,7 @@ func (a *App) importPage(p *LauncherPage, added []*Shortcut) string {
 		}
 		return out
 	}
-	np := LauncherPage{ID: newID(), Name: strings.TrimSpace(p.Name), Items: mapIDs(p.Items), Cols: p.Cols, PhoneCols: p.PhoneCols, Sizes: p.Sizes, WOpts: p.WOpts, PhoneOwn: p.PhoneOwn, Apps: p.Apps, AppsMode: p.AppsMode, Full: p.Full}
+	np := LauncherPage{ID: newID(), Name: strings.TrimSpace(p.Name), Items: mapIDs(p.Items), Cols: p.Cols, PhoneCols: p.PhoneCols, Sizes: p.Sizes, WOpts: p.WOpts, PhoneOwn: p.PhoneOwn, Apps: p.Apps, AppsMode: p.AppsMode, Full: p.Full, Idle: p.Idle}
 	if np.Name == "" {
 		np.Name = T("Page importée")
 	}

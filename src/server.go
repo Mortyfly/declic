@@ -1625,6 +1625,7 @@ func (b *Bridge) routes() http.Handler {
 			Apps     *string `json:"apps"`
 			AppsMode *string `json:"appsMode"`
 			Full     *string `json:"full"` // un seul widget, en plein
+			Idle     *int    `json:"idle"` // mode veille (minutes)
 			Hide     bool    `json:"hide"`
 		}
 		if err := readJSON(r, &body); err != nil {
@@ -1670,6 +1671,9 @@ func (b *Bridge) routes() http.Handler {
 					if body.Full != nil {
 						p.Full = *body.Full
 					}
+					if body.Idle != nil {
+						p.Idle = *body.Idle
+					}
 					if body.PhoneOwn != nil {
 						p.PhoneOwn = *body.PhoneOwn
 						if p.PhoneOwn && p.PhoneItems == nil {
@@ -1686,6 +1690,9 @@ func (b *Bridge) routes() http.Handler {
 					}
 					if body.Full != nil {
 						d.Full = body.Full
+					}
+					if body.Idle != nil {
+						d.Idle = body.Idle
 					}
 					if body.PhoneOwn != nil {
 						d.Own = *body.PhoneOwn
@@ -1730,6 +1737,7 @@ func (b *Bridge) routes() http.Handler {
 			Apps     string                       `json:"apps,omitempty"` // applis liées (la page suit l'appli active)
 			AppsMode string                       `json:"appsMode,omitempty"`
 			Full     string                       `json:"full,omitempty"` // un seul widget, en plein
+			Idle     int                          `json:"idle,omitempty"`
 		}
 		remote := b.remoteSet()
 		cfg := b.app.store.Config()
@@ -1751,7 +1759,7 @@ func (b *Bridge) routes() http.Handler {
 				}
 			}
 			if cfg.ModuleOn("widgets") {
-				pg.Full = v.Full
+				pg.Full, pg.Idle = v.Full, v.Idle
 			}
 			if len(pg.Items) > 0 || pg.Full != "" || where == "phone" {
 				out = append(out, pg)
@@ -2530,11 +2538,12 @@ type deviceView struct {
 	Sizes          map[string]string
 	Own            bool
 	Full           string
+	Idle           int
 }
 
 // mobileView : la page telle qu'un appareil la montre.
 func mobileView(p LauncherPage, dev string) deviceView {
-	v := deviceView{Items: phoneItems(p), Cols: p.PhoneCols, Sizes: p.PhoneSizes, Full: p.Full,
+	v := deviceView{Items: phoneItems(p), Cols: p.PhoneCols, Sizes: p.PhoneSizes, Full: p.Full, Idle: p.Idle,
 		Own: p.PhoneOwn || p.Where == "phone" || strings.HasPrefix(p.Where, "dev:")}
 	if d := p.Devices[dev]; dev != "" && d != nil {
 		if d.Own && d.Items != nil {
@@ -2543,6 +2552,9 @@ func mobileView(p LauncherPage, dev string) deviceView {
 		v.Cols, v.ColsLand, v.Sizes = d.Cols, d.ColsLand, d.Sizes
 		if d.Full != nil {
 			v.Full = *d.Full
+		}
+		if d.Idle != nil {
+			v.Idle = *d.Idle
 		}
 	}
 	return v

@@ -100,6 +100,8 @@ remplacer Declic.exe au même endroit, le relancer.
   téléphone ou la tablette : appui long, « Page… », « Un seul widget, en
   plein » ; ce choix ne vaut que pour cet appareil. Les touches de la page
   sont gardées et reviennent avec « Touches et widgets ».
+  Page Média : « Horloge sans musique » affiche l'heure après 1 à 30
+  minutes sans lecture ; la musique ou un toucher ramène le lecteur.
 - DESSINER DEPUIS LA TABLETTE : Pavé tactile › Dessin. L'Apple Pencil,
   un autre stylet ou le doigt dessine dans l'appli ouverte sur le PC
   (Paint, Word, OneNote…), avec pression et inclinaison du stylet, sur

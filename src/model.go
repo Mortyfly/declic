@@ -243,6 +243,9 @@ type LauncherPage struct {
 	// Un seul widget qui prend toute la page (« w:media ») ; "" : la grille.
 	// Les éléments de la page sont gardés pour le retour à la grille.
 	Full string `json:"full,omitempty"`
+	// Mode veille d'une page Média : l'horloge après ce nombre de minutes sans
+	// musique (0 = jamais).
+	Idle int `json:"idle,omitempty"`
 	// Où la page s'affiche : "" (PC et appareils), "pc", "phone" (tous les
 	// appareils, pas le PC) ou "dev:<id>" (un seul appareil).
 	Where string `json:"where,omitempty"`
@@ -272,6 +275,7 @@ type DeviceLayout struct {
 	Hidden   bool              `json:"hidden,omitempty"` // page masquée sur cet appareil
 	// Widget en plein sur cet appareil : nil = comme sur le PC, "" = la grille.
 	Full *string `json:"full,omitempty"`
+	Idle *int    `json:"idle,omitempty"` // mode veille, même règle
 }
 
 // RemoteDevice : un téléphone ou une tablette qui a ouvert la télécommande.
@@ -358,6 +362,8 @@ var widgetKinds = []string{"media", "perf", "apps", "volume", "mixer", "obs", "v
 // Widgets qui peuvent prendre toute une page : ceux que widget-big.js montre en grand.
 var fullKinds = []string{"media", "perf", "game", "net", "weather", "mixer", "volume", "batteries", "obs", "clip", "timer", "clock", "date"}
 
+func cleanIdle(n int) int { return max(0, min(n, 240)) }
+
 func cleanFull(id string) string {
 	if k, ok := strings.CutPrefix(id, "w:"); ok && slices.Contains(fullKinds, k) {
 		return id
@@ -423,7 +429,7 @@ func cleanPages(in []LauncherPage, exists func(string) bool) []LauncherPage {
 		if p.PhoneCols != 0 && (p.PhoneCols < 2 || p.PhoneCols > 4) {
 			p.PhoneCols = 0
 		}
-		p.Full = cleanFull(p.Full)
+		p.Full, p.Idle = cleanFull(p.Full), cleanIdle(p.Idle)
 		p.Apps = cleanPageApps(p.Apps)
 		if p.AppsMode != "open" || p.Apps == "" {
 			p.AppsMode = ""
@@ -440,6 +446,10 @@ func cleanPages(in []LauncherPage, exists func(string) bool) []LauncherPage {
 			if dd.Full != nil {
 				f := cleanFull(*dd.Full)
 				dd.Full = &f
+			}
+			if dd.Idle != nil {
+				n := cleanIdle(*dd.Idle)
+				dd.Idle = &n
 			}
 			if dd.Own {
 				if dd.Items == nil {
