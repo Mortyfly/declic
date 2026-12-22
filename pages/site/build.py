@@ -77,6 +77,21 @@ T = {
    ("Puissant, jamais encombrant", "Seuls les modules utiles s'affichent. Un profil au choix au premier lancement (L'essentiel, Jeu et stream, Bureau et études, Tout), à changer quand on veut.", ["Corbeille de 30 jours", "Annulation", "Rien de supprimé sans accord"]),
   ],
   "mq": [["OBS Studio", "Discord", "Steam", "Home Assistant", "Philips Hue", "Elgato Key Light", "Voicemeeter"], ["Nanoleaf", "Govee", "Shelly", "WLED", "VLC", "Webhooks", "Soundboard", "Plugins"]],
+  "mus": ("La musique en grand, et en rythme", "Pochette, forme d'onde et file d'attente en plein écran. Declic trouve le tempo, et Clic danse dessus."),
+  "mustap": "Taper le rythme", "musnext": "Changer de danse",
+  "pen": ("Une tablette graphique", "Le doigt déplace la souris, l'Apple Pencil dessine sur le PC, pression comprise."),
+  "allk": "La liste complète", "allh": "Tout ce que Declic sait faire.",
+  "allsub": "Rien n'est obligatoire : chaque fonction se masque ou s'active dans les réglages.",
+  "all": [
+   ("bolt", "Raccourcis", ["80 actions, 150 modèles", "Si / Sinon, Répéter, variables", "Enregistrer ses gestes", "Essayer à blanc, puis annuler", "Touche, icône ou téléphone"]),
+   ("phone", "Télécommande", ["Pages de touches à composer", "Boutons qui changent d'état", "Pavé tactile et stylet", "Mélangeur, appli par appli", "Tableau de bord de jeu"]),
+   ("sync", "PC et téléphone", ["Presse-papier partagé", "Photos et fichiers, deux sens", "Documents scannés en PDF", "Notifications, même dehors", "Envois entre PC"]),
+   ("search", "Recherche", ["Applis, fichiers, réglages", "Calculs et devises du jour", "Minuteurs et émojis", "Recherche web par mot-clé", "Tout au clavier"]),
+   ("recent", "Automatisations", ["Heure, soleil, démarrage", "Appli, jeu ou page web", "Casque, clé USB, Wi-Fi", "Batterie et chargeur", "Manette, coin de l'écran"]),
+   ("home", "Connexions", ["OBS, Discord, Steam", "Home Assistant, Philips Hue", "Elgato, Nanoleaf, Govee, WLED", "VLC, Voicemeeter", "Webhooks et plugins"]),
+   ("view", "Widgets", ["Musique et file d'attente", "Performances et réseau", "Météo, horloge, minuteur", "Batteries des appareils", "En grand d'un clic"]),
+   ("edit", "Au quotidien", ["Historique du presse-papier", "Texte ou QR code d'une image", "Abréviations", "Rangement des téléchargements", "Bac à fichiers, scènes de bureau"]),
+  ],
   "perfk": "Léger par nature", "perfh": "Puissant quand il faut. Discret le reste du temps.",
   "perfsub": "Declic est principalement développé en Go et adapte sa consommation mémoire à l'utilisation : elle augmente pendant une recherche ou un transfert, puis Declic restitue à Windows les ressources devenues inutiles.",
   "perf": [("~60", "Mo", "Au repos", "Tous les processus de Declic compris."), ("~150", "Mo", "En utilisation active", "Recherche, envoi de fichier, texte d'une capture."), ("~80", "Mo", "Après 1 minute", "Le mini-lanceur passe en sommeil et libère la majeure partie de sa mémoire, tout en restant prêt à se rouvrir sans rechargement."), ("~60", "Mo", "Après quelques minutes d'inactivité", "Sans activité prolongée, Declic libère également les ressources inutilisées de son processus principal.")],
@@ -145,6 +160,21 @@ T = {
    ("Powerful, never cluttered", "Only the useful modules show up. Pick a profile on first launch (The essentials, Gaming and streaming, Work and study, All) and change it any time.", ["30-day bin", "Undo", "Nothing deleted without asking"]),
   ],
   "mq": [["OBS Studio", "Discord", "Steam", "Home Assistant", "Philips Hue", "Elgato Key Light", "Voicemeeter"], ["Nanoleaf", "Govee", "Shelly", "WLED", "VLC", "Webhooks", "Soundboard", "Plugins"]],
+  "mus": ("Music, full size and on the beat", "Artwork, waveform and queue fill the screen. Declic finds the tempo, and Clic dances to it."),
+  "mustap": "Tap the beat", "musnext": "Change the dance",
+  "pen": ("A drawing tablet", "A finger moves the mouse, the Apple Pencil draws on the PC, pressure included."),
+  "allk": "The full list", "allh": "Everything Declic can do.",
+  "allsub": "Nothing is mandatory: every feature can be hidden or turned on in the settings.",
+  "all": [
+   ("bolt", "Shortcuts", ["80 actions, 150 templates", "If / Else, Repeat, variables", "Record your own moves", "Dry run, then undo", "Hotkey, icon or phone"]),
+   ("phone", "Remote", ["Pages of keys to arrange", "Buttons that change state", "Trackpad and stylus", "Mixer, app by app", "Gaming dashboard"]),
+   ("sync", "PC and phone", ["Shared clipboard", "Photos and files, both ways", "Documents scanned to PDF", "Notifications, even away", "Transfers between PCs"]),
+   ("search", "Search", ["Apps, files, settings", "Maths and today's rates", "Timers and emoji", "Web search by keyword", "All from the keyboard"]),
+   ("recent", "Automations", ["Time, sun, startup", "App, game or web page", "Headset, USB drive, Wi-Fi", "Battery and charger", "Gamepad, screen corner"]),
+   ("home", "Connections", ["OBS, Discord, Steam", "Home Assistant, Philips Hue", "Elgato, Nanoleaf, Govee, WLED", "VLC, Voicemeeter", "Webhooks and plugins"]),
+   ("view", "Widgets", ["Music and queue", "Performance and network", "Weather, clock, timer", "Device batteries", "Full size in one click"]),
+   ("edit", "Every day", ["Clipboard history", "Text or QR code from an image", "Abbreviations", "Tidy downloads", "File tray, desktop scenes"]),
+  ],
   "perfk": "Performance by design", "perfh": "Powerful when needed. Lightweight when idle.",
   "perfsub": "Declic is mainly written in Go and adapts its memory use to what you're doing: it goes up during a search or a transfer, then Declic hands the resources it no longer needs back to Windows.",
   "perf": [("~60", "MB", "At idle", "All Declic processes combined."), ("~150", "MB", "In active use", "Searching, sending a file, copying text from a screenshot."), ("~80", "MB", "After 1 minute", "The launcher goes to sleep and releases most of its memory, while staying ready to reopen without reloading."), ("~60", "MB", "After a few idle minutes", "After a longer idle period, Declic also frees the unused resources of its main process.")],
@@ -221,6 +251,7 @@ def page(k):
       <div class="tags">{''.join(f'<span>{e(x)}</span>' for x in p[2])}</div></div><div class="pmock mock">{pmocks[i]}</div></div>''' for i, p in enumerate(t["pn"]))
     mrow = lambda items, rev: f'<div class="mrow{" rev" if rev else ""}">' + "".join(f"<span><i></i>{e(x)}</span>" for x in items * 2) + "</div>"
     nt = t["notif"]
+    everything = "".join(f'<div><h3><svg aria-hidden="true"><use href="#g-{ic}"/></svg>{e(h)}</h3><ul>{"".join(f"<li>{e(x)}</li>" for x in xs)}</ul></div>' for ic, h, xs in t["all"])
     toasts = "".join(f'<div class="toast"><div class="ap">{LOGO}</div><div><b>Declic</b><small>{e(a)}</small></div><time>{e(b)}</time></div>' for a, b in nt[2])
     mods = "".join(f'<div class="mod{" on" if on else ""}" role="switch" tabindex="0" aria-checked="{"true" if on else "false"}"{' data-k="clic"' if j == 3 else ''}><span>{e(n)}</span><span class="sw"></span></div>' for j, (n, on) in enumerate(t["mods"][2]))
     perfstats = "".join(f'<div class="perf-stat"><b><small class="approx">≈</small>{e(n.lstrip("~"))}<small> {e(u)}</small></b><strong>{e(h)}</strong><span>{e(x)}</span></div>' for n, u, h, x in t["perf"])
@@ -327,12 +358,24 @@ def page(k):
   <div class="bento">
     <div class="card c-a" data-reveal><h3>{e(nt[0])}</h3><p>{e(nt[1])}</p><div class="demo notifs demo-io">{toasts}</div></div>
     <div class="card c-b" data-reveal style="--d:.08s"><h3>{e(t["clock"][0])}</h3><p>{e(t["clock"][1])}</p><div class="demo"><div class="clock-wrap"><div class="clock">18:40</div><small></small></div></div></div>
-    <div class="card c-c" data-reveal><h3>{e(t["abbr"][0])}</h3><p>{e(t["abbr"][1])}</p><div class="demo typer"><span class="txt"></span><span class="caret"></span></div></div>
-    <div class="card c-d" data-reveal style="--d:.08s"><div class="big-ic">{I["scan"]}</div><h3>{e(t["ocr"][0])}</h3><p>{e(t["ocr"][1])}</p></div>
-    <div class="card c-e" data-reveal style="--d:.16s"><div class="big-ic">{I["pcs"]}</div><h3>{e(t["pcs"][0])}</h3><p>{e(t["pcs"][1])}</p></div>
+    <div class="card c-m" data-reveal><h3>{e(t["mus"][0])}</h3><p>{e(t["mus"][1])}</p>
+      <div class="demo mus"><div class="mus-art"><span class="mus-clic"></span><div class="mus-cover" aria-hidden="true"><i></i></div></div>
+        <div class="mus-main"><div class="mus-wave" aria-hidden="true">{'<i></i>' * 40}</div>
+        <div class="mus-btns"><button type="button" class="btn ghost sm" data-tap>{e(t["mustap"])}</button><button type="button" class="btn ghost sm" data-dance>{e(t["musnext"])}</button><span class="mus-tempo"><output>124</output> BPM</span></div></div></div></div>
+    <div class="card c-c" data-reveal style="--d:.08s"><h3>{e(t["abbr"][0])}</h3><p>{e(t["abbr"][1])}</p><div class="demo typer"><span class="txt"></span><span class="caret"></span></div></div>
+    <div class="card c-d" data-reveal><div class="big-ic">{I["scan"]}</div><h3>{e(t["ocr"][0])}</h3><p>{e(t["ocr"][1])}</p></div>
+    <div class="card c-e" data-reveal style="--d:.08s"><div class="big-ic">{I["pcs"]}</div><h3>{e(t["pcs"][0])}</h3><p>{e(t["pcs"][1])}</p></div>
+    <div class="card c-p" data-reveal style="--d:.16s"><div class="big-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="M12 20h8"/></svg></div><h3>{e(t["pen"][0])}</h3><p>{e(t["pen"][1])}</p></div>
     <div class="card c-f" data-reveal><h3>{e(t["mods"][0])}</h3><p>{e(t["mods"][1])}</p><div class="demo mods">{mods}</div></div>
     <div class="card c-g" data-reveal style="--d:.08s"><h3>{e(t["priv"][0])}</h3><p>{e(t["priv"][1])}</p><div class="demo zero">{''.join(f'<div><b>0</b><span>{e(x)}</span></div>' for x in t["priv"][2])}</div></div>
   </div>
+</div></section>
+
+<section class="sec all-sec" id="all"><div class="wrap">
+  <p class="kicker" data-reveal>{e(t["allk"])}</p>
+  <h2 data-reveal>{e(t["allh"])}</h2>
+  <p class="sub" data-reveal>{e(t["allsub"])}</p>
+  <div class="all" data-reveal>{everything}</div>
 </div></section>
 
 <section class="vid-sec" id="video"><div class="wrap center">

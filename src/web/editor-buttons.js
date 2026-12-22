@@ -30,6 +30,20 @@ async function refreshFaces() {
   const cur = current();
   if (now && cur && cur.states) now.replaceChildren(stateNowText(cur));
 }
+// Repos (window_rest_windows.go) : fenêtre couverte par une autre. La page se
+// croit cachée : relevés, mascotte et animations s'arrêtent d'eux-mêmes.
+let restOn = false;
+window.declicRest = (on) => {
+  if (on === restOn) return;
+  restOn = on;
+  if (on) Object.defineProperty(document, "hidden", { configurable: true, get: () => true }); else delete document.hidden;
+  document.documentElement.classList.toggle("resting", on);
+  document.dispatchEvent(new Event("visibilitychange"));
+  if (!on) refreshFaces();
+};
+// Ce qui doit finir même fenêtre réduite (un minuteur) la garde éveillée.
+const keepers = new Set();
+const keepAwake = (who, on) => { keepers[on ? "add" : "delete"](who); if (window.declicKeep) window.declicKeep(keepers.size > 0); };
 setInterval(() => { if (!document.hidden && ["launcher", "shortcuts"].includes(S.tab)) refreshFaces(); }, 3000);
 
 function stateNowText(sc) {
@@ -600,12 +614,12 @@ function makeTimerWidget(opts) {
   const reset = h("button", { class: "w-btn", "aria-label": "Remettre à zéro" }, "\uE72C");
   const fmt = (s) => { s = Math.max(0, Math.ceil(s)); const m = Math.floor(s / 60); return (m >= 60 ? Math.floor(m / 60) + ":" + String(m % 60).padStart(2, "0") : m) + ":" + String(s % 60).padStart(2, "0"); };
   const paint = () => { setLcdTime(disp, fmt(end ? (end - Date.now()) / 1000 : left)); go.textContent = end ? "\uE769" : "\uE768"; };
-  const stop = () => { clearInterval(timer); timer = 0; };
+  const stop = () => { clearInterval(timer); timer = 0; keepAwake(disp, false); };
   go.addEventListener("click", () => {
     if (end) { left = (end - Date.now()) / 1000; end = 0; stop(); }
     else {
       if (left <= 0) left = total;
-      end = Date.now() + left * 1000;
+      end = Date.now() + left * 1000; keepAwake(disp, true);
       timer = setInterval(() => {
         if (Date.now() >= end) {
           end = 0; left = 0; stop(); paint();
@@ -622,7 +636,13 @@ function makeTimerWidget(opts) {
   const presets = h("div", { class: "w-chips" }, [1, 5, 10, 25].map((m) => h("button", { class: "w-chip", onclick: () => { end = 0; stop(); total = left = m * 60; paint(); } }, m + " min")));
   const card = h("div", { class: "card hw hw-timer" }, wTitle("\uE916", t("Minuteur")), h("div", { class: "w-row" }, disp, go, reset), presets);
   paint();
-  return { card, tick: () => {} };
+  // Le même minuteur, vu en grand.
+  const big = {
+    get: () => ({ end, left, total }), toggle: () => go.click(), reset: () => reset.click(),
+    set: (s) => { end = 0; stop(); total = left = s; paint(); },
+    add: (s) => { if (end) end += s * 1000; else left = Math.max(0, left) + s; total = Math.max(total, end ? (end - Date.now()) / 1000 : left); paint(); },
+  };
+  return { card, tick: () => {}, timer: big };
 }
 
 const WEATHER_ICONS = (c) => (c === 0 ? "\u2600\uFE0F" : c <= 2 ? "\u26C5" : c === 3 ? "\u2601\uFE0F" : c <= 48 ? "\uD83C\uDF2B\uFE0F" : c <= 67 || (c >= 80 && c <= 82) ? "\uD83C\uDF27\uFE0F" : c <= 77 || c === 85 || c === 86 ? "\u2744\uFE0F" : "\u26C8\uFE0F");
@@ -1022,6 +1042,14 @@ function watchScreens(grid) {
   requestAnimationFrame(() => layoutGrid(grid));
 }
 
+// Ce que la vue en grand (widget-big.js) demande à l'éditeur.
+const bigHost = {
+  api, toast,
+  art: async (id) => { const r = await fetch("/api/media/art?v=" + id, { headers: { "X-Declic-Secret": SECRET } }); return r.ok ? URL.createObjectURL(await r.blob()) : ""; },
+  clips: async () => ((await api("GET", "/api/clip")) || []).filter((c) => c.text),
+  copy: async (c) => { await api("POST", `/api/clip/${c.id}/copy`); toast(t("Copié.")); },
+  mascot: () => (S.data?.config?.mascotRoam || "some") !== "off",
+};
 // Une case de page qui contient un widget.
 function widgetCell(item, page, edit) {
   const kind = item.slice(2);
@@ -1036,6 +1064,7 @@ function widgetCell(item, page, edit) {
     "data-scr": isLcdWidget(kind) && SCREEN_COLORS.some((c) => c[0] === opts.scr) ? opts.scr : null,
     oncontextmenu: (e) => { if (e.target.closest("input, textarea")) return; e.preventDefault(); widgetMenu(e, page, item, def, isLcdWidget(kind)); } }, w.card);
   S.widgetTicks.push({ card: w.card, tick: w.tick });
+  if (!edit && window.WidgetBig) WidgetBig.attach(w.card, () => ({ kind: kind === "game" ? "perf" : kind, title: def.name, opts, timer: w.timer, host: bigHost }));
   if (!edit) return cell;
   // En modification : le widget reste vivant et visible, mais ne réagit plus
   // (on le déplace, on l'agrandit, on ne lance rien).
@@ -1061,7 +1090,12 @@ function startWidgetTicks() {
   const run = () => {
     if (S.tab !== "launcher" || document.hidden) return;
     S.widgetTicks = S.widgetTicks.filter((w) => w.card.isConnected);
-    S.widgetTicks.forEach((w) => w.tick());
+    // Un widget dont la réponse tarde n'en demande pas une autre par-dessus.
+    S.widgetTicks.forEach((w) => {
+      if (w.busy && Date.now() - w.busy < 15000) return;
+      const mine = (w.busy = Date.now());
+      Promise.resolve().then(w.tick).catch(() => {}).then(() => { if (w.busy === mine) w.busy = 0; });
+    });
   };
   S.hwTimer = setInterval(run, 2500);
   setTimeout(run, 50);

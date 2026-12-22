@@ -26,7 +26,7 @@ type PointerEvent struct {
 }
 
 var padKeys = []string{"enter", "backspace", "esc", "tab", "space", "up", "down", "left", "right", "delete", "home", "end", "pageup", "pagedown",
-	"win", "alt+tab", "alt+f4", "ctrl+c", "ctrl+v", "ctrl+x", "ctrl+z", "ctrl+a", "f5", "f11", "alt+left"}
+	"win", "alt+tab", "alt+f4", "ctrl+c", "ctrl+v", "ctrl+x", "ctrl+z", "ctrl+a", "ctrl+y", "f5", "f11", "alt+left"}
 
 var padOps = []string{"", "click", "right", "middle", "double", "down", "up"}
 

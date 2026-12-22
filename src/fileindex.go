@@ -2,6 +2,7 @@ package main
 
 import (
 	"io/fs"
+	"math"
 	"os"
 	"path/filepath"
 	"runtime/debug"
@@ -20,14 +21,21 @@ import (
 
 const fileIndexMax = 500_000
 
-// fileEntry : un fichier de l'index. Les dossiers parents sont rangés une
-// seule fois dans une table (moins de mémoire avec beaucoup de fichiers).
-type fileEntry struct { // champs rangés du plus grand au plus petit : 48 octets
-	name  string // nom replié (minuscules, sans accents) : la recherche
-	base  string // nom réel
-	mod   int64  // secondes Unix
-	dir   int32  // dossier parent (FileIndex.dirs)
-	isDir bool
+// fileEntry : un fichier de l'index, en 20 octets et sans pointeur (le
+// ramasse-miettes n'a rien à y suivre). Les noms sont mis bout à bout dans un
+// seul texte (FileIndex.names), les dossiers parents dans une table.
+type fileEntry struct {
+	base, name       uint32 // place du nom réel et du nom replié (minuscules, sans accents)
+	mod              uint32 // secondes Unix
+	dir              uint32 // dossier parent (FileIndex.dirs) ; bit de poids fort : c'est un dossier
+	baseLen, nameLen uint16
+}
+
+const entryIsDir = 1 << 31
+
+func (x *FileIndex) nameOf(e *fileEntry) string { return x.names[e.name : e.name+uint32(e.nameLen)] }
+func (x *FileIndex) pathOf(e *fileEntry) string {
+	return filepath.Join(x.dirs[e.dir&^entryIsDir], x.names[e.base:e.base+uint32(e.baseLen)])
 }
 
 // rawEntry : un fichier hors index (dossiers lus à l'instant).
@@ -40,6 +48,7 @@ type rawEntry struct {
 type FileIndex struct {
 	mu       sync.RWMutex
 	entries  []fileEntry
+	names    string
 	dirs     []string
 	roots    []string
 	counts   map[string]int // éléments par dossier racine
@@ -146,8 +155,9 @@ func (x *FileIndex) Rebuild(roots, exclude []string) {
 		return false
 	}
 	var out []fileEntry
+	var names []byte
 	var dirs []string
-	dirIdx := map[string]int32{}
+	dirIdx := map[string]uint32{}
 	counts := map[string]int{}
 	partial := false
 	for _, root := range roots {
@@ -183,19 +193,27 @@ func (x *FileIndex) Rebuild(roots, exclude []string) {
 			parent := filepath.Dir(p)
 			di, ok := dirIdx[parent]
 			if !ok {
-				di = int32(len(dirs))
+				di = uint32(len(dirs))
 				dirs = append(dirs, parent)
 				dirIdx[parent] = di
 			}
-			var mod int64
-			if info, err := d.Info(); err == nil {
-				mod = info.ModTime().Unix()
-			}
 			folded := fold(name)
-			if folded == name {
-				folded = name // même texte : une seule copie en mémoire
+			if len(name) > math.MaxUint16 || len(folded) > math.MaxUint16 {
+				return nil
 			}
-			out = append(out, fileEntry{name: folded, base: name, dir: di, isDir: d.IsDir(), mod: mod})
+			e := fileEntry{base: uint32(len(names)), baseLen: uint16(len(name)), nameLen: uint16(len(folded)), dir: di}
+			names = append(names, name...)
+			if e.name = e.base; folded != name { // même texte : une seule copie
+				e.name = uint32(len(names))
+				names = append(names, folded...)
+			}
+			if d.IsDir() {
+				e.dir |= entryIsDir
+			}
+			if info, err := d.Info(); err == nil {
+				e.mod = uint32(max(0, min(math.MaxUint32, info.ModTime().Unix())))
+			}
+			out = append(out, e)
 			if otherRoot {
 				return filepath.SkipDir
 			}
@@ -207,7 +225,7 @@ func (x *FileIndex) Rebuild(roots, exclude []string) {
 	out = append(make([]fileEntry, 0, len(out)), out...)
 	dirs = append(make([]string, 0, len(dirs)), dirs...)
 	x.mu.Lock()
-	x.entries, x.dirs, x.roots, x.counts, x.built, x.took, x.partial = out, dirs, roots, counts, time.Now(), time.Since(start), partial
+	x.entries, x.names, x.dirs, x.roots, x.counts, x.built, x.took, x.partial = out, string(names), dirs, roots, counts, time.Now(), time.Since(start), partial
 	x.mu.Unlock()
 	debug.FreeOSMemory() // l'ancien index et le parcours : rendus à Windows tout de suite
 	logf("recherche de fichiers : %d éléments indexés en %s", len(out), time.Since(start).Round(time.Millisecond))
@@ -325,7 +343,7 @@ func (x *FileIndex) Search(q string, limit int, extra []rawEntry) []fileHit {
 	x.mu.RLock()
 	for i := range x.entries {
 		e := &x.entries[i]
-		consider(e.name, func() string { return filepath.Join(x.dirs[e.dir], e.base) }, e.isDir, e.mod)
+		consider(x.nameOf(e), func() string { return x.pathOf(e) }, e.dir&entryIsDir != 0, int64(e.mod))
 	}
 	x.mu.RUnlock()
 	sort.Slice(hits, func(i, j int) bool {

@@ -1346,6 +1346,7 @@ func (b *Bridge) routes() http.Handler {
 	mux.Handle("GET /static/console-mini.css", staticHandler())
 	mux.Handle("GET /static/mascot.js", staticHandler())      // la mascotte de la télécommande
 	mux.Handle("GET /static/mascot-roam.js", staticHandler()) // et ses balades
+	mux.Handle("GET /static/widget-big.js", staticHandler())  // les widgets en grand
 	// Manifeste d'appli web (Android : « Ajouter à l'écran d'accueil »).
 	mux.HandleFunc("GET /manifest.json", func(w http.ResponseWriter, r *http.Request) {
 		tok := b.app.store.Config().Token
@@ -1499,6 +1500,7 @@ func (b *Bridge) routes() http.Handler {
 	b.app.gameRoutes(api)
 	b.app.clicRoutes(api)
 	b.padRoutes(api)
+	b.penRoutes(api)
 	// Pages de l'accueil, pour naviguer façon Stream Deck sur le téléphone
 	// (seulement les raccourcis accessibles depuis le téléphone).
 	// Fonctions affichées sur la télécommande (Réglages › Fonctionnalités du PC).

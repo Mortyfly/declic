@@ -7,7 +7,6 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
-	"runtime/debug"
 	"strings"
 	"sync"
 	"syscall"
@@ -144,6 +143,7 @@ func runWindow(url string) {
 		relaunch = true
 		wv.Terminate()
 	})
+	startWindowRest(wv)
 	wv.Navigate(url)
 	wv.Run()
 	wv.Destroy()
@@ -337,8 +337,7 @@ func paletteSleepSoon() {
 			_ = webview2.Suspend(wv)
 			// Le processus du lanceur rend aussi sa propre mémoire (elle
 			// revient à la demande à l'affichage suivant).
-			debug.FreeOSMemory()
-			trimWorkingSet()
+			trimWebView(uintptr(wv.Window()), windowTitle)
 		})
 	})
 }

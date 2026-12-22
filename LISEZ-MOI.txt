@@ -83,6 +83,27 @@ remplacer Declic.exe au même endroit, le relancer.
   retrouvent sur le téléphone : balayer pour changer, appui long pour
   ranger, bouton plein écran pour n'avoir que les touches (l'écran
   reste allumé).
+- WIDGETS EN GRAND : un clic sur un widget l'ouvre en grand, sur le PC
+  comme sur le téléphone et la tablette ; un clic à côté, Échap ou un
+  glissement vers le bas le réduit. Lecture en cours : pochette, forme
+  d'onde, avance rapide, aléatoire, répétition, et la liste d'attente
+  avec Cider (les autres lecteurs affichent les morceaux entendus).
+  Les vidéos des réseaux sociaux (X, Instagram, Facebook, TikTok…) sont
+  laissées de côté : la musique reste affichée. YouTube reste détecté.
+  La forme d'onde se remplit même widget réduit ; la toucher avance ou
+  recule dans le morceau. Le volume réglé est celui du lecteur (utile
+  avec Sonar, Voicemeeter ou une carte son) ; celui du PC reste à côté.
+  Aussi : performances et réseau sur 5 minutes, météo sur 7 jours,
+  volumes, batteries, OBS, presse-papier, minuteur, horloge.
+- DESSINER DEPUIS LA TABLETTE : Pavé tactile › Dessin. L'Apple Pencil,
+  un autre stylet ou le doigt dessine dans l'appli ouverte sur le PC
+  (Paint, Word, OneNote…), avec pression et inclinaison du stylet, sur
+  tout l'écran ou dans la fenêtre active.
+- PLUS LÉGER : fenêtre réduite ou cachée derrière une autre, Declic se
+  met au repos et rend sa mémoire.
+- DANSE AU TEMPO : Clic danse au rythme du morceau. Le tempo se calcule
+  sur le PC, à partir de ce qui sort des haut-parleurs, jamais du micro,
+  et rien n'est enregistré.
 - À LA CARTE : Réglages › Fonctionnalités masque ce qui ne sert pas.
 - BOUTONS À ÉTATS : une touche qui montre l'état (Wi-Fi, langue du
   clavier, micro, son, lecture, OBS, ou des états à soi) et change

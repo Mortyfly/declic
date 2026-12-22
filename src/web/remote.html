@@ -204,6 +204,14 @@
     touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   .pad-area.drag { box-shadow: inset 0 0 0 3px var(--accent); }
   .pad-area p { pointer-events: none; margin: 0; max-width: 300px; }
+  .pad-top .seg { flex: 0 1 200px; }
+  .pad-top strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pad-sheet { position: relative; background: var(--surface); border-radius: 10px; box-shadow: 0 2px 14px rgba(0,0,0,.18); display: grid; place-items: center; padding: 16px; pointer-events: none; overflow: hidden; }
+  .pad-sheet canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .pad.drawing .pad-area { padding: 8px; min-height: 0; overflow: hidden; }
+  .pad.drawing .pad-mouse, .pad:not(.drawing) .pad-draw { display: none !important; }
+  .pad-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .pad-tools .seg { flex: 1 1 260px; }
   .pad-area.used p { opacity: 0; transition: opacity .6s; }
   .pad-clicks { display: grid; grid-template-columns: 2fr 1fr 2fr; gap: 8px; }
   .pad-clicks button { min-height: 52px; }
@@ -873,7 +881,7 @@
   </button>
   <button type="button" class="scan-tile" id="padTile">
     <span class="big"><svg class="i" aria-hidden="true"><use href="#i-mouse"/></svg></span>
-    <span><strong>Pavé tactile</strong><span class="sub" id="padSub">La souris et le clavier du PC, du bout du doigt.</span></span>
+    <span><strong>Pavé tactile</strong><span class="sub" id="padSub">La souris et le clavier du PC, et le stylet pour dessiner.</span></span>
   </button>
   <section id="inboxSec" hidden>
     <div class="sechead"><h2>Reçu du PC</h2><button class="linkbtn" id="inboxClear">Tout effacer</button></div>
@@ -1030,11 +1038,12 @@
 </nav>
 
 <div class="pad" id="pad" role="dialog" aria-label="Pavé tactile" hidden>
-  <div class="pad-top"><strong>Pavé tactile</strong><label class="muted" for="padSpeed">Vitesse</label><input type="range" id="padSpeed" min="0.5" max="4" step="0.1" style="width:110px"><button class="act" id="padClose">Fermer</button></div>
-  <div class="pad-area" id="padArea"><p>Glisser pour bouger la souris, toucher pour cliquer. Deux doigts : défiler, ou clic droit d'une touche. Toucher deux fois en gardant le doigt posé : déplacer un élément.</p></div>
-  <div class="pad-clicks"><button class="act" data-op="click">Clic gauche</button><button class="act" data-op="middle">Milieu</button><button class="act" data-op="right">Clic droit</button></div>
-  <div class="pad-keys" id="padKeys"></div>
-  <form class="pad-type" id="padType"><input type="text" id="padText" placeholder="Écrire sur le PC" aria-label="Écrire sur le PC" autocomplete="off"><button class="act primary">Taper</button></form>
+  <div class="pad-top"><strong>Pavé tactile</strong><div class="seg" role="radiogroup" aria-label="Mode du pavé" id="padMode"><button type="button" role="radio" aria-checked="false" data-m="mouse">Souris</button><button type="button" role="radio" aria-checked="false" data-m="draw">Dessin</button></div><label class="muted pad-mouse" for="padSpeed">Vitesse</label><input type="range" class="pad-mouse" id="padSpeed" min="0.5" max="4" step="0.1" style="width:90px"><button class="act" id="padClose">Fermer</button></div>
+  <div class="pad-area" id="padArea"><div class="pad-sheet pad-draw" id="padSheet"><p id="padHint">Dessiner ici au stylet, ou au doigt : le trait arrive dans l'appli ouverte sur le PC (Paint, Word, OneNote…).</p><canvas id="padInk"></canvas></div><p class="pad-mouse">Glisser pour bouger la souris, toucher pour cliquer. Deux doigts : défiler, ou clic droit d'une touche. Toucher deux fois en gardant le doigt posé : déplacer un élément.</p></div>
+  <div class="pad-tools pad-draw"><div class="seg" role="radiogroup" aria-label="Zone de dessin" id="padZone"><button type="button" role="radio" aria-checked="false" data-z="screen">Tout l'écran</button><button type="button" role="radio" aria-checked="false" data-z="window">Fenêtre active</button></div><button type="button" class="act" id="padUndo">Annuler le trait</button><button type="button" class="act" id="padWipe">Effacer l'aperçu</button></div>
+  <div class="pad-clicks pad-mouse"><button class="act" data-op="click">Clic gauche</button><button class="act" data-op="middle">Milieu</button><button class="act" data-op="right">Clic droit</button></div>
+  <div class="pad-keys pad-mouse" id="padKeys"></div>
+  <form class="pad-type pad-mouse" id="padType"><input type="text" id="padText" placeholder="Écrire sur le PC" aria-label="Écrire sur le PC" autocomplete="off"><button class="act primary">Taper</button></form>
 </div>
 
 <div class="scan" id="scan" hidden>
@@ -1159,6 +1168,7 @@
 
 <script src="/static/mascot.js"></script>
 <script src="/static/mascot-roam.js"></script>
+<script src="/static/widget-big.js"></script>
 <script>
 "use strict";
 const VERSION = "{{VERSION}}";
@@ -1298,10 +1308,15 @@ function sheetRow(icon, title, sub, onclick, cls) {
   b.addEventListener("click", onclick);
   return b;
 }
-async function call(method, path, body, type) {
+async function call(method, path, body, type, limit) {
   const headers = { "X-Token": CUR.token, "X-Declic-Device": DEVICE };
   if (type) headers["Content-Type"] = type;
-  const r = await fetch(apiURL(path), { method, headers, body });
+  // limit : une lecture sans réponse est abandonnée (ms). Sans cela, quelques
+  // demandes bloquées suffisent à ce que le navigateur n'en envoie plus aucune.
+  const stop = limit && window.AbortController ? new AbortController() : null;
+  const timer = stop && setTimeout(() => stop.abort(), limit);
+  let r;
+  try { r = await fetch(apiURL(path), { method, headers, body, signal: stop ? stop.signal : undefined }); } finally { clearTimeout(timer); }
   if (!r.ok) throw new Error((await r.text()) || ("Erreur " + r.status));
   return r;
 }
@@ -1447,6 +1462,13 @@ addEventListener("resize", () => {
   }, 150);
 });
 
+// Ce que la vue en grand (widget-big.js) demande à la télécommande.
+const bigHost = {
+  api: (method, path, body) => wcall(method, path, body), haptic: () => haptic(), toast: (m, bad) => toast(m, bad), touch: true,
+  art: async (id) => URL.createObjectURL(await (await call("GET", "/api/media/art?v=" + id, undefined, undefined, 8000)).blob()),
+  clips: () => wcall("GET", "/api/clipboard/history"), copy: async (c) => copyText(c.text),
+  mascot: () => store("declic.mascotRoam") !== "off",
+};
 function drawKeys(dir) {
   const grid = $("#grid");
   const page = pages[pageIdx];
@@ -1463,6 +1485,11 @@ function drawKeys(dir) {
   grid.classList.remove("slide-l", "slide-r");
   if (dir) { void grid.offsetWidth; grid.classList.add(dir > 0 ? "slide-l" : "slide-r"); }
   grid.replaceChildren();
+  if (!items.length && page && page.id !== "*" && allKeys.length) { // page vide : la remplir d'ici
+    const note = emptyNote("Cette page est vide."), b = el("button", "act primary", "Ajouter des touches et des widgets");
+    b.addEventListener("click", () => { haptic(); if (!editing) setEditing(true); $("#editAdd").click(); });
+    note.append(b); grid.append(note); return;
+  }
   if (!items.length) { grid.append(emptyNote(allKeys.length ? "Aucune touche sur cette page." : "Aucun raccourci accessible. Sur le PC, activer « Accessible depuis le téléphone » dans un raccourci.")); return; }
   for (const id of items) {
     let cell;
@@ -1473,6 +1500,10 @@ function drawKeys(dir) {
       const scr = ((page && page.opts && page.opts[id]) || {}).scr;
       if (scr && SCREEN_COLORS.includes(scr) && cell.classList.contains("lcd")) cell.dataset.scr = scr;
       setCellSize(cell, (page && page.sizes && page.sizes[id]) || "w");
+      if (!editing && window.WidgetBig) {
+        const wk = id.slice(2), wo = (page && page.opts && page.opts[id]) || {}, node = cell;
+        WidgetBig.attach(node, () => ({ kind: wk === "game" ? "perf" : wk, title: WIDGETS[wk] || "", opts: wo, timer: node._timer, host: bigHost }), () => !editing && !longPressed);
+      }
     } else {
       const sc = byId.get(id);
       const ks = (page && page.sizes && page.sizes[id]) || "s";
@@ -1629,7 +1660,7 @@ async function newPhonePage() {
   if (!n || !n.trim()) return;
   try {
     const r = await (await call("POST", "/api/pages", JSON.stringify({ name: n.trim() }), "application/json")).json();
-    store(pageKey(), r.id);
+    store(pageKey(), r.id); madePage = true;
     await loadShortcuts();
     setEditing(true);
   } catch (e) { toast(e.message, true); }
@@ -1669,6 +1700,10 @@ if (window.MascotRoam) {
     courier: () => null,
     toast: () => $("#toast"),
     music: () => (shown("keys") ? document.querySelector("#grid .wmedia.music") : null),
+    tempo: async () => { // écoute de la sortie audio du PC, seulement pendant qu'il danse
+      const r0 = performance.now();
+      try { const a = await wcall("GET", "/api/audio/live"), r1 = performance.now(); Mascot.tempo(a.bpm ? { bpm: a.bpm, at: r1 - a.beatAgo - (r1 - r0) / 2 } : null); } catch (_) {}
+    },
     live: () => (shown("keys") ? document.querySelector('#grid [data-mascot="live"].on') : null),
     cell: (el) => el.closest("#grid > *") || el,
     // Une fois sur deux (6 s) : assez pour courir avec les raccourcis du PC.
@@ -2011,7 +2046,7 @@ function removeFromPage(id) {
   saveLayout(page.items.filter((x) => x !== id), id.startsWith("w:") ? "Widget retiré de la page." : "Touche retirée de la page (le raccourci reste sur le PC).");
 }
 
-let deviceSent = "";
+let deviceSent = "", retryT = 0, madePage = false;
 async function loadShortcuts() {
   const grid = $("#grid");
   refreshPowerBar();
@@ -2020,14 +2055,14 @@ async function loadShortcuts() {
     call("POST", "/api/device", JSON.stringify({ id: DEVICE, name: DEVICE_NAME, kind: IS_TABLET ? "tablet" : "phone" }), "application/json").then((r) => r.text()).catch(() => { deviceSent = ""; });
   }
   try {
-    const f = await (await call("GET", "/api/features")).json();
+    const f = await wcall("GET", "/api/features");
     pcWidgets = f.widgets !== false;
     pluginWidgetList = f.pluginWidgets || [];
   } catch (_) {}
   try {
-    const list = await (await call("GET", "/api/shortcuts")).json();
+    const list = await wcall("GET", "/api/shortcuts");
     let pg = [];
-    try { pg = await (await call("GET", "/api/pages")).json(); } catch (_) {}
+    try { pg = await wcall("GET", "/api/pages"); } catch (_) {}
     $("#dot").classList.add("on");
     allKeys = list;
     hasToggles = list.some((sc) => sc.toggle);
@@ -2035,13 +2070,19 @@ async function loadShortcuts() {
     pages = pg.filter((p) => p.items.length || p.where === "phone");
     const inPages = new Set(pages.flatMap((p) => p.items));
     if (pages.length && list.some((k) => !inPages.has(k.id))) pages.push({ id: "*", name: "Tous", items: list.map((k) => k.id) });
-    const want = store(pageKey());
-    pageIdx = Math.max(0, pages.findIndex((p) => p.id === want));
+    // La dernière page ouverte ; si elle est vide, la première qui a du contenu.
+    const want = store(pageKey()), full = pages.findIndex((p) => p.items.length);
+    pageIdx = pages.findIndex((p) => p.id === want);
+    if (pageIdx < 0 || (!pages[pageIdx].items.length && !editing && !madePage)) pageIdx = Math.max(0, full);
+    madePage = false;
+    clearTimeout(retryT);
     drawPageBar();
     drawKeys();
   } catch (e) {
     $("#dot").classList.remove("on");
     grid.replaceChildren(emptyNote("PC injoignable. Vérifier que le téléphone est sur le même Wi-Fi et que Declic tourne sur le PC (il est peut-être éteint ou en veille)."));
+    // Le PC revient (redémarrage, Wi-Fi) : la page aussi, sans rien toucher.
+    clearTimeout(retryT); retryT = setTimeout(() => { if (!document.hidden) loadShortcuts(); }, 6000);
   }
 }
 
@@ -2083,7 +2124,7 @@ const LCD_WIDGETS = new Set([...DISPLAY_WIDGETS, "volume", "mixer", "obs", "clip
 // Tout est écran, comme sur le PC, sauf les applis récentes (leurs vraies icônes).
 const isLcdWidget = (kind) => LCD_WIDGETS.has(kind) || kind.startsWith("p.");
 let pcWidgets = true; // fonction « Widgets » activée sur le PC
-let wBusy = false, appsSig = "", appsTick = 0;
+let appsSig = "", appsTick = 0;
 
 // Un widget de page : lecture en cours ou performances du PC.
 // Widgets « simples » : une carte, et une fonction de mise à jour (_tick).
@@ -2092,7 +2133,7 @@ function wcard(cls, title) {
   if (title) w.append(el("div", "wt", title));
   return w;
 }
-const wcall = async (method, path, body) => (await call(method, path, body === undefined ? undefined : JSON.stringify(body), body === undefined ? undefined : "application/json")).json();
+const wcall = async (method, path, body) => (await call(method, path, body === undefined ? undefined : JSON.stringify(body), body === undefined ? undefined : "application/json", method === "GET" ? 8000 : 0)).json();
 const rate = (b) => (b < 0 ? "–" : b >= 1e6 ? (b / 1e6).toFixed(b >= 1e7 ? 0 : 1).replace(".", ",") + " Mo/s" : Math.round(b / 1e3) + " ko/s");
 const wEmoji = (c) => (c === 0 ? "☀️" : c <= 2 ? "⛅" : c === 3 ? "☁️" : c <= 48 ? "🌫️" : c <= 67 || (c >= 80 && c <= 82) ? "🌧️" : c <= 77 || c === 85 || c === 86 ? "❄️" : "⛈️");
 
@@ -2337,6 +2378,11 @@ function makeSimpleWidget(kind, opts) {
     for (const m of [1, 5, 10, 25]) { const c = el("button", "wchip", m + " min"); c.addEventListener("click", (e) => { if (editing) return; e.stopPropagation(); end = 0; clearInterval(iv); total = left = m * 60; paint(); }); chips.append(c); }
     w.append(disp, row, chips);
     paint();
+    w._timer = {
+      get: () => ({ end, left, total }), toggle: () => go.click(), reset: () => rs.click(),
+      set: (s) => { end = 0; clearInterval(iv); total = left = s; paint(); },
+      add: (s) => { if (end) end += s * 1000; else left = Math.max(0, left) + s; total = Math.max(total, end ? (end - Date.now()) / 1000 : left); paint(); },
+    };
     return w;
   }
   if (kind === "weather") {
@@ -2576,76 +2622,73 @@ function gauge(k, v, sub, color) {
 }
 
 async function refreshWidgets() {
-  if (wBusy || document.hidden || document.querySelector('section.tab[data-tab="keys"]').hidden) return;
+  if (document.hidden || document.querySelector('section.tab[data-tab="keys"]').hidden) return;
   const mediaEl = document.querySelector("#grid .wmedia"), perfEl = document.querySelector("#grid .wperf"), appsEl = document.querySelector("#grid .wapps");
   const simple = [...document.querySelectorAll("#grid .wsimple")].filter((x) => x._tick);
   if (!mediaEl && !perfEl && !appsEl && !simple.length) return;
-  wBusy = true;
-  try {
-    await Promise.all(simple.map((x) => x._tick().catch(() => {})));
-    if (mediaEl) {
-      try {
-        const m = await (await call("GET", "/api/media")).json();
-        const [t, a] = mediaEl.querySelectorAll(".meta > *");
-        t.textContent = m.title || (m.error ? "Rien en lecture" : "Lecture en cours");
-        a.textContent = m.artist || (m.error ? "Les touches marchent quand même." : "");
-        const main = mediaEl.querySelector(".main");
-        main.replaceChildren(svgIcon(m.playing ? "i-pause" : "i-play", "i"));
-        mediaEl.classList.toggle("playing", !!m.playing);
-        mediaEl.classList.toggle("music", !!(m.playing && m.music));
-        mediaEl.dataset.track = m.title || "";
-        mediaStuck(mediaEl, !!m.stuck);
-        mediaEl._pos = { pos: m.positionMs || 0, dur: m.durationMs || 0, playing: !!m.playing, at: performance.now() };
-        mediaEl.classList.toggle("guess", !!m.guess);
-        paintMediaProg(mediaEl);
-        if ((m.art || "") !== (mediaEl.dataset.art || "")) {
-          mediaEl.dataset.art = m.art || "";
-          const artEl = mediaEl.querySelector(".art");
-          if (mediaEl._artURL) { URL.revokeObjectURL(mediaEl._artURL); mediaEl._artURL = ""; }
-          if (m.art) { try { mediaEl._artURL = URL.createObjectURL(await (await call("GET", "/api/media/art?v=" + m.art)).blob()); } catch (_) {} }
-          artEl.style.backgroundImage = mediaEl._artURL ? `url(${mediaEl._artURL})` : "";
-          artEl.classList.toggle("has", !!mediaEl._artURL);
-          mediaEl.style.setProperty("--art", mediaEl._artURL ? `url(${mediaEl._artURL})` : "none");
-          mediaEl.classList.toggle("has-art", !!mediaEl._artURL);
-        }
-      } catch (_) {}
-    }
-    if (appsEl && (appsTick++ % 4 === 0 || !appsSig)) {
-      try {
-        const list = await (await call("GET", "/api/recent-apps")).json();
-        const sig = list.map((a) => a.id).join("|") || "-";
-        if (sig !== appsSig) {
-          appsSig = sig;
-          const keep = [...appsEl.querySelectorAll(":scope > .rm, :scope > .rs")];
-          appsEl.replaceChildren(...keep, ...(list.length ? list.slice(0, 8).map((a) => {
-            const b = el("button", "wapp");
-            const img = el("img"); img.alt = ""; img.src = apiURL(`/api/recent-apps/icon?id=${encodeURIComponent(a.id)}&s=${Math.ceil(44 * (devicePixelRatio || 1))}&t=${CUR.token}`);
-            img.onerror = () => img.replaceWith(svgIcon("g-bolt", "i"));
-            b.append(img, el("span", "", a.title));
-            b.addEventListener("click", async (e) => {
-              if (editing) return;
-              e.stopPropagation(); haptic();
-              try { await call("POST", "/api/recent-apps/open", JSON.stringify({ id: a.id }), "application/json"); toast("Ouvert sur le PC : " + a.title); } catch (err) { toast(err.message, true); }
-            });
-            return b;
-          }) : [el("p", "muted", "Les applis ouvertes depuis la recherche du PC apparaîtront ici.")]));
-        }
-      } catch (_) {}
-    }
-    if (perfEl) {
-      try {
-        const p = await (await call("GET", "/api/perf")).json();
-        const fr = !/^en/.test(document.documentElement.lang || "fr");
-        const num = (x) => (x >= 20 ? String(Math.round(x)) : fr ? x.toFixed(1).replace(".", ",") : x.toFixed(1));
-        const gb = (x) => num(x) + (fr ? " Go" : " GB");
-        gauge("cpu", p.cpu);
-        gauge("gpu", p.gpu, p.gpu < 0 ? "indisponible" : "");
-        gauge("ram", p.ram, p.ramTotal ? num(p.ramUsed) + "/" + gb(p.ramTotal) : "");
-        const used = p.diskTotal ? Math.round(100 - (p.diskFree * 100) / p.diskTotal) : -1;
-        gauge("disk", used, p.diskTotal ? gb(p.diskFree) + " libres" : "", "disk");
-      } catch (_) {}
-    }
-  } finally { wBusy = false; }
+  // Chacun de son côté : un widget qui attend sa réponse ne retient pas les autres.
+  const each = (w, fn) => { if (!w || w._ticking) return; w._ticking = true; Promise.resolve().then(fn).catch(() => {}).then(() => { w._ticking = false; }); };
+  simple.forEach((x) => each(x, x._tick));
+  each(mediaEl, () => refreshMedia(mediaEl));
+  each(appsEl, () => refreshApps(appsEl));
+  each(perfEl, refreshPerf);
+}
+async function refreshMedia(mediaEl) {
+  const m = await wcall("GET", "/api/media");
+  const [t, a] = mediaEl.querySelectorAll(".meta > *");
+  t.textContent = m.title || (m.error ? "Rien en lecture" : "Lecture en cours");
+  a.textContent = m.artist || (m.error ? "Les touches marchent quand même." : "");
+  const main = mediaEl.querySelector(".main");
+  main.replaceChildren(svgIcon(m.playing ? "i-pause" : "i-play", "i"));
+  mediaEl.classList.toggle("playing", !!m.playing);
+  mediaEl.classList.toggle("music", !!(m.playing && m.music));
+  mediaEl.dataset.track = m.title || "";
+  mediaStuck(mediaEl, !!m.stuck);
+  mediaEl._pos = { pos: m.positionMs || 0, dur: m.durationMs || 0, playing: !!m.playing, at: performance.now() };
+  mediaEl.classList.toggle("guess", !!m.guess);
+  paintMediaProg(mediaEl);
+  if ((m.art || "") !== (mediaEl.dataset.art || "")) {
+    mediaEl.dataset.art = m.art || "";
+    const artEl = mediaEl.querySelector(".art");
+    if (mediaEl._artURL) { URL.revokeObjectURL(mediaEl._artURL); mediaEl._artURL = ""; }
+    if (m.art) { try { mediaEl._artURL = URL.createObjectURL(await (await call("GET", "/api/media/art?v=" + m.art)).blob()); } catch (_) {} }
+    artEl.style.backgroundImage = mediaEl._artURL ? `url(${mediaEl._artURL})` : "";
+    artEl.classList.toggle("has", !!mediaEl._artURL);
+    mediaEl.style.setProperty("--art", mediaEl._artURL ? `url(${mediaEl._artURL})` : "none");
+    mediaEl.classList.toggle("has-art", !!mediaEl._artURL);
+  }
+}
+async function refreshApps(appsEl) {
+  if (appsTick++ % 4 !== 0 && appsSig) return;
+  const list = await wcall("GET", "/api/recent-apps");
+  const sig = list.map((a) => a.id).join("|") || "-";
+  if (sig !== appsSig) {
+    appsSig = sig;
+    const keep = [...appsEl.querySelectorAll(":scope > .rm, :scope > .rs")];
+    appsEl.replaceChildren(...keep, ...(list.length ? list.slice(0, 8).map((a) => {
+      const b = el("button", "wapp");
+      const img = el("img"); img.alt = ""; img.src = apiURL(`/api/recent-apps/icon?id=${encodeURIComponent(a.id)}&s=${Math.ceil(44 * (devicePixelRatio || 1))}&t=${CUR.token}`);
+      img.onerror = () => img.replaceWith(svgIcon("g-bolt", "i"));
+      b.append(img, el("span", "", a.title));
+      b.addEventListener("click", async (e) => {
+        if (editing) return;
+        e.stopPropagation(); haptic();
+        try { await call("POST", "/api/recent-apps/open", JSON.stringify({ id: a.id }), "application/json"); toast("Ouvert sur le PC : " + a.title); } catch (err) { toast(err.message, true); }
+      });
+      return b;
+    }) : [el("p", "muted", "Les applis ouvertes depuis la recherche du PC apparaîtront ici.")]));
+  }
+}
+async function refreshPerf() {
+  const p = await wcall("GET", "/api/perf");
+  const fr = !/^en/.test(document.documentElement.lang || "fr");
+  const num = (x) => (x >= 20 ? String(Math.round(x)) : fr ? x.toFixed(1).replace(".", ",") : x.toFixed(1));
+  const gb = (x) => num(x) + (fr ? " Go" : " GB");
+  gauge("cpu", p.cpu);
+  gauge("gpu", p.gpu, p.gpu < 0 ? "indisponible" : "");
+  gauge("ram", p.ram, p.ramTotal ? num(p.ramUsed) + "/" + gb(p.ramTotal) : "");
+  const used = p.diskTotal ? Math.round(100 - (p.diskFree * 100) / p.diskTotal) : -1;
+  gauge("disk", used, p.diskTotal ? gb(p.diskFree) + " libres" : "", "disk");
 }
 setInterval(refreshWidgets, 2500);
 
@@ -3453,9 +3496,94 @@ const pad = (() => {
   }
   const pts = new Map();
   let moved = 0, started = 0, most = 0, lastTap = 0, dragging = false, keep = 0;
+  // -- dessin : la page est une feuille aux proportions de l'écran (ou de la
+  // fenêtre) du PC, chaque point y garde sa place, sa pression et son inclinaison.
+  const sheet = $("#padSheet"), ink = $("#padInk"), draw = { on: false, zone: store("declic.padZone") || "screen", w: 16, h: 9, pts: [], busy: false, id: null, pen: false, timer: 0, last: null };
+  const fit = () => {
+    const w = area.clientWidth - 16, h = area.clientHeight - 16, k = Math.min(w / draw.w, h / draw.h);
+    if (!(k > 0)) return;
+    const W = Math.floor(draw.w * k), H = Math.floor(draw.h * k), d = Math.min(2, devicePixelRatio || 1);
+    if (sheet.clientWidth === W && sheet.clientHeight === H && ink.width === Math.round(W * d)) return;
+    sheet.style.width = W + "px"; sheet.style.height = H + "px"; ink.width = Math.round(W * d); ink.height = Math.round(H * d);
+  };
+  const target = async () => {
+    if (!draw.on || box.hidden || document.hidden || draw.id !== null) return;
+    try {
+      const a = await (await call("GET", "/api/pen?zone=" + draw.zone)).json();
+      if (draw.id !== null) return;
+      if (a.w > 0 && a.h > 0 && (a.w !== draw.w || a.h !== draw.h)) { draw.w = a.w; draw.h = a.h; }
+      const b = document.querySelector('#padZone [data-z="window"]'); b.title = draw.zone === "window" ? a.name || "" : "";
+      fit();
+    } catch (_) {}
+  };
+  async function sendPen() {
+    if (draw.busy) return;
+    draw.busy = true;
+    try { while (draw.pts.length) await call("POST", "/api/pen", JSON.stringify({ zone: draw.zone, pts: draw.pts.splice(0, 200) }), "application/json"); }
+    catch (e) { draw.pts = []; toast(e.message, true); }
+    draw.busy = false;
+  }
+  const penEvent = (e, state) => {
+    const r = sheet.getBoundingClientRect();
+    let list = state === 1 && e.type === "pointermove" && e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    if (!list.length) list = [e];
+    const g = ink.getContext("2d"), dark = matchMedia("(prefers-color-scheme: dark)").matches;
+    for (const q of list) {
+      const x = Math.max(0, Math.min(1, (q.clientX - r.left) / r.width)), y = Math.max(0, Math.min(1, (q.clientY - r.top) / r.height));
+      const p = q.pointerType === "pen" ? q.pressure || 0.02 : 0.5, rub = (q.buttons & 32) ? 1 : 0;
+      draw.pts.push([+x.toFixed(5), +y.toFixed(5), +p.toFixed(3), q.tiltX || 0, q.tiltY || 0, state, rub]);
+      if (state === 1) {
+        const a = draw.last || [x, y];
+        g.strokeStyle = dark ? "#fff" : "#111"; g.lineCap = "round"; g.lineWidth = Math.max(1, p * 5) * (ink.width / Math.max(1, r.width));
+        g.beginPath(); g.moveTo(a[0] * ink.width, a[1] * ink.height); g.lineTo(x * ink.width + 0.01, y * ink.height); g.stroke();
+        draw.last = [x, y];
+      }
+    }
+    if (draw.pts.length > 4000) draw.pts.splice(0, draw.pts.length - 4000);
+    sendPen();
+  };
+  const stopPen = () => { if (draw.id === null && !draw.near) return; draw.id = null; draw.near = false; draw.last = null; clearInterval(draw.keep); draw.pts.push([0, 0, 0, 0, 0, 2, 0]); sendPen(); };
+  const drawDown = (e) => {
+    if (e.pointerType === "pen") { if (!draw.pen && draw.id !== null) stopPen(); draw.pen = true; }
+    else if (draw.pen) return; // le stylet dessine : la paume et les doigts ne comptent pas
+    if (draw.id !== null) return;
+    draw.id = e.pointerId; draw.near = true; draw.last = null; $("#padHint").hidden = true;
+    penEvent(e, 1);
+    let same = [e.clientX, e.clientY, e]; draw.held = (n) => { same = [0, 0, n]; };
+    clearInterval(draw.keep); draw.keep = setInterval(() => { if (draw.pts.length === 0) penEvent(same[2], 1); }, 1500); // posé sans bouger
+  };
+  const drawMove = (e) => {
+    if (e.pointerId === draw.id) { draw.held(e); penEvent(e, 1); }
+    else if (e.pointerType === "pen" && draw.id === null && !e.buttons) { draw.near = true; penEvent(e, 0); } // le stylet survole la tablette
+  };
+  const drawUp = (e) => {
+    if (e.pointerId !== draw.id) return;
+    draw.id = null; draw.last = null; clearInterval(draw.keep);
+    if (e.type === "pointerup" && e.pointerType === "pen") penEvent(e, 0); else { draw.near = true; stopPen(); }
+  };
+  const setMode = (on) => {
+    stopPen(); draw.on = on; store("declic.padDraw", on ? "1" : "0"); box.classList.toggle("drawing", on);
+    document.querySelectorAll("#padMode button").forEach((b) => b.setAttribute("aria-checked", String((b.dataset.m === "draw") === on)));
+    clearInterval(draw.timer);
+    if (on) { fit(); target(); draw.timer = setInterval(target, 2000); }
+  };
+  const setZone = (z) => { draw.zone = z; store("declic.padZone", z); document.querySelectorAll("#padZone button").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.z === z))); target(); };
+  document.querySelectorAll("#padMode button").forEach((b) => b.addEventListener("click", () => { haptic(); setMode(b.dataset.m === "draw"); }));
+  document.querySelectorAll("#padZone button").forEach((b) => b.addEventListener("click", () => { haptic(); setZone(b.dataset.z); }));
+  const wipe = () => ink.getContext("2d").clearRect(0, 0, ink.width, ink.height);
+  $("#padWipe").addEventListener("click", () => { haptic(); wipe(); });
+  $("#padUndo").addEventListener("click", () => { haptic(); op({ key: "ctrl+z" }); });
+  addEventListener("resize", () => draw.on && !box.hidden && fit());
+  area.addEventListener("pointerleave", (e) => { if (draw.on && e.pointerType === "pen" && draw.id === null) stopPen(); });
+  // Safari : pas de loupe ni de sélection sous le stylet.
+  area.addEventListener("touchstart", (e) => { if (draw.on) e.preventDefault(); }, { passive: false });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) stopPen(); });
+
   area.addEventListener("pointerdown", (e) => {
     e.preventDefault();
     try { area.setPointerCapture(e.pointerId); } catch (_) {}
+    if (!draw.on && e.pointerType === "pen" && !store("declic.padDraw")) { setMode(true); toast(t("Stylet reconnu : mode Dessin.")); }
+    if (draw.on) { drawDown(e); return; }
     if (!pts.size) { moved = 0; most = 0; started = Date.now(); }
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     most = Math.max(most, pts.size);
@@ -3466,6 +3594,7 @@ const pad = (() => {
     }
   });
   area.addEventListener("pointermove", (e) => {
+    if (draw.on) { drawMove(e); return; }
     const p = pts.get(e.pointerId);
     if (!p) return;
     const dx = e.clientX - p.x, dy = e.clientY - p.y;
@@ -3477,6 +3606,7 @@ const pad = (() => {
     flush();
   });
   const up = (e) => {
+    if (draw.on) { drawUp(e); return; }
     if (!pts.delete(e.pointerId) || pts.size) return;
     if (dragging) {
       dragging = false; clearInterval(keep); area.classList.remove("drag"); op({ op: "up" });
@@ -3499,7 +3629,7 @@ const pad = (() => {
     $("#padKeys").append(b);
   }
   $("#padType").addEventListener("submit", (e) => { e.preventDefault(); const i = $("#padText"); if (i.value) op({ text: i.value }); i.value = ""; });
-  const close = () => { box.hidden = true; clearInterval(keep); if (dragging) { dragging = false; op({ op: "up" }); } pts.clear(); area.classList.remove("drag"); $("#padTile").focus(); };
+  const close = () => { stopPen(); clearInterval(draw.timer); box.hidden = true; clearInterval(keep); if (dragging) { dragging = false; op({ op: "up" }); } pts.clear(); area.classList.remove("drag"); $("#padTile").focus(); };
   $("#padClose").addEventListener("click", close);
   box.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
   let allowed = null;
@@ -3508,13 +3638,15 @@ const pad = (() => {
     if (allowed !== true) await loadSetup(); // peut-être autorisé à l'instant sur le PC
     if (allowed !== true) { toast("À autoriser d'abord sur le PC : Declic › Téléphone › Pavé tactile.", true); return; }
     box.hidden = false; $("#padClose").focus();
+    setZone(draw.zone); draw.pen = false;
+    if (store("declic.padDraw") === "1") setMode(true); else { box.classList.remove("drawing"); document.querySelectorAll("#padMode button").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.m === "mouse"))); }
   };
   $("#padTile").addEventListener("click", open);
   $("#padBtn").addEventListener("click", open);
   return { show(on) {
     allowed = on;
     $("#padBtn").hidden = !on;
-    $("#padSub").textContent = on ? "La souris et le clavier du PC, du bout du doigt." : "À autoriser sur le PC : page Téléphone › Pavé tactile.";
+    $("#padSub").textContent = on ? "La souris et le clavier du PC, et le stylet pour dessiner." : "À autoriser sur le PC : page Téléphone › Pavé tactile.";
     if (!on) box.hidden = true;
   } };
 })();

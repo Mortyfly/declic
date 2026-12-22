@@ -159,7 +159,20 @@ func (p *hidPort) reader(h windows.Handle, size int) {
 		var n uint32
 		err := windows.ReadFile(h, buf, &n, &ov)
 		if err == windows.ERROR_IO_PENDING {
-			err = windows.GetOverlappedResult(h, &ov, &n, true)
+			// Attente par petits pas : une lecture relancée juste après
+			// l'annulation de Close ne serait jamais annulée, et Close
+			// attendrait pour toujours (souris qui envoie sans arrêt).
+			for {
+				if e, _ := windows.WaitForSingleObject(ev, 200); e == windows.WAIT_OBJECT_0 {
+					err = windows.GetOverlappedResult(h, &ov, &n, false)
+					break
+				}
+				select {
+				case <-p.stop:
+					windows.CancelIoEx(h, &ov)
+				default:
+				}
+			}
 		}
 		select {
 		case <-p.stop:
@@ -200,6 +213,7 @@ func (p *hidPort) Write(report []byte) error {
 	if err == windows.ERROR_IO_PENDING {
 		if e, _ := windows.WaitForSingleObject(ev, 1000); e != windows.WAIT_OBJECT_0 {
 			windows.CancelIoEx(h, &ov)
+			_ = windows.GetOverlappedResult(h, &ov, &n, true) // le tampon reste à Windows jusque-là
 			return errors.New("écriture HID trop longue")
 		}
 		err = windows.GetOverlappedResult(h, &ov, &n, false)

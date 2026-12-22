@@ -24,24 +24,14 @@
     return b;
   }
   const setPose = (b, p) => { if (!b) return; b._base = p || null; M.pose(b, p || null); };
-  // Nouveaux gestes du site : salto arrière et demi-tour.
-  const flip = (b) => M.run(b, async () => {
-    const p = b.dataset.pose; M.pose(b, null);
-    await M.act.limbs(b, true); b.classList.add("m-air"); b.classList.add("m-flip");
-    await sleep(900); b.classList.remove("m-flip", "m-air");
-    b.classList.add("m-land"); await sleep(240); b.classList.remove("m-land");
-    await M.act.limbs(b, false); if (p) M.pose(b, p);
-  });
-  const spin = (b) => M.run(b, async () => { b.classList.add("m-spin"); await sleep(800); b.classList.remove("m-spin"); await M.act.moves.wink(b); });
+  const flip = (b) => gesture(b, "flip");
   // Une réaction différente à chaque clic ; trop de clics d'affilée : la tête tourne.
   function poke(b) {
     const now = performance.now();
     pokes = now - pokeT < 900 ? pokes + 1 : 1; pokeT = now;
     if (pokes >= 5) { pokes = 0; return gesture(b, "dizzy"); }
-    const list = ["hop", "wink", "wave", "happy", "flip", "spin", "dance", "stomp", "up", "stretch"];
+    const list = ["hop", "wink", "wave", "happy", "flip", "spin", "dance", "stomp", "stretch", "tada", "love", "laugh", "cheer", "salute"];
     const m = list[Math.floor(Math.random() * list.length)];
-    if (m === "flip") return flip(b);
-    if (m === "spin") return spin(b);
     return gesture(b, m);
   }
   // Un geste par-dessus une pose : la pose revient ensuite.
@@ -221,6 +211,44 @@
     vid.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
     setTimeout(playVideo, reduce ? 0 : 900);
   }));
+
+  // ------------------------------------------- musique : Clic danse au tempo choisi
+  const mus = $(".mus");
+  if (mus) {
+    const mc = clic($(".mus-clic"), innerWidth < 640 ? 44 : 56);
+    const out = $(".mus-tempo output"), bars = $$(".mus-wave i"), cover = $(".mus-cover");
+    const H = bars.map((_, i) => 0.25 + 0.75 * Math.abs(Math.sin(i * 1.7) * Math.cos(i * 0.61)));
+    let bpm = 124, at = performance.now(), dance = 0, seen = false, taps = [], shown = -1, sync = 0;
+    const show = () => { out.textContent = bpm; };
+    const dances = (M && M.dances) || ["groove"];
+    const pose = () => mc && setPose(mc, reduce ? null : "d-" + dances[dance % dances.length]);
+    $("[data-dance]").addEventListener("click", () => { dance++; pose(); });
+    $("[data-tap]").addEventListener("click", () => {
+      const now = performance.now();
+      if (taps.length && now - taps[taps.length - 1] > 1500) taps = [];
+      taps.push(now);
+      if (taps.length > 8) taps.shift();
+      at = now;
+      if (taps.length > 2) { bpm = Math.max(70, Math.min(175, Math.round(60000 * (taps.length - 1) / (now - taps[0])))); show(); }
+    });
+    const tick = (now) => {
+      if (!seen) return;
+      const pos = Math.max(0, (now - at) * bpm / 60000), ph = pos % 1, kick = Math.pow(1 - ph, 3);
+      if (mc && M.beat && now - sync > 150) { sync = now; M.tempo({ bpm, at }); M.beat(mc); }
+      cover.style.scale = 1 + kick * 0.025;
+      const head = Math.floor(pos * 1.5) % bars.length;
+      if (head !== shown) { shown = head; bars.forEach((b, i) => b.classList.toggle("on", i <= head)); }
+      bars.forEach((b, i) => { const near = Math.max(0, 1 - Math.abs(i - head) / 7); b.style.scale = "1 " + (H[i] * (0.55 + near * kick * 0.6)).toFixed(3); });
+      requestAnimationFrame(tick);
+    };
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting === seen) return;
+      seen = e.isIntersecting;
+      if (mc) { if (seen) pose(); else setPose(mc, null); }
+      if (seen && !reduce) requestAnimationFrame(tick);
+    }, { threshold: 0.2 }).observe(mus);
+    if (reduce) bars.forEach((b, i) => { b.style.scale = "1 " + H[i]; });
+  }
 
   // ------------------------------------------- installer : Clic grimpe la ligne
   const steps = $(".steps"), climbWrap = $(".steps .climber");

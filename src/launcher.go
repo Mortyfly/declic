@@ -91,6 +91,10 @@ func NewLauncher(app *App) *Launcher {
 // (Get-StartApps) : rien n'est lancé en arrière-plan juste après le démarrage.
 var launcherOpened atomic.Bool
 
+// launcherUsed : dernière ouverture ou recherche (ms). Sans elle, les fichiers
+// ne sont pas relus en arrière-plan : la prochaine ouverture s'en charge.
+var launcherUsed atomic.Int64
+
 var startTime = time.Now()
 
 // Start : premiers index en arrière-plan, puis rafraîchis régulièrement.
@@ -105,7 +109,7 @@ func (l *Launcher) Start() {
 	go func() {
 		time.Sleep(12 * time.Second)
 		for {
-			if l.filesOn() {
+			if l.filesOn() && (l.files.Stale(24*time.Hour) || time.Since(time.UnixMilli(launcherUsed.Load())) < time.Hour) {
 				l.reindex()
 			}
 			time.Sleep(20 * time.Minute)
@@ -158,6 +162,7 @@ func (l *Launcher) refreshApps() {
 // Opened : le lanceur vient de s'ouvrir ; on rafraîchit ce qui a vieilli.
 func (l *Launcher) Opened() {
 	l.noteContext()
+	launcherUsed.Store(time.Now().UnixMilli())
 	first := !launcherOpened.Swap(true) // première ouverture : ajouter les applis du Store
 	l.mu.Lock()
 	old := first || time.Since(l.appsAt) > 10*time.Minute
@@ -307,6 +312,9 @@ func (l *Launcher) Search(raw string) []*LItem {
 		go l.refreshApps()
 	}
 	lq := parseLauncherQuery(raw)
+	if lq.q != "" {
+		launcherUsed.Store(time.Now().UnixMilli())
+	}
 	var out []*LItem
 	if lq.q == "" && lq.only == "" {
 		return out
@@ -1364,6 +1372,19 @@ func launcherIcon(target string, size ...int) ([]byte, error) {
 	}
 	iconMu.Unlock()
 	return b, nil
+}
+
+// trimIcons (au repos) : les icônes les plus anciennes partent au-delà de cette taille.
+func trimIcons(limit int) {
+	iconMu.Lock()
+	defer iconMu.Unlock()
+	for iconBytes > limit && len(iconOrder) > 0 {
+		old := iconOrder[0]
+		iconOrder = iconOrder[1:]
+		iconBytes -= len(iconCache[old])
+		delete(iconCache, old)
+	}
+	iconOrder = append([]string{}, iconOrder...)
 }
 
 var iconFails sync.Map

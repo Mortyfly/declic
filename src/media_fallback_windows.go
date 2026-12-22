@@ -44,6 +44,7 @@ func sessionPeak(sav uintptr) float32 {
 var audioNotMedia = map[string]bool{
 	"discord": true, "discordptb": true, "discordcanary": true, "teams": true, "ms-teams": true,
 	"zoom": true, "skype": true, "slack": true, "telegram": true, "whatsapp": true, "signal": true,
+	"steelseriessonar": true, "steelseriesgg": true, "voicemeeter": true, "voicemeeterpro": true, "voicemeeter8": true, "voicemeeter8x64": true, "voicemeeter_x64": true, "voicemeeterpro_x64": true, "wavelink": true, "obs64": true,
 	"audiodg": true, "explorer": true, "shellexperiencehost": true, "systemsettings": true,
 }
 
@@ -105,10 +106,11 @@ const (
 	guessKeepFor    = 10 * time.Minute
 )
 
-func (p *winPlatform) mediaFromAudio() (MediaInfo, bool) {
+// mediaFromAudio : noWeb écarte les navigateurs (leur son est celui d'un réseau social).
+func (p *winPlatform) mediaFromAudio(noWeb bool) (MediaInfo, bool) {
 	mediaGuess.Lock()
 	defer mediaGuess.Unlock()
-	if time.Since(mediaGuess.at) < 1500*time.Millisecond {
+	if time.Since(mediaGuess.at) < 1500*time.Millisecond && !(noWeb && mediaGuess.ok && isBrowserApp(mediaGuess.info.App)) {
 		return mediaGuess.info, mediaGuess.ok
 	}
 	now := time.Now()
@@ -167,12 +169,18 @@ func (p *winPlatform) mediaFromAudio() (MediaInfo, bool) {
 	}
 	// Le titre de la fenêtre de l'appli (souvent celui du film ou de l'épisode).
 	for _, n := range active {
+		if noWeb && isBrowserApp(n) {
+			continue
+		}
 		for _, w := range p.Windows() {
 			if strings.ToLower(strings.TrimSuffix(w.Process, filepath.Ext(w.Process))) != n {
 				continue
 			}
 			app := strings.TrimSuffix(w.Process, filepath.Ext(w.Process))
 			title := strings.TrimSpace(w.Title)
+			if socialVideo(app, tabTitle(title), "") {
+				continue
+			}
 			playing := now.Sub(mediaGuess.heard[n]) < guessPlayingFor
 			if !mediaGuess.meter[n] {
 				playing = mediaGuess.live[n]
@@ -192,10 +200,6 @@ func (p *winPlatform) mediaFromAudio() (MediaInfo, bool) {
 	}
 	return MediaInfo{}, false
 }
-
-const ciderAPI = "http://127.0.0.1:10767/api/v1/playback/"
-
-var ciderHTTP = http.Client{Timeout: 400 * time.Millisecond}
 
 var ciderCache struct {
 	sync.Mutex

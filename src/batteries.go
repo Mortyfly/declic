@@ -210,23 +210,42 @@ var (
 	batteries   = newBatteryStore()
 	batteryMu   sync.Mutex
 	batteryLast time.Time
+	batteryRun  chan struct{} // lecture en cours (fermé à la fin)
+	batteryWait = 1500 * time.Millisecond
+	batteryRead = readBatteries
 )
 
-// batteriesNow lit le matériel si la dernière lecture date de plus de maxAge
-// (une lecture prend moins d'une seconde ; plusieurs pages ouvertes se
-// partagent la même).
+// batteriesNow lit le matériel si la dernière lecture date de plus de maxAge.
+// Une seule lecture à la fois, à part : un appareil qui ne répond pas ne fait
+// jamais attendre une page, qui reçoit alors les derniers niveaux connus.
 func batteriesNow(maxAge time.Duration) []batteryDevice {
 	batteryMu.Lock()
-	defer batteryMu.Unlock()
 	path := filepath.Join(dataDir(), "batteries.json")
 	if batteryLast.IsZero() {
 		batteries.load(path)
 	}
-	if batteryLast.IsZero() || time.Since(batteryLast) >= maxAge {
-		now := time.Now()
-		batteries.merge(readBatteries(), now, batteryLow)
-		batteryLast = now
-		batteries.save(path)
+	run := batteryRun
+	if run == nil && (batteryLast.IsZero() || time.Since(batteryLast) >= maxAge) {
+		run = make(chan struct{})
+		batteryRun, batteryLast = run, time.Now()
+		read := batteryRead
+		safeGo("batteries", func() {
+			defer func() {
+				batteryMu.Lock()
+				batteryRun = nil
+				batteryMu.Unlock()
+				close(run)
+			}()
+			batteries.merge(read(), time.Now(), batteryLow)
+			batteries.save(path)
+		})
+	}
+	batteryMu.Unlock()
+	if run != nil {
+		select {
+		case <-run:
+		case <-time.After(batteryWait):
+		}
 	}
 	return batteries.visible()
 }

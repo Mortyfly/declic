@@ -254,14 +254,15 @@
     o = o || {};
     const x0 = b._x, y0 = b._y, d = Math.hypot(x - x0, y - y0);
     const ms = o.ms || Math.max(380, Math.min(900, 300 + d * 1.6));
-    const peak = Math.min(y0, y) - (o.height || Math.max(b._cell * 7, Math.abs(x - x0) * 0.25));
+    const free = Math.min(y0, y) - (o.height || Math.max(b._cell * 7, Math.abs(x - x0) * 0.25));
+    const peak = b._minY ? Math.max(free, Math.min(y0, y, b._minY())) : free; // sans toucher le haut de l'écran
     if (Math.abs(x - x0) > 1) turn(b, "f");
     await limbs(b, true);
     // L'élan : il se ramasse, puis se détend.
     if (!o.quick) { on(b, "m-crouch"); await sleep(130); on(b, "m-crouch", false); }
     on(b, "m-air");
     // Grand saut : parfois un salto au passage.
-    const flip = o.flip || (ms > 520 && Math.random() < 0.22);
+    const flip = o.flip || (ms > 520 && peak === free && Math.random() < 0.22);
     if (flip) { b.style.setProperty("--m-fd", (x < x0 ? -360 : 360) + "deg"); b.style.setProperty("--m-ft", ms + "ms"); on(b, "m-salto"); }
     b.style.transition = "none";
     await new Promise((done) => {
@@ -499,9 +500,21 @@
     try { await fn(); } finally { b._busy = false; }
     return true;
   }
+  // Jusqu'où monte la tête (en hauteurs de corps) quand le geste saute ou lève
+  // les bras haut. Là où la place manque (b._room, au même format), un geste
+  // plus calme le remplace : il n'est jamais coupé par le haut de l'écran.
+  const REACH = { flip: 1.75, stomp: 1.48, hop: 1.42, happy: 1.42, cheer: 1.42, click: 1.42, up: 1.42, stretch: 1.42, catch: 1.42, idea: 1.34, startle: 1.34,
+    "d-pogo": 1.55, "d-groove": 1.33, phone: 1.65, rope: 1.7, zen: 1.56, tunes: 1.45, pad: 1.48, juggle: 1.5, flag: 1.48 };
+  const CALM = { flip: "spin", stomp: "nod", hop: "nod", happy: "laugh", cheer: "laugh", click: "nod", up: "nod", stretch: "yawn", catch: "nod", idea: "wink", startle: "shiver",
+    "d-pogo": "d-shuffle", "d-groove": "d-disco", phone: "read", rope: "yoyo", zen: "sit", pad: "yoyo", juggle: "yoyo", flag: "sit" };
+  function low(b, k) {
+    if (!REACH[k] || !b._room) return k;
+    return REACH[k] + 0.04 > b._room() ? CALM[k] || k : k;
+  }
   // Une étape de scène : "hop", "walk:60", "run:-80", "home", "climb:R:40", "hang", "wait:500".
   async function step(b, s) {
-    const [k, a, c] = String(s).split(":");
+    let [k, a, c] = String(s).split(":");
+    k = low(b, k);
     if (MOVES[k]) return MOVES[k](b);
     if (k === "walk" || k === "run") { await walkBy(b, Number(a) || 0, k === "run"); return rest(b); }
     if (GAITS[k]) { await gait(b, k, Number(a) || 0); return rest(b); }
@@ -520,6 +533,7 @@
   // Poses durables. Elles montrent les membres (sauf la sieste debout).
   function pose(b, p) {
     if (!b) return;
+    if (p) p = low(b, p);
     if (p) { b.dataset.pose = p; b.dataset.v = "f"; on(b, "m-on"); } else { delete b.dataset.pose; if (!b._busy) on(b, "m-on", false); }
     if (p === "nap" || p === "bed") mood(b, "sleep"); else if (b.dataset.mood === "sleep") mood(b, "idle");
   }
@@ -943,9 +957,9 @@
 .mascot[data-pose="d-shuffle"] .m-vf .m-leg.r { animation: mq-trot .275s ease-in-out infinite alternate-reverse; }
 .mascot[data-pose="d-shuffle"] .m-vf .m-arm.l { animation: mq-pump .275s ease-in-out infinite alternate; }
 .mascot[data-pose="d-shuffle"] .m-vf .m-arm.r { animation: mq-pumpr .275s ease-in-out infinite alternate; }
-.mascot[data-pose="d-floss"] .m-pull { animation: mq-flossb .367s ease-in-out infinite alternate; }
-.mascot[data-pose="d-floss"] .m-vf .m-arm.l { animation: mq-flossl .367s ease-in-out infinite alternate; }
-.mascot[data-pose="d-floss"] .m-vf .m-arm.r { animation: mq-flossr .367s ease-in-out infinite alternate; }
+.mascot[data-pose="d-floss"] .m-pull { animation: mq-flossb .55s ease-in-out infinite alternate; }
+.mascot[data-pose="d-floss"] .m-vf .m-arm.l { animation: mq-flossl .55s ease-in-out infinite alternate; }
+.mascot[data-pose="d-floss"] .m-vf .m-arm.r { animation: mq-flossr .55s ease-in-out infinite alternate; }
 .mascot[data-pose="d-top"] .m-lean { transform-box: view-box; transform-origin: 0 -7.5px; transform: rotate(180deg); transition: transform .35s cubic-bezier(.3, 1.3, .5, 1); }
 .mascot[data-pose="d-top"] .m-lift { transform: none; }
 .mascot[data-pose="d-top"] .m-pull { animation: mq-top .55s linear infinite; }
@@ -1088,7 +1102,38 @@
 @media (forced-colors: active) { .mascot .m-body, .mascot .m-hand { fill: CanvasText; } .mascot .m-eye { fill: Canvas; } .mascot .m-li { stroke: CanvasText; } }
 `;
 
+  // ------------------------------------------------------------ le tempo
+  // Les danses sont écrites sur un temps fixe (0,55 s ; 0,4 s pour « groove »).
+  // Quand le tempo de la musique est connu, leurs animations tournent à cette
+  // vitesse et retombent pile sur le temps : un petit écart se rattrape en
+  // douceur, un grand d'un coup (au début d'une danse).
+  let beatNow = null; // { bpm, at : un temps fort, en performance.now() }
+  function tempo(v) { beatNow = v && v.bpm > 40 ? { ...v, seen: performance.now() } : null; }
+  function beat(b) {
+    const p = b.dataset.pose || "";
+    if (!b.getAnimations || (p !== "tunes" && !p.startsWith("d-"))) return;
+    const base = p === "d-groove" ? 400 : 550, T = beatNow && performance.now() - beatNow.seen < 6000 ? beatNow : null;
+    if (!T && !b._rate) return;
+    let bpm = T ? T.bpm : 0;
+    while (bpm > 0 && bpm < 72) bpm *= 2;
+    while (bpm > 158) bpm /= 2;
+    const rate = T ? base / (60000 / bpm) : 1;
+    b._rate = T ? rate : 0;
+    const bar = base * 4, now = performance.now();
+    for (const a of b.getAnimations({ subtree: true })) {
+      const k = a.effect && a.effect.getComputedTiming && a.effect.getComputedTiming();
+      // Seulement les gestes de la danse (un multiple du temps), pas les clins d'œil.
+      if (!k || a.playState !== "running" || k.iterations !== Infinity || !k.duration || (bar + 2) % k.duration > 4) continue;
+      if (!T) { a.playbackRate = 1; continue; }
+      const want = (now - T.at) * rate, have = a.currentTime || 0;
+      let gap = (want - have) % base;
+      if (gap > base / 2) gap -= base; else if (gap < -base / 2) gap += base;
+      if (Math.abs(gap) > base * 0.16) { a.currentTime = Math.max(0, have + gap < 0 ? have + gap + base : have + gap); a.playbackRate = rate; }
+      else a.playbackRate = rate * (1 + Math.max(-0.18, Math.min(0.18, gap / 900)));
+    }
+  }
+
   // Mouvements de base, pour les balades (à appeler dans Mascot.run).
   const act = { peek, duck, scale, behind, floatTo, gait, turn, dust, on, frame, step, rest, limbs, moveTo, place, jumpTo, walkBy, climbBy, hangOn, hoist, drop, sleep, moves: MOVES };
-  window.Mascot = { dances: DANCES, create, play, walk, climb, hang, scene, mood, pose, wear, outfit, carry, look, size: setSize, run: guard, still, act };
+  window.Mascot = { dances: DANCES, tempo, beat, create, play, walk, climb, hang, scene, mood, pose, wear, outfit, carry, look, size: setSize, run: guard, still, act };
 })();

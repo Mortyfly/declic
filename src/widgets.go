@@ -67,7 +67,12 @@ func widgetRoutes2(api *http.ServeMux) {
 		n := plat.NetRates()
 		n.IP = localIPv4()
 		n.SSID = plat.WifiSSID()
-		writeJSON(w, 200, n)
+		netPast.add(n.Down, n.Up)
+		if r.URL.Query().Get("more") == "" {
+			writeJSON(w, 200, n)
+			return
+		}
+		writeJSON(w, 200, map[string]any{"now": n, "past": netPast.list()})
 	})
 	api.HandleFunc("GET /api/weather", func(w http.ResponseWriter, r *http.Request) {
 		wi, err := cachedWeather(r.URL.Query().Get("city"))
@@ -76,6 +81,14 @@ func widgetRoutes2(api *http.ServeMux) {
 			return
 		}
 		writeJSON(w, 200, wi)
+	})
+	api.HandleFunc("GET /api/weather/days", func(w http.ResponseWriter, r *http.Request) {
+		f, err := cachedForecast(r.URL.Query().Get("city"))
+		if err != nil {
+			writeErr(w, 400, err.Error())
+			return
+		}
+		writeJSON(w, 200, f)
 	})
 	api.HandleFunc("GET /api/vars", func(w http.ResponseWriter, r *http.Request) {
 		name := foldName(r.URL.Query().Get("name"))

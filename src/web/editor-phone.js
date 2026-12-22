@@ -469,10 +469,11 @@ async function openOnboarding() {
   if (!galleryData) {
     try { galleryData = await api("GET", "/api/templates"); } catch (_) { return; }
   }
-  const uses = new Set(["iphone", "files", "work"]);
   const choice = { autostart: true, sendTo: true, clipHistory: true, classic: false, winKey: false, abbrev: true };
-  let step = 0, waitTimer = null, seenSince = 0, phoneSeen = false, installed = 0, profile = "";
-  const steps = () => ["hello", "profile", "uses", ...(uses.has("iphone") ? ["phone"] : []), "prefs", "gestures", "done"];
+  let step = 0, waitTimer = null, seenSince = 0, phoneSeen = false, installed = 0, profile = "essential", detail = false;
+  const profOf = () => PROFILES.find((p) => p.key === profile);
+  const uses = new Set(profOf().uses), on = (mod) => !profOf().off.includes(mod);
+  const steps = () => ["hello", "profile", ...(uses.has("iphone") ? ["phone"] : []), "prefs", "done"];
   const stop = () => { if (waitTimer) clearInterval(waitTimer); waitTimer = null; };
 
   // La scène : une grande mascotte debout sur le bas de l'écran, presque hors
@@ -507,7 +508,10 @@ async function openOnboarding() {
     const brand = brandMascot;
     if (!staged() || !brand || Mascot.still()) { box.hidden = true; return; }
     Mascot.pose(star, null);
-    await starQ;
+    // Le geste en cours se termine s'il est court ; les suivants sautent.
+    starTok++;
+    await Promise.race([starQ, A.sleep(450)]);
+    star.getAnimations().forEach((x) => x.cancel());
     const a = star.getBoundingClientRect(), b = brand.getBoundingClientRect();
     const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.bottom - a.bottom, k = b.height / a.height;
     brand.style.visibility = "hidden";
@@ -533,7 +537,10 @@ async function openOnboarding() {
   const draw = () => {
     stop();
     const list = steps(), name = list[step];
-    const dots = h("div", { class: "ob-dots", "aria-hidden": "true" }, list.map((_, i) => h("span", { class: i === step ? "on" : "" })));
+    const dots = h("div", { class: "ob-dots", "aria-hidden": "true" });
+    const redot = () => dots.replaceChildren(...steps().map((_, i) => h("span", { class: i === step ? "on" : "" })));
+    redot();
+    let next = null;
     let body = [], nextLabel = "Continuer", onNext = async () => { step++; draw(); };
     if (name === "hello") {
       // La mascotte se présente à côté de ses touches : saut, coucou, clin d'œil.
@@ -543,27 +550,25 @@ async function openOnboarding() {
           h("div", { class: "ob-keys", "aria-hidden": "true" }, [["#007AFF", "search"], ["#34C759", "phone"], ["#FF9500", "download"], ["#AF52DE", "camera"]].map(([c, g]) => h("span", { class: "key", style: { "--c": c } }, glyphEl({ glyph: g, name: "" }))))),
         h("h1", {}, "Bienvenue dans Declic"),
         h("p", { class: "lead" }, "Des raccourcis qui font le travail : en un clic, une touche, un clic droit, ou tout seuls. Et le téléphone relié au PC."),
-        h("p", { class: "help" }, "Deux minutes pour tout mettre en place. Rien n'est envoyé sur Internet."),
+        h("p", { class: "help" }, "Une minute pour tout mettre en place. Rien n'est envoyé sur Internet."),
       ];
       nextLabel = "C'est parti";
     } else if (name === "profile") {
       body = [
         h("h1", {}, "Pour quoi faire ?"),
-        h("p", { class: "lead" }, "Declic sait faire beaucoup de choses. Garder seulement ce qui sert : le reste se rajoute à tout moment, dans Réglages › Fonctionnalités."),
+        h("p", { class: "lead" }, "Un choix pour commencer : les raccourcis qui vont avec s'installent, le reste se rajoute à tout moment dans Réglages › Fonctionnalités."),
         profileCards(profile, (p) => { profile = p.key; picked = p.key; uses.clear(); p.uses.forEach((u) => uses.add(u)); draw(); }),
-      ];
-    } else if (name === "uses") {
-      body = [
-        h("h1", {}, "Qu'est-ce qui servirait ?"),
-        h("p", { class: "lead" }, "Cocher ce qui est utile : Declic installe les raccourcis qui vont avec. Tout reste modifiable ensuite."),
-        h("div", { class: "ob-uses" }, USES.map((u) => {
-          const card = h("button", { class: "ob-use", "aria-pressed": String(uses.has(u.key)), onclick: () => {
-            uses.has(u.key) ? uses.delete(u.key) : uses.add(u.key);
-            card.setAttribute("aria-pressed", String(uses.has(u.key)));
-            if (staged()) playStar(uses.has(u.key) ? "nod" : "wink");
-          } }, h("span", { class: "ob-use-icon", style: "--c:" + u.color, "aria-hidden": "true" }, u.icon), h("strong", {}, u.title), h("span", {}, u.text), h("span", { class: "ob-check", "aria-hidden": "true" }, "\uE73E"));
-          return card;
-        })),
+        h("details", { class: "ob-more", open: detail || null, ontoggle: (e) => { detail = e.currentTarget.open; } },
+          h("summary", {}, "Choisir en détail ce qui s'installe"),
+          h("div", { class: "ob-chips" }, USES.map((u) => {
+            const card = h("button", { class: "ob-chip", title: t(u.text), "aria-pressed": String(uses.has(u.key)), onclick: () => {
+              uses.has(u.key) ? uses.delete(u.key) : uses.add(u.key);
+              card.setAttribute("aria-pressed", String(uses.has(u.key)));
+              redot();
+              if (staged()) playStar(uses.has(u.key) ? "nod" : "wink");
+            } }, h("span", { "aria-hidden": "true" }, u.icon), u.title);
+            return card;
+          }))),
       ];
     } else if (name === "phone") {
       const url = S.data.remoteURL;
@@ -578,9 +583,11 @@ async function openOnboarding() {
           h("div", { class: "qr" }, qrImg(url)),
           h("ol", { class: "steps-list" },
             h("li", {}, h("span", {}, "Ouvrir l'appareil photo du téléphone et viser ce code, puis toucher le lien jaune.")),
-            h("li", {}, h("span", {}, "Si le téléphone demande l'accès au réseau local : Autoriser. Si Windows demande l'accès au réseau : cocher « Réseaux privés ».")),
-            h("li", {}, h("span", {}, "iPhone : dans Safari, Partager › « Sur l'écran d'accueil ». Android : dans Chrome, ⋮ › « Ajouter à l'écran d'accueil ». Declic devient une appli sur le téléphone.")),
-            h("li", {}, h("span", {}, "Si Safari affiche une erreur de connexion sécurisée, l'adresse doit commencer par http:// (sans s).")))) :
+            h("li", {}, h("span", {}, "Si une autorisation est demandée (réseau local, réseaux privés) : l'accepter.")),
+            h("li", {}, h("span", {}, "Sur le téléphone, garder la page comme une appli : Partager › « Sur l'écran d'accueil » (iPhone) ou ⋮ › « Ajouter à l'écran d'accueil » (Android)."))),
+          h("details", { class: "ob-more" }, h("summary", {}, "Rien ne se passe ?"),
+            h("p", { class: "help" }, "Vérifier que le téléphone est sur le Wi-Fi de ce PC (pas en 4G ou 5G, ni sur un réseau invité). Si Windows a demandé l'accès au réseau, « Réseaux privés » doit être coché."),
+            h("p", { class: "help" }, "Si Safari affiche une erreur de connexion sécurisée, l'adresse doit commencer par http:// (sans s)."))) :
           h("p", { class: "warn" }, "Ce PC n'est relié à aucun réseau pour l'instant. Le téléphone pourra être relié plus tard depuis l'onglet Téléphone.")),
         url ? status : null,
       ];
@@ -589,17 +596,17 @@ async function openOnboarding() {
         try {
           const r = await api("GET", "/api/bridge/seen?since=" + seenSince);
           if (r.seen) {
-            phoneSeen = true; stop(); statusText.textContent = t("Téléphone relié ! Il reste à ajouter la page à l'écran d'accueil."); status.classList.add("ok");
+            phoneSeen = true; stop(); statusText.textContent = t("Téléphone relié ! Il reste à ajouter la page à l'écran d'accueil."); status.classList.add("ok"); if (next) next.textContent = t("Continuer");
             if (waitM) { Mascot.mood(waitM, "idle"); Mascot.scene(waitM, ["happy", "wave"]); }
-            if (staged()) { Mascot.pose(star, null); Mascot.mood(star, "idle"); playStar("happy", "wave"); }
+            if (staged()) { Mascot.pose(star, null); Mascot.mood(star, "idle"); playStar("cheer", "wave"); }
           }
         } catch (_) {}
       }, 1500);
-      nextLabel = phoneSeen ? "Continuer" : "Continuer";
+      nextLabel = phoneSeen || !url ? "Continuer" : "Plus tard";
     } else if (name === "prefs") {
       body = [
         h("h1", {}, "Derniers réglages"),
-        h("p", { class: "lead" }, "Les réglages conseillés sont déjà cochés."),
+        h("p", { class: "lead" }, "Les réglages conseillés sont déjà cochés : il n'y a rien à changer pour commencer."),
         h("div", { class: "ob-card" },
           S.data.store ? null : toggle("Lancer Declic avec Windows (discret, près de l'horloge)", choice.autostart, (v) => (choice.autostart = v)),
           toggle("Garder un historique de ce qui est copié (les mots de passe copiés sont ignorés)", choice.clipHistory, (v) => (choice.clipHistory = v)),
@@ -608,7 +615,7 @@ async function openOnboarding() {
             toggle("Afficher les actions Declic directement au clic droit (menu complet de Windows 10)", choice.classic, (v) => (choice.classic = v)),
             h("p", { class: "help" }, "Sinon, sous Windows 11, elles sont dans « Afficher plus d'options ». L'Explorateur redémarre une seconde.")) : null),
       ];
-      nextLabel = "Terminer";
+      nextLabel = "Installer";
       onNext = async () => {
         const have = new Set(S.data.shortcuts.map((s) => s.template).filter(Boolean));
         const picks = [...new Set(USES.filter((u) => uses.has(u.key)).flatMap((u) => u.packs))].filter((k) => !have.has(k) && galleryData.templates.some((t) => t.key === k));
@@ -616,67 +623,58 @@ async function openOnboarding() {
           const r = await api("POST", "/api/onboarding", { autostart: choice.autostart, sendTo: uses.has("iphone") ? choice.sendTo : undefined, clipHistory: choice.clipHistory, templates: picks });
           installed = r.added ?? picks.length;
           if (choice.classic) api("POST", "/api/classic-menu", { on: true }).catch(() => {});
-          const prof = PROFILES.find((p) => p.key === (profile || "all"));
+          const prof = profOf();
           await api("PUT", "/api/config", { modulesOff: prof.off, profile: prof.key });
+          // « ;date » s'essaie à la page suivante : prête avant d'y arriver.
+          const have = S.data.config.abbrevs || [];
+          if (on("abbrevs") && !have.some((a) => a.key === ";date")) await saveConfig({ abbrevs: [...have, { key: ";date", text: "{{date}}" }] });
           S.data = await api("GET", "/api/state");
         } catch (e) { toast(e.message, true); return; }
         step++; draw();
       };
-    } else if (name === "gestures") {
-      const pk = S.data.paletteKey, sk = S.data.selectionKey;
-      body = [
-        h("h1", {}, "Trois gestes à retenir"),
-        h("p", { class: "lead" }, "Ils marchent partout dans Windows, sans ouvrir Declic."),
-        h("div", { class: "ob-card ob-gestures" },
-          h("div", { class: "ob-gesture" },
-            h("div", { class: "ob-gesture-head" }, pk ? h("kbd", {}, prettyKey(pk)) : null, h("strong", {}, "Recherche")),
-            h("p", { class: "help" }, "Quelques lettres suffisent : une appli, un fichier, un réglage de Windows, un calcul (12*4,5), un raccourci Declic. Entrée l'ouvre."),
-            toggle("L'ouvrir aussi avec la touche Windows seule (à la place du menu Démarrer)", choice.winKey, (v) => (choice.winKey = v))),
-          h("div", { class: "ob-gesture" },
-            h("div", { class: "ob-gesture-head" }, sk ? h("kbd", {}, prettyKey(sk)) : null, h("strong", {}, "Menu du texte sélectionné")),
-            h("p", { class: "help" }, "Sélectionner un texte n'importe où, puis ce raccourci : MAJUSCULES, traduire, chercher, envoyer au téléphone…")),
-          h("div", { class: "ob-gesture" },
-            h("div", { class: "ob-gesture-head" }, h("kbd", {}, ";date"), h("strong", {}, "Abréviations")),
-            h("p", { class: "help" }, "Une abréviation tapée est remplacée par le texte complet : adresse, signature, réponse type…"),
-            toggle("Ajouter l'abréviation « ;date » (la date du jour) pour essayer", choice.abbrev, (v) => (choice.abbrev = v)))),
-      ];
-      onNext = async () => {
-        const patch = { launcherWinKey: choice.winKey, seenVersion: S.data.version };
-        const have = S.data.config.abbrevs || [];
-        if (choice.abbrev && !have.some((a) => a.key === ";date")) patch.abbrevs = [...have, { key: ";date", text: "{{date}}" }];
-        await saveConfig(patch);
-        S.data = await api("GET", "/api/state");
-        step++; draw();
-      };
     } else {
-      const pk = S.data.paletteKey;
+      const pk = S.data.paletteKey, sk = S.data.selectionKey;
+      const gesture = (key, name2, text, ...more) => h("div", { class: "ob-gesture" }, h("div", { class: "ob-gesture-head" }, key ? h("kbd", {}, key) : null, h("strong", {}, name2)), h("p", { class: "help" }, text), ...more);
+      // « ;date » se tape ici pour de vrai : l'abréviation marche dans toutes les fenêtres.
+      const tryIt = h("input", { type: "text", class: "ob-try", placeholder: t("Taper ;date ici"), "aria-label": t("Taper ;date ici") });
+      let typed = false;
+      tryIt.addEventListener("input", () => {
+        if (tryIt.value.includes(";date")) typed = true;
+        if (/\d/.test(tryIt.value) && !tryIt.value.includes(";") && !tryIt._ok) { tryIt._ok = true; tryIt.classList.add("ok"); if (staged()) playStar("cheer"); }
+      });
       body = [
-        staged() ? null : mascot({ size: 80, greet: ["happy", "wave"], className: "ob-mascot" }),
+        staged() ? null : mascot({ size: 72, greet: ["happy", "wave"], className: "ob-mascot" }),
         h("h1", {}, "C'est prêt 🎉"),
-        h("p", { class: "lead" }, installed ? `${installed} raccourci${installed > 1 ? "s" : ""} installé${installed > 1 ? "s" : ""}. À essayer tout de suite :` : "À essayer tout de suite :"),
-        h("div", { class: "ob-tips" },
-          pk ? h("div", { class: "ob-tip" }, h("kbd", {}, prettyKey(pk)), h("span", {}, "ouvre la recherche, de n'importe où : applis, fichiers, raccourcis, calculs. Quelques lettres, puis Entrée.")) : null,
-          (S.data.config.abbrevs || []).some((a) => a.key === ";date") ? h("div", { class: "ob-tip" }, h("kbd", {}, ";date"), h("span", {}, "tapé dans n'importe quel texte, devient la date du jour.")) : null,
-          uses.has("files") ? h("div", { class: "ob-tip" }, h("kbd", {}, "Clic droit"), h("span", {}, "sur une image ou un PDF › Declic : Images → PDF, Convertir en PNG…")) : null,
-          uses.has("iphone") ? h("div", { class: "ob-tip" }, h("kbd", {}, "Téléphone"), h("span", {}, "« Envoyer au PC » pour les photos, « Scanner un document » pour un PDF.")) : null,
-          h("div", { class: "ob-tip" }, h("kbd", {}, "Accueil"), h("span", {}, "les raccourcis en touches : un clic les lance. La Galerie en propose plein d'autres."))),
+        h("p", { class: "lead" }, installed ? `${installed} raccourci${installed > 1 ? "s" : ""} installé${installed > 1 ? "s" : ""}. À retenir, partout dans Windows :` : "À retenir, partout dans Windows :"),
+        h("div", { class: "ob-card ob-gestures" },
+          gesture(pk ? prettyKey(pk) : "", "Recherche", "Quelques lettres suffisent : une appli, un fichier, un réglage de Windows, un calcul (12*4,5), un raccourci Declic. Entrée l'ouvre.",
+            toggle("L'ouvrir aussi avec la touche Windows seule (à la place du menu Démarrer)", choice.winKey, (v) => (choice.winKey = v))),
+          sk ? gesture(prettyKey(sk), "Menu du texte sélectionné", "Sélectionner un texte n'importe où, puis ce raccourci : MAJUSCULES, traduire, chercher, envoyer au téléphone…") : null,
+          on("abbrevs") ? gesture(";date", "Abréviations", "Une abréviation tapée est remplacée par le texte complet : adresse, signature, réponse type…", tryIt) : null,
+          on("widgets") ? gesture(t("Accueil"), "Widgets en grand", "Musique, performances, météo : un clic sur un widget l'ouvre en grand, un clic à côté le réduit.") : null,
+          uses.has("files") ? gesture(t("Clic droit"), "Fichiers", "Sur une image ou un PDF › Declic : Images → PDF, Convertir en PNG…") : null),
       ];
       nextLabel = "Découvrir l'accueil";
-      onNext = async () => { switchTab("launcher"); render(); await flyHome(); };
+      onNext = async () => {
+        await saveConfig({ launcherWinKey: choice.winKey, seenVersion: S.data.version });
+        S.data = await api("GET", "/api/state");
+        switchTab("launcher"); render(); clearInterval(idler); await flyHome();
+      };
     }
-    const next = h("button", { class: "btn primary" }, nextLabel);
-    next.addEventListener("click", async () => { next.disabled = true; dir = 1; await onNext(); next.disabled = false; });
+    next = h("button", { class: "btn primary" }, nextLabel);
+    next.addEventListener("click", async () => { next.disabled = true; dir = 1; try { await onNext(); } finally { next.disabled = false; } });
     const back = step > 0 && name !== "done" ? h("button", { class: "btn ghost", onclick: () => { dir = -1; step--; draw(); } }, "Retour") : null;
     const skip = name === "hello" ? h("button", { class: "btn ghost", onclick: async () => {
-      try { await api("POST", "/api/onboarding", { autostart: true, clipHistory: true, templates: [] }); await saveConfig({ seenVersion: S.data.version }); S.data = await api("GET", "/api/state"); } catch (_) {}
+      try { await api("POST", "/api/onboarding", { autostart: true, clipHistory: true, templates: USES.find((u) => u.key === "work").packs }); await saveConfig({ seenVersion: S.data.version }); S.data = await api("GET", "/api/state"); } catch (_) {}
       removeEventListener("resize", fit);
-      box.hidden = true; render();
+      clearInterval(idler); box.hidden = true; render();
     } }, "Passer") : null;
     // Aux étapes de réglage, la mascotte arrive en marchant et montre le bouton.
-    const walker = !staged() && ["profile", "uses", "prefs", "gestures"].includes(name) ? mascot({ size: 34, x: -90, className: "ob-walker", greet: ["walk:90", "right"] }) : null;
+    const walker = !staged() && ["profile", "prefs"].includes(name) ? mascot({ size: 34, x: -90, className: "ob-walker", greet: ["walk:90", "right"] }) : null;
     const slide = dir > 0 && name !== lastName ? " ob-in-r" : dir < 0 && name !== lastName ? " ob-in-l" : "";
     box.replaceChildren(stage, h("div", { class: "ob" + slide }, ...body, h("div", { class: "ob-foot" }, dots, walker, skip, back, next)));
-    next.focus();
+    next.focus({ preventScroll: true });
+    if (name !== lastName) box.scrollTop = 0;
     if (staged()) directStar(name);
     lastName = name;
   };
@@ -696,17 +694,20 @@ async function openOnboarding() {
         else playStar("nod");
         picked = "";
       } else if (fresh) { Mascot.pose(star, PROFILE_POSE[profile] || null); playStar("right"); }
-    } else if (name === "uses") {
-      if (fresh) playStar("right");
     } else if (name === "phone") {
       if (fresh && !phoneSeen) { Mascot.pose(star, "phone"); Mascot.mood(star, "think"); }
       else if (fresh) playStar("wave");
     } else if (name === "prefs") {
-      if (fresh) act(async () => { await A.step(star, "right"); Mascot.mood(star, "think"); });
-    } else if (name === "gestures") {
-      if (fresh) Mascot.pose(star, "type");
-    } else if (fresh) playStar("happy", "wave");
+      if (fresh) act(async () => { await A.step(star, "idea"); await A.step(star, "right"); });
+    } else if (fresh) playStar("cheer", "salute");
   };
+  // Entre deux étapes, il vit : un petit geste de temps en temps. Un clic sur
+  // lui le chatouille.
+  const idler = setInterval(() => {
+    if (box.hidden || document.hidden || !staged() || Mascot.still() || star.dataset.pose || star._busy || Math.random() < 0.35) return;
+    playStar(["glance", "wink", "nod", "stretch", "hop", "phew", "yawn", "glance"][Math.floor(Math.random() * 8)]);
+  }, 7000);
+  if (star) star.addEventListener("click", () => { if (!Mascot.still()) playStar(["laugh", "spin", "flip", "love", "dance"][Math.floor(Math.random() * 5)]); });
   box.hidden = false;
   draw();
 }
@@ -797,6 +798,10 @@ function startRoam() {
     courier: () => $("#navDrop"),
     toast: () => $("#toast"),
     music: () => (home() ? document.querySelector("#view-launcher .hw-media.music") : null),
+    tempo: async () => { // écoute de la sortie audio du PC, seulement pendant qu'il danse
+      const r0 = performance.now();
+      try { const a = await api("GET", "/api/audio/live"), r1 = performance.now(); Mascot.tempo(a.bpm ? { bpm: a.bpm, at: r1 - a.beatAgo - (r1 - r0) / 2 } : null); } catch (_) {}
+    },
     live: () => (home() ? document.querySelector('#view-launcher [data-mascot="live"].on') : null),
     cell: (el) => el.closest(".launch-cell") || el,
     status: () => api("GET", "/api/clic"),

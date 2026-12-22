@@ -27,7 +27,11 @@ func pollingRequest(r *http.Request) bool {
 		return false
 	}
 	switch r.URL.Path {
-	case "/api/media", "/api/media/art", "/api/pwidget":
+	case "/api/media", "/api/media/art", "/api/pwidget",
+		// Relevés des widgets et de la mascotte, fenêtre de Declic ouverte.
+		"/api/media/queue", "/api/media/volume", "/api/media/wave", "/api/audio/live", "/api/perf", "/api/net", "/api/volume", "/api/game",
+		"/api/batteries", "/api/weather", "/api/buttons", "/api/clic", "/api/activity", "/api/nav", "/api/power/status",
+		"/api/obs", "/api/vars", "/api/clip", "/api/launcher/recents", "/api/history", "/api/pen":
 		return true
 	}
 	return false
@@ -69,6 +73,7 @@ func startIdleTrim() {
 			trimmedFor, trimmedAt = last, time.Now()
 			var before, after runtime.MemStats
 			runtime.ReadMemStats(&before)
+			trimIcons(1 << 20)
 			debug.FreeOSMemory()
 			trimWorkingSet()
 			runtime.ReadMemStats(&after)

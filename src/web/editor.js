@@ -111,7 +111,11 @@ async function api(method, path, body) {
   }
   let res;
   try {
-    res = await fetch(path, opt);
+    // Une lecture sans réponse est abandonnée : six suffisent à bloquer la page.
+    const stop = method === "GET" && window.AbortController ? new AbortController() : null;
+    const timer = stop && setTimeout(() => stop.abort(), 30000);
+    if (stop) opt.signal = stop.signal;
+    try { res = await fetch(path, opt); } finally { clearTimeout(timer); }
   } catch (e) {
     throw new Error("Declic ne répond plus. Relancer l'application.");
   }

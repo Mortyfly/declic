@@ -181,6 +181,10 @@ type Platform interface {
 	BasketTab(on bool, look BasketLook, d BasketDrop) // languette du bac au bord de l'écran
 	BasketCount(n int)
 	Pointer(ev PointerEvent) error // pavé tactile du téléphone
+	// Stylet simulé : la tablette dessine dans les applis du PC (remote_pen.go).
+	PenTarget(window bool) (PenArea, error)
+	PenInject(in PenInput) error
+	PenClose()
 	FullscreenApp() FullscreenInfo // appli en plein écran au premier plan
 	MouseCorner() string           // coin de l'écran où est la souris
 	WatchGestures(emit func(Gesture), finish func()) (stop func(), err error)
@@ -268,15 +272,24 @@ type MediaInfo struct {
 	Guess bool `json:"guess,omitempty"`
 	// Music : de la musique (et pas une vidéo), voir isMusic.
 	Music bool `json:"music,omitempty"`
+	// Ce que le lecteur accepte et son réglage (repeat : off, one, all).
+	Seek       bool   `json:"seek,omitempty"`
+	CanShuffle bool   `json:"canShuffle,omitempty"`
+	Shuffle    bool   `json:"shuffle,omitempty"`
+	CanRepeat  bool   `json:"canRepeat,omitempty"`
+	Repeat     string `json:"repeat,omitempty"`
+	// Skipped : une vidéo d'un réseau social joue, laissée de côté (media_social.go).
+	Skipped bool `json:"skipped,omitempty"`
 	// Stuck : le service de lecture de Windows ne répond plus (à relancer).
 	Stuck bool `json:"stuck,omitempty"`
 }
 
 // AudioSession : une appli du mélangeur de volume.
 type AudioSession struct {
-	Name  string `json:"name"`
-	Level int    `json:"level"`
-	Muted bool   `json:"muted"`
+	Active bool   `json:"-"` // du son en sort (ou va en sortir) en ce moment
+	Name   string `json:"name"`
+	Level  int    `json:"level"`
+	Muted  bool   `json:"muted"`
 }
 
 // NetInfo : débit (octets par seconde), adresse locale, Wi-Fi.

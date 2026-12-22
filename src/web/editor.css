@@ -1259,3 +1259,14 @@ html.fx .step .num { background: var(--flyout); }
 .webkey .webkey-name { width: 150px; flex: none; }
 .webkey .webkey-url { flex: 1; min-width: 0; }
 @media (max-width: 760px) { .webkey { flex-wrap: wrap; } .webkey .webkey-url { flex-basis: 100%; } }
+
+/* Mise en route : détails repliés, choix fins, essai de « ;date ». */
+.ob-more { margin-top: 14px; } .ob-more summary { cursor: pointer; color: var(--muted); font-weight: 600; width: fit-content; } .ob-more summary:hover { color: var(--ink); } .ob-more .help { margin: 8px 0 0; }
+.hero-phone .ob-more { grid-column: 1 / -1; }
+.ob-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.ob-chip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 18px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--muted); font: inherit; cursor: pointer; } .ob-chip span { font-family: "Segoe Fluent Icons", "Segoe MDL2 Assets"; font-size: 15px; } .ob-chip[aria-pressed="true"] { border-color: var(--accent); color: var(--ink); box-shadow: inset 0 0 0 1px var(--accent); }
+.ob-try { width: min(260px, 100%); margin-top: 8px; } .ob-try.ok { outline: 2px solid var(--ok); }
+.ob-stage .ob-star { pointer-events: auto; cursor: pointer; }
+
+/* Fenêtre couverte par une autre : plus aucune animation. */
+.resting *, .resting *::before, .resting *::after { animation-play-state: paused !important; transition: none !important; }

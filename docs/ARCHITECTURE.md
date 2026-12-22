@@ -45,6 +45,12 @@ At the repository root: documentation, [`pages/`](../pages) (the [declic.run](ht
 | `remote_control.go` | Phone touchpad (off by default) and game dashboard |
 | `launcher*.go`, `fileindex.go`, `recent*.go` | Keyboard search (apps, files, settings, calculations) |
 | `buttons.go`, `widgets.go`, `glyphs.go` | Remote buttons with states, widgets |
+| `widgets_history.go`, `media_queue.go` | Data for full-size widgets: last 5 minutes, busiest apps, forecast; player queue (Cider) and tracks heard |
+| `audio_beat.go`, `audio_beat_windows.go` | Spectrum and tempo from the PC's own audio output (loopback, never the microphone), only while a widget asks for it; nothing is stored |
+| `media_wave.go`, `media_volume.go` | Waveform of the current track, noted while it plays (up to 10 minutes after the last widget poll, kept in memory only); volume of the player itself rather than the PC |
+| `media_social.go` | Leaves social-network videos (X, Instagram, Facebook, TikTok…) out of "now playing": judged once, from the site address and the visible tab |
+| `remote_pen.go`, `platform_pen_windows.go` | Tablet stylus injected as a Windows pen (pressure, tilt) |
+| `window_rest_windows.go` | Editor window at rest when covered, suspended when minimized; memory handed back to Windows |
 | `plugins.go`, `plugin_http.go`, `plugin_*.go`, `ws.go`, `dpapi_windows.go` | Connections: manifest, registry, encrypted secrets, OBS, Steam, Discord, Voicemeeter. Format: [PLUGINS.md](PLUGINS.md) |
 | `expander.go`, `textexpand_windows.go`, `selection.go` | Text expansion, selected-text menu |
 | `cliphistory.go`, `sorter.go`, `trash.go`, `backups.go` | Clipboard history, folder tidying, 30-day trash, daily safety copies and recovery of damaged files |
@@ -65,6 +71,7 @@ At the repository root: documentation, [`pages/`](../pages) (the [declic.run](ht
 | `palette.html`, `pair.html`, `qr.html`, `share.html`, `drop*.html`, `basket.html` | Small windows: search bar, tray, pairing, QR code, sharing, drop zone |
 | `console.css`, `console-mini.css`, `editor.css`, `themes/` | Styles and themes |
 | `mascot.js`, `mascot-roam.js` | Clic, the mascot, and its walks around the app |
+| `widget-big.js` | Full-size widgets, shared by the PC and the phone |
 | `i18n.js`, `i18n/en.json` | Translations |
 | `connectors/` | Built-in connections (Home Assistant, Hue, WLED…) as `.declicplugin` files |
 | `dev/` | Connection guide and example, also shipped in the app |

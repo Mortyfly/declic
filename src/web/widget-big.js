@@ -1,0 +1,666 @@
+/* Declic — les widgets en grand.
+   Un clic sur un widget l'ouvre sur presque tout l'écran ; un clic sur le bord,
+   Échap ou la poignée le remet à sa place. Même fichier pour l'Accueil du PC et
+   pour la télécommande : chacun donne ses moyens (« host ») :
+
+     WidgetBig.open({ kind, card, title, opts, timer }, {
+       api: async (méthode, chemin, corps) => objet,
+       art: async (id) => adresse d'image,       // la pochette
+       clips: async () => [{ id, text, at }], copy: async (c) => {},
+       toast: (texte, erreur) => {}, haptic: () => {},
+       mascot: () => vrai si la mascotte se montre, touch: vrai sur un téléphone,
+     });
+
+   Une vue = une fonction de VIEWS qui remplit le corps et rend { every, tick,
+   stop }. Rien ne tourne quand la vue est fermée. */
+(function () {
+  "use strict";
+  const t = (s) => (window.t ? window.t(s) : s);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const own = (e) => { e.setAttribute("translate", "no"); return e; }; // contenu de l'utilisateur
+  const still = () => (window.Mascot ? Mascot.still() : false) || matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Icônes au trait, dessinées ici : le PC et le téléphone n'ont pas les mêmes.
+  const P = {
+    play: '<path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke-linejoin="round"/>',
+    pause: '<path d="M8.5 5.5v13M15.5 5.5v13" stroke-width="3.4"/>',
+    prev: '<path d="M18 6v12l-9-6z" fill="currentColor" stroke-linejoin="round"/><path d="M6 6v12"/>',
+    next: '<path d="M6 6v12l9-6z" fill="currentColor" stroke-linejoin="round"/><path d="M18 6v12"/>',
+    shuffle: '<path d="M4 7h3.5c4.5 0 4.5 10 9 10H20M4 17h3.500c1.5 0 2.5-1.1 3.3-2.500M13.2 9.500C14 8.1 15 7 16.5 7H20M17.5 4.5 20 7l-2.5 2.500M17.5 14.5 20 17l-2.5 2.5"/>',
+    repeat: '<path d="M5 11V9.500A2.5 2.5 0 0 1 7.5 7H19M16.5 4.5 19 7l-2.5 2.500M19 13v1.500a2.5 2.5 0 0 1-2.5 2.500H5M7.5 14.5 5 17l2.5 2.5"/>',
+    back10: '<path d="M11 6 5 12l6 6M19 6l-6 6 6 6"/>', fwd10: '<path d="m13 6 6 6-6 6M5 6l6 6-6 6"/>',
+    vol: '<path d="M4 10v4h3.500L12 18V6L7.5 10z" fill="currentColor" stroke-linejoin="round"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>',
+    mute: '<path d="M4 10v4h3.500L12 18V6L7.5 10z" fill="currentColor" stroke-linejoin="round"/><path d="m16 9.5 5 5M21 9.500l-5 5"/>',
+    x: '<path d="m7 7 10 10M17 7 7 17"/>', up: '<path d="M12 19V6M6.5 11.5 12 6l5.5 5.5"/>', down: '<path d="m6 9.5 6 6 6-6"/>',
+    eq: '<path d="M5 14v5M9.700 9v10M14.300 5v14M19 11v8" stroke-width="2.4"/>',
+    copy: '<rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.500V6.500a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/>',
+    drop: '<path d="M12 4.500c3 3.7 5 6.3 5 9a5 5 0 0 1-10 0c0-2.7 2-5.3 5-9z"/>', bolt: '<path d="M13 3.5 6 13.500h5L10.5 20.5 18 10h-5.500z" fill="currentColor" stroke-linejoin="round"/>',
+    sync: '<path d="M19 12a7 7 0 1 1-2-5M19 4.500V8h-3.5"/>', note: '<path d="M9 17.500V6l10-2v11.5"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/>',
+  };
+  function ico(n) { const s = el("span", "wb-i"); s.setAttribute("aria-hidden", "true"); s.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">' + P[n] + "</svg>"; return s; }
+  function btn(cls, icon, label, run, text) {
+    const b = el("button", "wb-b " + (cls || "")); b.type = "button";
+    if (icon) b.append(ico(icon));
+    if (text) b.append(el("span", "", text));
+    if (label) { b.title = t(label); b.setAttribute("aria-label", t(label)); }
+    b.addEventListener("click", (e) => { e.stopPropagation(); if (host.haptic) host.haptic(); run(b); });
+    return b;
+  }
+  const setIco = (b, n) => { const o = b.querySelector(".wb-i"); if (o.dataset.n === n) return; const i = ico(n); i.dataset.n = n; o.replaceWith(i); };
+  const clock = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = String(s % 60).padStart(2, "0"); return h ? h + ":" + String(m).padStart(2, "0") + ":" + ss : m + ":" + ss; };
+  const loc = () => (window.I18N ? I18N.locale : document.documentElement.lang || "fr-FR");
+  const num = (v, d) => v.toLocaleString(loc(), { maximumFractionDigits: d || 0 });
+  const wmo = (c) => (c === 0 ? "☀️" : c <= 2 ? "⛅" : c === 3 ? "☁️" : c <= 48 ? "🌫️" : c <= 67 || (c >= 80 && c <= 82) ? "🌧️" : c <= 77 || c === 85 || c === 86 ? "❄️" : "⛈️");
+
+  let host = null, cur = null, backs = 0; // backs : retours demandés par nous, à ne pas prendre pour le bouton Retour
+  const tell = (e) => host.toast(e.message || String(e), true);
+  // Une commande : l'erreur s'affiche, la vue se relit juste après.
+  async function send(path, body, wait) { try { await host.api("POST", path, body || {}); } catch (e) { tell(e); } if (cur && cur.view.tick) { const c = cur; setTimeout(() => c === cur && run(c), wait || 250); } }
+
+  // Curseur : règle pendant qu'on le glisse, dix fois par seconde au plus.
+  function slider(label, onset, cls) {
+    const r = el("input", "wb-range " + (cls || "")); r.type = "range"; r.min = 0; r.max = 100; r.setAttribute("aria-label", label);
+    let last = 0, timer = 0;
+    const fill = () => r.style.setProperty("--v", r.value + "%");
+    const go = () => { clearTimeout(timer); last = Date.now(); onset(Number(r.value)); };
+    r.addEventListener("pointerdown", () => { r._hold = true; });
+    r.addEventListener("input", () => { fill(); r._hold = true; clearTimeout(timer); const w = 100 - (Date.now() - last); if (w <= 0) go(); else timer = setTimeout(go, w); });
+    r.addEventListener("change", () => { go(); setTimeout(() => { r._hold = false; }, 700); });
+    r.addEventListener("pointercancel", () => { r._hold = false; });
+    r.set = (v) => { if (!r._hold) { r.value = v; fill(); } };
+    fill();
+    return r;
+  }
+
+  // ------------------------------------------------------------ courbes
+  // Une seule mesure par dessin : une ligne, une aire légère, et la valeur sous
+  // le doigt ou la souris.
+  function chart(box, o) {
+    const c = el("canvas", "wb-chart"), tip = el("div", "wb-tip"); tip.hidden = true;
+    box.append(c, tip);
+    let rows = [], hover = -1;
+    const pt = (i, w, h) => {
+      const t0 = o.span ? Date.now() - o.span : rows[0][0], t1 = o.span ? Date.now() : rows[rows.length - 1][0];
+      const [lo, hi] = o.range(rows);
+      return [((rows[i][0] - t0) / Math.max(1, t1 - t0)) * w, h - 3 - ((rows[i][1] - lo) / Math.max(1e-9, hi - lo)) * (h - 8)];
+    };
+    const draw = () => {
+      const w = c.clientWidth, h = c.clientHeight, k = devicePixelRatio || 1;
+      if (!w || !h) return;
+      if (c.width !== Math.round(w * k) || c.height !== Math.round(h * k)) { c.width = Math.round(w * k); c.height = Math.round(h * k); }
+      const g = c.getContext("2d"), cs = getComputedStyle(c), ink = cs.getPropertyValue("--wb-mark").trim() || cs.color;
+      g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, w, h);
+      g.strokeStyle = cs.getPropertyValue("--wb-line").trim() || "#8884"; g.lineWidth = 1;
+      for (const y of [0.5, h - 2.5]) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+      const live = rows.map((r, i) => (r[1] >= 0 || o.signed ? i : -1)).filter((i) => i >= 0);
+      if (live.length < 2) return;
+      // Un trou dans les relevés (personne ne regardait) coupe la ligne.
+      const parts = [[]];
+      live.forEach((i, n) => { if (n && o.gap && rows[i][0] - rows[live[n - 1]][0] > o.gap) parts.push([]); parts[parts.length - 1].push(pt(i, w, h)); });
+      g.lineJoin = g.lineCap = "round";
+      for (const p of parts) {
+        if (p.length < 2) continue;
+        g.beginPath(); p.forEach((q, i) => (i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])));
+        g.strokeStyle = ink; g.lineWidth = 2; g.stroke();
+        g.lineTo(p[p.length - 1][0], h - 2); g.lineTo(p[0][0], h - 2); g.closePath();
+        g.globalAlpha = 0.14; g.fillStyle = ink; g.fill(); g.globalAlpha = 1;
+      }
+      if (hover >= 0 && rows[hover]) {
+        const [x, y] = pt(hover, w, h);
+        g.strokeStyle = ink; g.lineWidth = 1; g.globalAlpha = 0.5; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); g.globalAlpha = 1;
+        g.fillStyle = ink; g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill();
+        tip.hidden = false; tip.textContent = o.tip(rows[hover]);
+        tip.style.left = Math.max(0, Math.min(w - tip.offsetWidth, x - tip.offsetWidth / 2)) + "px";
+      } else tip.hidden = true;
+    };
+    c.addEventListener("pointermove", (e) => {
+      const r = c.getBoundingClientRect(), x = e.clientX - r.left; let best = 1e9; hover = -1;
+      rows.forEach((v, i) => { if (v[1] < 0 && !o.signed) return; const d = Math.abs(pt(i, r.width, r.height)[0] - x); if (d < best) { best = d; hover = i; } });
+      if (best > 60) hover = -1;
+      draw();
+    });
+    c.addEventListener("pointerleave", () => { hover = -1; draw(); });
+    return { set(list) { rows = list; if (hover >= rows.length) hover = -1; if (rows.length) draw(); }, draw };
+  }
+  const pct = () => [0, 100];
+
+  // ------------------------------------------------------------ les vues
+  const VIEWS = {};
+
+  // La forme d'onde vient du PC, qui la note même widget fermé (media_wave.go).
+  const WAVE = 150;
+  const keep = (k, v) => { try { if (v === undefined) return localStorage.getItem(k) || ""; localStorage.setItem(k, v); } catch (_) {} return ""; };
+
+  VIEWS.media = (body, w) => {
+    body.classList.add("wb-media");
+    const bg = el("div", "wb-bg"), art = el("div", "wb-art"), pic = el("div", "wb-pic"), bars = el("canvas", "wb-bars");
+    pic.append(ico("note")); art.append(pic, bars);
+    const title = own(el("div", "wb-title", "…")), artist = own(el("p", "wb-artist", "")), album = own(el("p", "wb-album", ""));
+    const wave = el("canvas", "wb-wave"); wave.tabIndex = 0; wave.setAttribute("role", "slider"); wave.setAttribute("aria-label", t("Position dans le morceau"));
+    const now = own(el("span", "", "0:00")), end = own(el("span", "", "0:00")), times = el("div", "wb-times"); times.append(now, end);
+    const op = (o) => send("/api/media/" + o, {}, 350);
+    let m = {}, artId = null, artURL = "", key = "", st = { pos: 0, dur: 0, on: false, at: 0 }, drag = -1, queueAt = 0, want = "", lastQ = null, sig = "";
+    const set = (b) => send("/api/media/set", b, 350);
+    const shuffle = btn("", "shuffle", "Lecture aléatoire", () => set({ shuffle: !m.shuffle }));
+    const repeat = btn("", "repeat", "Répétition", () => set({ repeat: { off: "all", all: "one" }[m.repeat] || (m.repeat === "one" ? "off" : "all") }));
+    const one = el("small", "wb-one", "1"); repeat.append(one);
+    const seekTo = (ms) => { ms = Math.max(0, Math.min(st.dur - 500, ms)); st = { ...st, pos: ms, at: performance.now() }; hold = Date.now() + 2200; paint(); set({ seek: Math.round(ms) }); };
+    const pos = () => (st.dur ? Math.min(st.dur, st.pos + (st.on ? performance.now() - st.at : 0)) : 0);
+    const b10 = btn("", "back10", "Reculer de 10 secondes", () => seekTo(pos() - 10000)), f10 = btn("", "fwd10", "Avancer de 10 secondes", () => seekTo(pos() + 10000));
+    const play = btn("wb-main", "play", "Lecture ou pause", () => { op("playpause"); });
+    const ctl = el("div", "wb-ctl"); ctl.append(shuffle, b10, btn("", "prev", "Précédent", () => op("prev")), play, btn("", "next", "Suivant", () => op("next")), f10, repeat);
+    // Le volume du lecteur lui-même ; celui du PC reste à un toucher.
+    let player = "", wantPC = keep("declic.wbVol") === "pc", hold = 0, heights = [];
+    const volPath = () => (player && !wantPC ? "/api/media/volume" : "/api/volume");
+    const mute = btn("", "vol", "Couper ou rétablir le son", () => send(volPath(), { muted: !mute._on }));
+    const vol = slider(t("Volume"), (v) => { volN.textContent = v; host.api("POST", volPath(), { level: v }).catch(tell); });
+    const vApp = own(el("button", "wb-tab")), vPC = el("button", "wb-tab", t("Volume du PC")), vRow = el("div", "wb-tabs wb-vsrc"); vRow.append(vApp, vPC);
+    for (const [b, pc] of [[vApp, false], [vPC, true]]) { b.type = "button"; b.addEventListener("click", () => { wantPC = pc; keep("declic.wbVol", pc ? "pc" : "app"); vol._hold = false; if (cur === w.ctx) run(cur); }); }
+    const volN = own(el("b", "", "–")), volRow = el("div", "wb-vol"); volRow.append(mute, vol, volN);
+    const info = el("div", "wb-info"); info.append(title, artist, album, wave, times, ctl, volRow, vRow);
+    const list = el("div", "wb-list"), tabs = el("div", "wb-tabs"), side = el("div", "wb-side"); side.append(tabs, list);
+    body.append(bg, art, info, side);
+
+    // La mascotte, debout sur la pochette, danse sur le tempo.
+    let clic = null, dance = "", danceAt = 0;
+    if (window.Mascot && host.mascot && host.mascot()) { clic = Mascot.create({ size: 62, className: "wb-clic" }); clic._room = () => (art.getBoundingClientRect().top - body.getBoundingClientRect().top) / 62; art.append(clic); }
+    const moves = () => {
+      if (!clic) return;
+      const on = m.playing && m.music;
+      if (!on) { if (dance) { dance = ""; Mascot.pose(clic, null); clic.classList.remove("m-on"); } return; }
+      if (dance && Date.now() < danceAt) return;
+      const l = Mascot.dances.filter((d) => d !== dance);
+      dance = l[Math.floor(Math.random() * l.length)]; danceAt = Date.now() + 7000 + Math.random() * 6000;
+      Mascot.pose(clic, "d-" + dance);
+    };
+
+    // -- le son en direct
+    let seq = 0, queue = [], frame = new Float32Array(24), fps = 31, next = 0, sound = false, busy = false;
+    let showBars = keep("declic.wbBars") !== "off", heardAt = 0;
+    const eq = btn("wb-eq", "eq", "Afficher ou masquer les ondes sur la pochette", () => { showBars = !showBars; keep("declic.wbBars", showBars ? "on" : "off"); eqShow(); });
+    const eqShow = () => { bars.hidden = !showBars; eq.classList.toggle("on", showBars); eq.setAttribute("aria-pressed", String(showBars)); queue = []; };
+    art.append(eq); eqShow();
+    const listen = async () => {
+      // Sans les ondes, il ne reste que le tempo de la danse : une écoute toutes les deux secondes suffit.
+      if (!showBars && (!clic || Date.now() - heardAt < 2000)) return;
+      heardAt = Date.now();
+      if (busy || document.hidden || !m.playing) return;
+      busy = true;
+      try {
+        const r0 = performance.now(), a = await host.api("GET", "/api/audio/live?since=" + seq), r1 = performance.now();
+        if (showBars && seq && a.seq > seq && a.frames) queue.push(...a.frames.slice(-(a.seq - seq)));
+        seq = a.seq; fps = a.fps || fps; sound = a.sound;
+        if (queue.length > 14) queue.splice(0, queue.length - 6);
+        if (window.Mascot && Mascot.tempo) Mascot.tempo(a.bpm ? { bpm: a.bpm, at: r1 - a.beatAgo - (r1 - r0) / 2 } : null);
+      } catch (_) { sound = false; }
+      busy = false;
+    };
+    const canvas = (c) => {
+      const k = Math.min(2, devicePixelRatio || 1), w0 = c.clientWidth, h0 = c.clientHeight;
+      if (c.width !== Math.round(w0 * k) || c.height !== Math.round(h0 * k)) { c.width = Math.round(w0 * k); c.height = Math.round(h0 * k); }
+      const g = c.getContext("2d"); g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, w0, h0);
+      return [g, w0, h0];
+    };
+    const round = (g, x, y, w1, h1, r) => { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w1, h1, Math.min(r, w1 / 2, h1 / 2)); else g.rect(x, y, w1, h1); g.fill(); };
+    const paint = () => {
+      const p = drag >= 0 ? drag * st.dur : pos();
+      now.textContent = clock(p); end.textContent = st.dur ? clock(st.dur) : "–:––";
+      times.hidden = wave.hidden = !st.dur;
+      if (!st.dur) return;
+      wave.setAttribute("aria-valuemin", 0); wave.setAttribute("aria-valuemax", Math.round(st.dur / 1000)); wave.setAttribute("aria-valuenow", Math.round(p / 1000)); wave.setAttribute("aria-valuetext", clock(p));
+      const [g, W, H] = canvas(wave), n = Math.max(30, Math.min(WAVE, Math.floor(W / 5))), data = heights, step = W / n, at = (p / st.dur) * n;
+      for (let i = 0; i < n; i++) {
+        let v = 0; for (let j = Math.floor((i * WAVE) / n); j < Math.max(Math.floor(((i + 1) * WAVE) / n), Math.floor((i * WAVE) / n) + 1); j++) v = Math.max(v, data[j] || 0);
+        const h1 = v ? 5 + (v / 100) * (H - 8) : 4;
+        g.globalAlpha = i <= at ? 1 : v ? 0.42 : 0.26; g.fillStyle = "#fff";
+        round(g, i * step, (H - h1) / 2, step - 2, h1, 2);
+      }
+      g.globalAlpha = 1; round(g, Math.max(0, Math.min(W - 3, (p / st.dur) * W - 1.5)), 0, 3, H, 1.5);
+    };
+    const beat = (ts) => { // une image
+      if (cur !== w.ctx) return;
+      w.raf = requestAnimationFrame(beat);
+      if (document.hidden) return;
+      if (ts >= next) {
+        next = Math.max(next + 1000 / fps, ts - 60);
+        const f = queue.shift(); let sum = 0;
+        for (let i = 0; i < 24; i++) { const v = f ? f[i] : sound && m.playing ? frame[i] * 0.9 : 0; frame[i] = v > frame[i] ? v : Math.max(v, frame[i] - 7); sum += frame[i]; }
+        if (showBars) { const [g, W, H] = canvas(bars), s = W / 24;
+        if (sum > 4) for (let i = 0; i < 24; i++) { const h1 = Math.max(3, (frame[i] / 100) * H); g.fillStyle = "rgba(255,255,255,.88)"; round(g, i * s + 1.5, H - h1, s - 3, h1 + 6, 3); } }
+      }
+      if (clic && dance && Mascot.beat && ts - (w.b1 || 0) > 15) { w.b1 = ts; Mascot.beat(clic); } // écran à 240 Hz : 60 suffisent
+      if (!w.p2 || ts - w.p2 > 200) { w.p2 = ts; if (drag < 0) paint(); }
+    };
+    const at = (e) => { const r = wave.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); };
+    wave.addEventListener("pointerdown", (e) => { if (!m.seek) { host.toast(t("Ce lecteur ne laisse pas avancer dans le morceau.")); return; } wave.setPointerCapture(e.pointerId); drag = at(e); paint(); });
+    wave.addEventListener("pointermove", (e) => { if (drag >= 0) { drag = at(e); paint(); } });
+    wave.addEventListener("pointerup", () => { if (drag >= 0) { const d = drag; drag = -1; seekTo(d * st.dur); } });
+    wave.addEventListener("pointercancel", () => { drag = -1; });
+    wave.addEventListener("keydown", (e) => { const d = { ArrowLeft: -5000, ArrowRight: 5000 }[e.key]; if (d && m.seek) { e.preventDefault(); seekTo(pos() + d); } });
+
+    // -- la suite
+    const row = (x, i, isQ) => {
+      const li = el("div", "wb-row" + (x.current ? " on" : ""));
+      const go = el(isQ && !x.current ? "button" : "div", "wb-pick"), th = el("span", "wb-th"), tx = own(el("span", "wb-tx"));
+      th.append(ico("note"));
+      if (x.art) { const im = el("img"); im.alt = ""; im.loading = "lazy"; im.referrerPolicy = "no-referrer"; im.src = x.art; im.onerror = () => im.remove(); th.append(im); }
+      tx.append(el("strong", "", x.title), el("small", "", x.artist || ""));
+      go.append(th, tx, own(el("em", "", isQ ? (x.ms ? clock(x.ms) : "") : new Date(x.at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }))));
+      li.append(go);
+      if (isQ && !x.current) {
+        go.title = t("Écouter maintenant");
+        const act = async (o) => { try { await host.api("POST", "/api/media/queue", { op: o, id: x.id, at: i }); if (o === "next") host.toast(t("Joué juste après.")); } catch (e) { tell(e); } queueAt = 0; setTimeout(() => cur === w.ctx && run(cur), 400); };
+        go.addEventListener("click", () => { if (host.haptic) host.haptic(); act("play"); });
+        li.append(btn("mini", "up", "Jouer juste après", () => act("next")), btn("mini", "x", "Retirer de la liste", () => act("remove")));
+      }
+      return li;
+    };
+    const drawList = () => {
+      const q = lastQ || {}, has = !!(q.queue && q.queue.length);
+      const tab = has && want !== "heard" ? "queue" : "heard"; // le choix tient, même si la liste s'absente
+      const s = tab + "|" + JSON.stringify(has && tab === "queue" ? q.queue.map((x) => [x.id, x.current]) : (q.heard || []).map((x) => x.at)) + (q.why || "");
+      if (s === sig) return;
+      const top = sig.split("|")[0] === tab ? list.scrollTop : 0; sig = s;
+      tabs.replaceChildren(...(has ? [["queue", "À suivre"], ["heard", "Écoutés"]] : [["heard", "Écoutés"]]).map(([k, l]) => { const b = el("button", "wb-tab", t(l)); b.setAttribute("aria-pressed", String(tab === k)); b.addEventListener("click", () => { want = k; drawList(); }); return b; }));
+      const src = tab === "queue" ? q.queue : q.heard || [];
+      list.replaceChildren(...src.map((x, i) => row(x, i, tab === "queue")));
+      if (!has) list.append(el("p", "wb-note", q.why || (m.title && !/cider/i.test(m.app || "") ? t("Ce lecteur ne donne pas sa liste d'attente à Windows. Les morceaux entendus s'ajoutent ici.") : t("Les morceaux entendus s'ajoutent ici."))));
+      list.scrollTop = top;
+    };
+    const live = setInterval(listen, 120);
+    w.raf = requestAnimationFrame(beat);
+    return {
+      every: 1000,
+      async tick() {
+        const [x, vs, wv] = await Promise.all([host.api("GET", "/api/media"), host.api("GET", "/api/media/volume"), host.api("GET", "/api/media/wave")]);
+        m = x; heights = wv.key === (m.title || "") + "|" + (m.artist || "") ? wv.wave : [];
+        player = vs.player.app || ""; vRow.hidden = !player; vApp.textContent = player;
+        const v = player && !wantPC ? vs.player : vs.pc;
+        vApp.setAttribute("aria-pressed", String(!wantPC)); vPC.setAttribute("aria-pressed", String(wantPC));
+        mute._on = v.muted; setIco(mute, v.muted ? "mute" : "vol"); mute.classList.toggle("on", v.muted); vol.set(v.level); if (!vol._hold) volN.textContent = v.level;
+        const k = (m.title || "") + "|" + (m.artist || "");
+        if (k !== key) { key = k; queueAt = 0; hold = 0; }
+        title.textContent = m.title || t(m.error ? "Rien en lecture" : "Lecture en cours"); artist.textContent = m.artist || ""; album.textContent = [m.album, m.app].filter(Boolean).join(" · ");
+        setIco(play, m.playing ? "pause" : "play"); body.classList.toggle("playing", !!m.playing);
+        // Juste après un saut, Windows annonce encore l'ancienne position.
+        if (drag < 0 && !(Date.now() < hold && Math.abs((m.positionMs || 0) - pos()) > 2500)) st = { pos: m.positionMs || 0, dur: m.durationMs || 0, on: !!m.playing, at: performance.now() };
+        wave.classList.toggle("fixed", !m.seek);
+        shuffle.hidden = !m.canShuffle; shuffle.classList.toggle("on", !!m.shuffle); shuffle.setAttribute("aria-pressed", String(!!m.shuffle));
+        repeat.hidden = !m.canRepeat; repeat.classList.toggle("on", !!m.repeat && m.repeat !== "off"); one.hidden = m.repeat !== "one";
+        b10.hidden = f10.hidden = !m.seek || !!m.music;
+        moves(); paint();
+        if ((m.art || "") !== artId) {
+          artId = m.art || "";
+          let u = ""; if (artId) { try { u = await host.art(artId); } catch (_) { artId = null; } } // sans réponse : redemandée au relevé suivant
+          if (artURL) URL.revokeObjectURL(artURL);
+          artURL = u; pic.style.backgroundImage = bg.style.backgroundImage = u ? `url(${u})` : ""; pic.classList.toggle("has", !!u);
+          // Miniature d'une vidéo : petite et large (150 points de large au mieux
+          // dans un navigateur), montrée en entier plutôt qu'agrandie et coupée.
+          const im = new Image(), id = artId; im.onload = () => { if (id !== artId) return; art.classList.toggle("wide", im.naturalWidth > im.naturalHeight * 1.3); art.style.setProperty("--w", Math.max(220, im.naturalWidth * 1.8) + "px"); }; im.onerror = () => art.classList.remove("wide");
+          if (u) im.src = u; else art.classList.remove("wide");
+        }
+        if (Date.now() - queueAt > 6000) { queueAt = Date.now(); try { lastQ = await host.api("GET", "/api/media/queue"); drawList(); } catch (_) {} }
+      },
+      stop() { clearInterval(live); cancelAnimationFrame(w.raf); if (artURL) URL.revokeObjectURL(artURL); },
+    };
+  };
+
+  // -- performances
+  VIEWS.perf = (body) => {
+    const grid = el("div", "wb-tiles"), G = {};
+    const span = 5 * 60000, unit = (v) => (v < 0 ? "–" : Math.round(v) + " %");
+    [["cpu", "Processeur"], ["gpu", "Carte graphique"], ["ram", "Mémoire"]].forEach(([k, l], i) => {
+      const c = el("div", "wb-tile"), v = own(el("b", "wb-num", "–")), s = own(el("small", "", "")), box = el("div", "wb-plot"), h = el("div", "wb-th2");
+      h.append(el("span", "", t(l)), v); c.append(h, box, s); grid.append(c);
+      G[k] = { v, s, i, chart: chart(box, { span, gap: 15000, range: pct, tip: (r) => new Date(r[0]).toLocaleTimeString("fr-FR") + " · " + unit(r[1]) }) };
+    });
+    const apps = el("div", "wb-tile wide"), rows = own(el("div", "wb-table"));
+    apps.append(el("span", "wb-h", t("Applis qui demandent le plus")), rows);
+    const foot = own(el("p", "wb-foot", "")), sub = el("p", "wb-note", t("Les 5 dernières minutes. Les mesures se font seulement quand un widget est affiché."));
+    grid.append(apps); body.append(grid, foot, sub);
+    return { every: 1500, async tick() {
+      const d = await host.api("GET", "/api/perf?more=1"), p = d.now, go = t("Go");
+      for (const k of ["cpu", "gpu", "ram"]) { const g = G[k]; g.v.textContent = unit(p[k]); g.v.classList.toggle("hot", p[k] >= 90); g.chart.set((d.past || []).map((r) => [r.at, r.v[g.i]])); }
+      G.ram.s.textContent = p.ramTotal ? num(p.ramUsed, 1) + " / " + num(p.ramTotal, 0) + " " + go : "";
+      const top = Math.max(1, ...(d.apps || []).map((a) => a.mb));
+      rows.replaceChildren(...(d.apps || []).map((a) => { const r = el("div", "wb-tr"), bar = el("i", "wb-mini"), f = el("i"); f.style.width = (100 * a.mb) / top + "%"; bar.append(f); r.append(el("span", "", a.name), bar, el("em", "", a.mb >= 1024 ? num(a.mb / 1024, 1) + " " + go : a.mb + " " + t("Mo")), el("em", "", num(a.cpu, 1) + " %")); return r; }));
+      foot.textContent = [p.diskTotal ? t("Disque") + " : " + num(p.diskFree) + " " + go + " " + t("libres") + " / " + num(p.diskTotal) + " " + go : "", p.uptime ? t("Allumé depuis") + " " + p.uptime : "", p.battery >= 0 ? t("Batterie") + " : " + p.battery + " %" : ""].filter(Boolean).join("   ·   ");
+    } };
+  };
+
+  VIEWS.net = (body) => {
+    const rate = (b) => (b < 0 ? "–" : b >= 1e6 ? num(b / 1e6, 1) + " " + t("Mo/s") : Math.round(b / 1e3) + " " + t("ko/s"));
+    const grid = el("div", "wb-tiles two"), G = [["Réception", "down"], ["Envoi", "up"]].map(([l]) => {
+      const c = el("div", "wb-tile"), v = own(el("b", "wb-num", "–")), box = el("div", "wb-plot tall"), h = el("div", "wb-th2"), s = own(el("small", ""));
+      h.append(el("span", "", t(l)), v); c.append(h, box, s); grid.append(c);
+      return { v, s, chart: chart(box, { span: 5 * 60000, gap: 15000, range: (rows) => [0, Math.max(5e4, ...rows.map((r) => r[1])) * 1.1], tip: (r) => new Date(r[0]).toLocaleTimeString("fr-FR") + " · " + rate(r[1]) }) };
+    });
+    const foot = own(el("p", "wb-foot", "")); body.append(grid, foot);
+    return { every: 1500, async tick() {
+      const d = await host.api("GET", "/api/net?more=1"), n = d.now;
+      [n.down, n.up].forEach((v, i) => { const l = (d.past || []).map((r) => [r.at, r.v[i]]); G[i].v.textContent = rate(v); G[i].chart.set(l); G[i].s.textContent = t("Au plus haut") + " : " + rate(Math.max(0, ...l.map((r) => r[1]))); });
+      foot.textContent = [n.ssid ? "Wi-Fi " + n.ssid : "", n.ip].filter(Boolean).join("   ·   ");
+    } };
+  };
+
+  // -- météo
+  VIEWS.weather = (body, w) => {
+    const head = el("div", "wb-wx"), hours = el("div", "wb-tile wide"), days = el("div", "wb-days"), box = el("div", "wb-plot tall"), strip = own(el("div", "wb-hours"));
+    hours.append(el("span", "wb-h", t("Les 24 prochaines heures")), box, strip); body.append(head, hours, days);
+    const deg = (v) => Math.round(v) + "°";
+    const line = chart(box, { signed: true, range: (r) => { const v = r.map((x) => x[1]); return [Math.min(...v) - 1.5, Math.max(...v) + 1.5]; }, tip: (r) => r[2] + " · " + deg(r[1]) + " · " + t("pluie") + " " + Math.round(r[3]) + " %" });
+    const hh = (s) => { const d = new Date(s); return d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }); };
+    return { every: 600000, async tick() {
+      const city = (w.opts && w.opts.city) || "";
+      if (!city) { head.replaceChildren(el("p", "wb-note", t("Ville à choisir dans les réglages du widget."))); hours.hidden = true; return; }
+      const f = await host.api("GET", "/api/weather/days?city=" + encodeURIComponent(city)), d0 = f.days[0] || {};
+      const big = own(el("b", "wb-huge", deg(f.temp))), txt = el("div", ""), facts = own(el("div", "wb-facts"));
+      txt.append(own(el("div", "wb-title", f.city)), own(el("p", "wb-artist", f.cond)));
+      const fact = (l, v) => { const c = el("span", ""); c.append(el("small", "", l), el("b", "", v)); return c; };
+      facts.append(fact(t("Ressenti"), deg(f.feels)), fact(t("Humidité"), Math.round(f.humidity) + " %"), fact(t("Vent"), Math.round(f.wind) + " km/h"), ...(d0.sunrise ? [fact(t("Soleil"), hh(d0.sunrise) + " – " + hh(d0.sunset))] : []));
+      head.replaceChildren(own(el("span", "wb-sky", wmo(f.code))), big, txt, facts);
+      line.set(f.hours.map((h) => [new Date(h.time).getTime(), h.temp, hh(h.time), h.rain]));
+      strip.replaceChildren(...f.hours.filter((_, i) => i % 3 === 0).map((h) => { const c = el("span", ""); c.append(el("small", "", hh(h.time)), el("b", "", wmo(h.code)), el("em", "", Math.round(h.rain) + " %")); return c; }));
+      const lo = Math.min(...f.days.map((d) => d.min)), hi = Math.max(...f.days.map((d) => d.max));
+      days.replaceChildren(...f.days.map((d, i) => {
+        const r = own(el("div", "wb-day")), bar = el("i", "wb-temp"), s = el("i"), rain = el("em", "");
+        s.style.left = (100 * (d.min - lo)) / Math.max(1, hi - lo) + "%"; s.style.right = (100 * (hi - d.max)) / Math.max(1, hi - lo) + "%"; bar.append(s);
+        rain.append(ico("drop"), document.createTextNode(Math.round(d.rain) + " %"));
+        const nm = new Date(d.date + "T12:00").toLocaleDateString("fr-FR", { weekday: "long" });
+        const ic = el("b", "", wmo(d.code)); ic.title = d.cond;
+        r.append(el("span", "", i ? nm[0].toUpperCase() + nm.slice(1) : t("Aujourd'hui")), ic, rain, el("small", "", deg(d.min)), bar, el("small", "", deg(d.max)));
+        return r;
+      }));
+    } };
+  };
+
+  // -- son
+  VIEWS.mixer = VIEWS.volume = (body) => {
+    const mk = (name, app) => {
+      const r = el("div", "wb-mix"), n = own(el("span", "wb-mixn", name)), v = own(el("b", "", ""));
+      const s = slider(name, (level) => { v.textContent = level; host.api("POST", "/api/volume", app ? { app, level } : { level }).catch(tell); }, app ? "" : "big");
+      const b = btn("", "vol", "Couper ou rétablir le son", () => send("/api/volume", app ? { app, muted: !b._on } : { muted: !b._on }));
+      r.append(n, b, s, v);
+      r.set = (level, muted) => { s.set(level); if (!s._hold) v.textContent = level; b._on = muted; setIco(b, muted ? "mute" : "vol"); b.classList.toggle("on", muted); r.classList.toggle("off", muted); };
+      return r;
+    };
+    const master = mk(t("Volume du PC")), list = el("div", "wb-mixes"), rows = new Map(), none = el("p", "wb-note", t("Aucune appli ne joue de son."));
+    master.classList.add("master"); body.append(master, el("span", "wb-h", t("Applis")), list);
+    return { every: 1500, async tick() {
+      const d = await host.api("GET", "/api/volume?apps=1"); master.set(d.level, !!d.muted);
+      const seen = new Set();
+      for (const a of d.apps || []) { seen.add(a.name); if (!rows.has(a.name)) { const r = mk(a.name, a.name); rows.set(a.name, r); list.append(r); } rows.get(a.name).set(a.level, !!a.muted); }
+      for (const [k, r] of rows) if (!seen.has(k) && !r.contains(document.activeElement)) { r.remove(); rows.delete(k); }
+      if (!rows.size) list.append(none); else none.remove();
+    } };
+  };
+
+  // -- batteries
+  VIEWS.batteries = (body) => {
+    const grid = el("div", "wb-tiles auto"), foot = el("div", "wb-foot");
+    foot.append(btn("text", "sync", "", async (b) => { b.disabled = true; try { draw(await host.api("POST", "/api/batteries/refresh", {})); } catch (e) { tell(e); } b.disabled = false; }, t("Relire maintenant")));
+    body.append(grid, foot);
+    const draw = (r) => {
+      const low = r.low || 15, l = r.devices || [];
+      grid.replaceChildren(...(l.length ? l.map((d) => {
+        const c = el("div", "wb-tile wb-bat" + (d.connected ? "" : " off") + (d.level >= 0 && d.level <= low && !d.charging ? " low" : "")), cell = el("div", "wb-cell"), f = el("i"), n = own(el("b", "wb-num", d.level < 0 ? "–" : (d.approx ? "≈ " : "") + d.level + " %"));
+        f.style.width = Math.max(0, d.level) + "%"; cell.append(f); if (d.charging && d.connected) cell.append(ico("bolt"));
+        c.append(own(el("span", "wb-h", d.name)), cell, n, el("small", "", t(!d.connected ? "Hors ligne : dernier niveau connu" : d.full ? "Chargé" : d.charging ? "En charge" : d.level >= 0 && d.level <= low ? "À recharger" : "Sur batterie")));
+        return c;
+      }) : [el("p", "wb-note", t("Aucun appareil sans fil trouvé sur le PC."))]));
+    };
+    return { every: 20000, async tick() { draw(await host.api("GET", "/api/batteries")); } };
+  };
+
+  // -- OBS
+  VIEWS.obs = (body) => {
+    const state = el("div", "wb-live"), scenes = el("div", "wb-scenes"), acts = el("div", "wb-acts"), msg = el("p", "wb-note", "");
+    const a = (op, l) => { const b = btn("text", "", "", () => send("/api/obs/" + op, {}, 400), t(l)); acts.append(b); return b; };
+    const rec = a("record", "Enregistrer"), pause = a("pause", "Pause"), stream = a("stream", "Direct"), rep = a("replay", "Garder les derniers instants");
+    body.append(state, acts, el("span", "wb-h", t("Scènes")), scenes, msg);
+    return { every: 1500, async tick() {
+      const o = await host.api("GET", "/api/obs?scenes=1"), ok = o.connected && !o.off;
+      acts.hidden = scenes.hidden = !ok; msg.textContent = o.off ? t("Connexion OBS à activer sur le PC (page Connexions).") : ok ? "" : t("OBS est fermé.");
+      state.replaceChildren(...[o.recording && [o.paused ? "Enregistrement en pause" : "Enregistrement", "rec"], o.streaming && ["En direct", "air"]].filter(Boolean).map(([l, c]) => el("span", "wb-pill " + c, t(l))));
+      if (!ok) return;
+      rec.classList.toggle("on", !!o.recording); rec.lastChild.textContent = t(o.recording ? "Arrêter l'enregistrement" : "Enregistrer");
+      pause.hidden = !o.recording; pause.classList.toggle("on", !!o.paused); stream.classList.toggle("on", !!o.streaming); stream.lastChild.textContent = t(o.streaming ? "Arrêter le direct" : "Passer en direct"); rep.hidden = false;
+      const s = JSON.stringify([o.scenes, o.scene]); if (scenes._s === s) return; scenes._s = s;
+      scenes.replaceChildren(...(o.scenes || []).map((n) => { const b = own(el("button", "wb-scene" + (n === o.scene ? " on" : ""), n)); b.setAttribute("aria-pressed", String(n === o.scene)); b.addEventListener("click", () => { if (host.haptic) host.haptic(); send("/api/obs/scene", { scene: n }, 300); }); return b; }));
+    } };
+  };
+
+  // -- presse-papier
+  VIEWS.clip = (body) => {
+    const q = el("input", "wb-search"); q.type = "search"; q.placeholder = t("Chercher dans le presse-papier"); q.setAttribute("aria-label", q.placeholder);
+    const list = el("div", "wb-clips"); body.append(q, list);
+    let all = [], sig = "";
+    const draw = () => {
+      const s = q.value.trim().toLowerCase(), l = all.filter((c) => !s || c.text.toLowerCase().includes(s));
+      list.replaceChildren(...(l.length ? l.map((c) => {
+        const b = el("button", "wb-clip"), tx = own(el("span", "", c.text.slice(0, 600)));
+        b.append(tx, ico("copy")); if (c.at) b.append(own(el("small", "", new Date(c.at).toLocaleString("fr-FR", { weekday: "short", hour: "2-digit", minute: "2-digit" }))));
+        b.addEventListener("click", async () => { if (host.haptic) host.haptic(); try { await host.copy(c); } catch (e) { tell(e); } });
+        return b;
+      }) : [el("p", "wb-note", t(all.length ? "Rien trouvé." : "Rien de copié pour l'instant."))]));
+    };
+    q.addEventListener("input", draw);
+    return { every: 3000, async tick() { all = await host.clips(); const s = all.map((c) => c.id).join("|"); if (s !== sig || !list.firstChild) { sig = s; draw(); } } };
+  };
+
+  // -- minuteur : le même que celui du widget, en grand
+  VIEWS.timer = (body, w) => {
+    const T = w.timer, disp = own(el("div", "wb-time", "")), ring = el("div", "wb-ring"), go = btn("wb-main", "play", "Démarrer ou mettre en pause", () => { T.toggle(); draw(); });
+    ring.append(disp); const row = el("div", "wb-ctl"); row.append(btn("", "sync", "Remettre à zéro", () => { T.reset(); draw(); }), go, btn("text", "", "", () => { T.add(60); draw(); }, "+ 1 min"));
+    const pre = el("div", "wb-acts"); [1, 3, 5, 10, 15, 25, 45, 60].forEach((n) => pre.append(btn("text", "", "", () => { T.set(n * 60); draw(); }, n + " min")));
+    body.classList.add("wb-center"); body.append(ring, row, pre);
+    const draw = () => { const s = T.get(), left = s.end ? Math.max(0, (s.end - Date.now()) / 1000) : s.left; disp.textContent = clock(Math.ceil(left) * 1000); ring.style.setProperty("--p", s.total ? (100 * left) / s.total + "%" : "0%"); setIco(go, s.end ? "pause" : "play"); ring.classList.toggle("over", !s.end && left <= 0); };
+    return { every: 200, async tick() { draw(); } };
+  };
+
+  // -- heure et date
+  const zone = (o) => { const z = ((o && o.tz) || "").trim(); try { new Intl.DateTimeFormat("fr-FR", { timeZone: z || undefined }); return z || undefined; } catch (_) { return undefined; } };
+  VIEWS.clock = VIEWS.date = (body, w) => {
+    const tz = zone(w.opts), time = own(el("div", "wb-time xl", "")), day = own(el("p", "wb-artist", "")), cal = own(el("div", "wb-cal"));
+    body.classList.add("wb-center"); body.append(time, day, cal);
+    let shown = "";
+    return { every: 500, async tick() {
+      const d = new Date(), f = (o) => new Intl.DateTimeFormat(loc(), { ...o, timeZone: tz }).format(d);
+      time.textContent = f({ hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      const full = f({ weekday: "long", day: "numeric", month: "long", year: "numeric" }); if (full === shown) return;
+      shown = day.textContent = full;
+      const [y, mo, dd] = new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(d).split("-").map(Number);
+      const first = (new Date(y, mo - 1, 1).getDay() + 6) % 7, n = new Date(y, mo, 0).getDate(), cells = [];
+      for (let i = 0; i < 7; i++) cells.push(el("small", "", new Date(2024, 0, 1 + i).toLocaleDateString("fr-FR", { weekday: "short" }).slice(0, 2)));
+      for (let i = 0; i < first; i++) cells.push(el("span", ""));
+      for (let i = 1; i <= n; i++) cells.push(el("span", i === dd ? "on" : (first + i - 1) % 7 > 4 ? "we" : "", String(i)));
+      cal.replaceChildren(...cells);
+    } };
+  };
+
+  // ------------------------------------------------------------ ouvrir, fermer
+  async function run(c) {
+    if (c.busy) return; c.busy = true;
+    try { await c.view.tick(); if (c.failed) { c.failed = false; c.err.hidden = true; } }
+    catch (e) { if (cur === c && !c.failed) { c.failed = true; c.err.hidden = false; c.err.textContent = e.message || t("Le PC ne répond pas."); } }
+    c.busy = false;
+  }
+  function flip(box, from, back) {
+    if (!from || still() || !box.animate || !from.width) return Promise.resolve();
+    const to = box.getBoundingClientRect();
+    const a = { transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})`, opacity: back ? 0 : 0.35 };
+    const k = [a, { transform: "none", opacity: 1 }];
+    return box.animate(back ? k.reverse() : k, { duration: back ? 230 : 340, easing: back ? "cubic-bezier(.4,0,.8,.4)" : "cubic-bezier(.2,.9,.25,1)", fill: back ? "forwards" : "none" }).finished.catch(() => {});
+  }
+  function close(fromBack) {
+    const c = cur; if (!c) return Promise.resolve();
+    cur = null; clearInterval(c.iv); if (c.view.stop) c.view.stop();
+    document.removeEventListener("keydown", c.key, true); window.removeEventListener("resize", c.size);
+    document.documentElement.classList.remove("wb-on");
+    // L'entrée d'historique s'enlève un peu après : une réouverture immédiate la reprend.
+    if (c.pushed && !fromBack) setTimeout(() => { if (!cur && !backs && history.state && history.state.wb) { backs++; history.back(); } }, 500);
+    c.veil.classList.add("bye");
+    const r = c.card && c.card.isConnected ? c.card.getBoundingClientRect() : null;
+    return flip(c.box, r, true).then(() => { c.veil.remove(); const f = c.card && c.card.querySelector(".wb-open"); if (f && c.byKey) f.focus({ preventScroll: true }); });
+  }
+  function open(w, h) {
+    if (cur || !VIEWS[w.kind] || (w.kind === "timer" && !w.timer)) return false;
+    host = h; style();
+    const veil = el("div", "wb-veil"), box = el("div", "wb-box"), top = el("div", "wb-top"), body = el("div", "wb-body"), err = el("p", "wb-err"); err.hidden = true;
+    box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", t(w.title || "")); box.tabIndex = -1; box.dataset.kind = w.kind;
+    const grab = el("button", "wb-grab"); grab.type = "button"; grab.title = t("Réduire"); grab.setAttribute("aria-label", t("Réduire")); grab.append(ico("down"));
+    grab.addEventListener("click", () => close());
+    top.append(el("span", "wb-name", t(w.title || "")), grab); box.append(top, err, body); veil.append(box);
+    const c = { veil, box, card: w.card, err, byKey: !!w.byKey };
+    w.ctx = c; cur = c;
+    c.view = VIEWS[w.kind](body, w);
+    document.body.append(veil); document.documentElement.classList.add("wb-on");
+    // Un clic sur le bord : le widget reprend sa place.
+    veil.addEventListener("click", (e) => { if (e.target === veil) close(); });
+    // Glisser l'en-tête vers le bas aussi.
+    let y0 = 0, dy = 0, held = false;
+    top.addEventListener("pointerdown", (e) => { if (e.target.closest("button")) return; held = true; y0 = e.clientY; dy = 0; top.setPointerCapture(e.pointerId); });
+    top.addEventListener("pointermove", (e) => { if (!held) return; dy = Math.max(0, e.clientY - y0); box.style.transform = dy ? `translateY(${dy}px)` : ""; });
+    const drop = () => { if (!held) return; held = false; if (dy > 90) close(); else if (dy) { box.style.transition = "transform .2s"; box.style.transform = ""; setTimeout(() => { box.style.transition = ""; }, 220); } };
+    top.addEventListener("pointerup", drop); top.addEventListener("pointercancel", drop);
+    c.key = (e) => {
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); return; }
+      if (e.key !== "Tab") return;
+      const f = [...box.querySelectorAll("button, input, [tabindex='0']")].filter((x) => x.offsetParent && !x.disabled); if (!f.length) return;
+      const i = f.indexOf(document.activeElement);
+      if (i < 0 || (e.shiftKey && i === 0) || (!e.shiftKey && i === f.length - 1)) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
+    };
+    document.addEventListener("keydown", c.key, true);
+    c.size = () => run(c); window.addEventListener("resize", c.size);
+    // Téléphone : le bouton Retour réduit le widget au lieu de quitter la page.
+    if (h.touch) { try { if (!(history.state && history.state.wb) || backs) history.pushState({ wb: 1 }, ""); c.pushed = true; } catch (_) {} }
+    flip(box, w.card && w.card.getBoundingClientRect(), false);
+    box.focus({ preventScroll: true });
+    run(c); c.iv = setInterval(() => { if (!document.hidden) run(c); }, c.view.every);
+    return true;
+  }
+  // Rend un widget cliquable : toute la carte, sauf ses boutons et ses curseurs,
+  // plus un petit bouton pour le clavier et les lecteurs d'écran.
+  function attach(card, make, may) {
+    const w0 = make(); if (!VIEWS[w0.kind]) return;
+    const go = (byKey) => { if (may && !may()) return; open({ ...make(), card, byKey }, w0.host); };
+    card.classList.add("wb-can");
+    const b = el("button", "wb-open"); b.type = "button"; b.setAttribute("aria-label", t("Ouvrir en grand")); b.title = t("Ouvrir en grand");
+    b.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 3H13v3.500M13 3 9 7M6.5 13H3V9.500M3 13l4-4"/></svg>';
+    b.addEventListener("click", (e) => { e.stopPropagation(); go(e.detail === 0); });
+    card.append(b);
+    card.addEventListener("click", (e) => { if (e.defaultPrevented || e.target.closest("button, input, select, textarea, a, label")) return; go(false); });
+  }
+
+  window.addEventListener("popstate", () => { if (backs > 0) backs--; else if (cur && cur.pushed) close(true); });
+
+  const CSS = `
+html.wb-on { overflow: hidden; } html.wb-on .toast { z-index: 90; }
+.wb-can { cursor: pointer; position: relative; }
+.wb-open { position: absolute; top: 7px; right: 7px; z-index: 3; width: 26px; height: 26px; padding: 5px; border: 0; border-radius: 8px; background: transparent; color: inherit; opacity: 0; cursor: pointer; box-shadow: none; transition: opacity .15s; }
+.wb-open svg { width: 100%; height: 100%; display: block; }
+.wb-can:hover .wb-open { opacity: .6; } .wb-open:hover, .wb-open:focus-visible { opacity: 1 !important; }
+@media (hover: none) { .wb-open { opacity: .38; } }
+.editing .wb-open { display: none; }
+.wb-veil { --wb-mark: var(--accent); --wb-line: var(--line); position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: max(26px, env(safe-area-inset-top)) 26px max(26px, env(safe-area-inset-bottom)); background: rgba(8,8,8,.55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); animation: wb-in .22s ease-out; cursor: zoom-out; }
+.wb-veil.bye { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; pointer-events: none; transition: background .2s; }
+@keyframes wb-in { from { opacity: 0; } }
+.wb-box { position: relative; width: min(1120px, 100%); max-height: min(760px, 100%); min-height: min(500px, 100%); box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; border-radius: 24px; background: var(--bg); color: var(--ink); box-shadow: 0 30px 80px rgba(0,0,0,.45), 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent); transform-origin: 0 0; outline: 0; cursor: default; }
+.wb-box *, .wb-box *::before { box-sizing: border-box; }
+.wb-box [hidden] { display: none !important; }
+.wb-top { position: relative; z-index: 2; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 6px 24px; touch-action: none; }
+.wb-name { font-size: 14px; font-weight: 650; color: var(--muted); }
+.wb-grab { width: 44px; height: 36px; border: 0; border-radius: 12px; background: color-mix(in srgb, var(--ink) 9%, transparent); color: inherit; display: grid; place-items: center; cursor: pointer; box-shadow: none; padding: 0; }
+.wb-body { position: relative; flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 8px 24px 24px; display: flex; flex-direction: column; gap: 16px; }
+.wb-i { display: inline-grid; } .wb-i svg { width: 24px; height: 24px; display: block; }
+.wb-err { margin: 0 24px; padding: 8px 12px; border-radius: 10px; background: color-mix(in srgb, var(--danger) 16%, transparent); position: relative; z-index: 2; }
+.wb-b { border: 0; min-width: 46px; height: 46px; padding: 0 10px; border-radius: 23px; background: transparent; color: inherit; display: inline-flex; align-items: center; justify-content: center; gap: 8px; position: relative; cursor: pointer; font: 600 15px/1 inherit; font-family: inherit; box-shadow: none; }
+.wb-b:hover, .wb-grab:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
+.wb-b:active { transform: scale(.94); }
+.wb-b.on { color: var(--accent); }
+.wb-b.wb-main { flex: none; width: 66px; padding: 0; height: 66px; border-radius: 50%; background: var(--ink); color: var(--bg); } .wb-b.wb-main .wb-i svg { width: 32px; height: 32px; }
+.wb-b.text { background: color-mix(in srgb, var(--ink) 9%, transparent); padding: 0 18px; } .wb-b.text.on { background: var(--accent); color: var(--accent-ink, #fff); }
+.wb-b.mini { min-width: 38px; height: 38px; padding: 0; opacity: .6; } .wb-b.mini .wb-i svg { width: 19px; height: 19px; }
+.wb-box button:focus-visible, .wb-box input:focus-visible, .wb-box canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wb-title { margin: 0; text-transform: none; letter-spacing: 0; color: inherit; font-size: clamp(22px, 3.1vw, 34px); line-height: 1.15; font-weight: 750; overflow-wrap: anywhere; }
+.wb-artist { margin: 4px 0 0; font-size: clamp(16px, 1.8vw, 20px); opacity: .82; } .wb-album { margin: 4px 0 0; font-size: 14px; opacity: .6; }
+.wb-h { font-size: 14px; font-weight: 650; color: var(--muted); }
+.wb-note { margin: 0; color: var(--muted); font-size: 14.5px; } .wb-foot { margin: 0; color: var(--muted); }
+.wb-box input.wb-range { color: inherit; -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; width: 100%; height: 34px; margin: 0; background: transparent; cursor: pointer; touch-action: pan-y; }
+.wb-box input.wb-range::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, currentColor var(--v, 0%), color-mix(in srgb, currentColor 22%, transparent) var(--v, 0%)); }
+.wb-box input.wb-range::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -7px; border-radius: 50%; background: currentColor; border: 0; box-shadow: 0 1px 4px rgba(0,0,0,.4); background-image: none; }
+.wb-box input.wb-range::-moz-range-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, currentColor var(--v, 0%), color-mix(in srgb, currentColor 22%, transparent) var(--v, 0%)); }
+.wb-box[data-kind="media"], .wb-box[data-kind="timer"], .wb-box[data-kind="clock"], .wb-box[data-kind="date"], .wb-box[data-kind="weather"] { height: min(760px, 100%); }
+/* Média : une salle sombre, éclairée par la pochette. */
+.wb-box[data-kind="media"] { background: #121214; color: #fff; --ink: #fff; --bg: #121214; --muted: rgba(255,255,255,.64); }
+.wb-media { display: grid; grid-template: "art info" auto "side side" minmax(0, 1fr) / minmax(0, 38%) minmax(0, 1fr); gap: 20px 32px; overflow: hidden; }
+.wb-bg { position: absolute; inset: -80px; background: center / cover; filter: blur(60px) brightness(.42) saturate(1.4); transform: scale(1.1); pointer-events: none; transition: background-image .6s; }
+.wb-box[data-kind="media"] .wb-body, .wb-box[data-kind="media"] { isolation: isolate; } .wb-media { position: static; } .wb-media > :not(.wb-bg) { position: relative; } .wb-bg { z-index: -1; }
+.wb-art { grid-area: art; align-self: end; justify-self: center; width: min(100%, 38vh, 320px); aspect-ratio: 1; margin-top: 88px; }
+.wb-art.wide { aspect-ratio: 16 / 9; width: min(100%, 60vh, 420px, var(--w, 420px)); }
+.wb-pic { position: absolute; inset: 0; border-radius: 16px; background: rgba(255,255,255,.1) center / cover; display: grid; place-items: center; box-shadow: 0 18px 50px rgba(0,0,0,.5); } .wb-pic .wb-i svg { width: 80px; height: 80px; opacity: .4; } .wb-pic.has .wb-i { display: none; }
+.wb-bars { position: absolute; left: 0; bottom: 0; width: 100%; height: 34%; border-radius: 0 0 16px 16px; background: linear-gradient(transparent, rgba(0,0,0,.5)); padding: 0 8px; }
+.wb-bars[hidden] { display: none; } .wb-b.wb-eq { position: absolute; right: 8px; top: 8px; width: 40px; height: 40px; min-width: 0; background: rgba(0,0,0,.42); color: #fff; opacity: .6; } .wb-b.wb-eq.on, .wb-b.wb-eq:hover { background: rgba(0,0,0,.55); opacity: 1; }
+.wb-vsrc { justify-content: center; } .wb-vsrc[hidden] { display: none; } .wb-vsrc .wb-tab { font-size: 13px; padding: 7px 13px; }
+.wb-clic { position: absolute !important; right: 12%; bottom: calc(100% - 2px); pointer-events: none; z-index: 2; }
+.wb-info { grid-area: info; align-self: end; min-width: 0; }
+.wb-wave { display: block; width: 100%; height: 64px; margin-top: 18px; cursor: pointer; touch-action: none; border-radius: 6px; } .wb-wave.fixed { cursor: default; }
+.wb-times { display: flex; justify-content: space-between; font-size: 13px; opacity: .75; font-variant-numeric: tabular-nums; margin-top: 4px; }
+.wb-ctl { display: flex; align-items: center; justify-content: center; gap: clamp(4px, 1.4vw, 16px); margin-top: 8px; }
+.wb-one { position: absolute; right: 8px; top: 7px; font-size: 10px; font-weight: 800; }
+.wb-vol { display: flex; align-items: center; gap: 10px; margin-top: 6px; } .wb-vol b { width: 2.2em; text-align: right; font-variant-numeric: tabular-nums; }
+.wb-side { grid-area: side; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.wb-tabs { display: flex; gap: 6px; } .wb-tab { border: 0; border-radius: 16px; padding: 8px 15px; background: transparent; color: inherit; opacity: .65; font: 650 14px/1 inherit; font-family: inherit; cursor: pointer; box-shadow: none; } .wb-tab[aria-pressed="true"] { background: rgba(255,255,255,.16); opacity: 1; }
+.wb-list { overflow: auto; overscroll-behavior: contain; min-height: 0; flex: 1; display: grid; align-content: start; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); column-gap: 18px; }
+.wb-row { display: flex; align-items: center; border-radius: 12px; min-width: 0; } .wb-row:hover { background: rgba(255,255,255,.08); } .wb-row.on { background: rgba(255,255,255,.13); }
+.wb-pick { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 7px 8px; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; box-shadow: none; } button.wb-pick { cursor: pointer; }
+.wb-pick em { font-style: normal; font-size: 13px; opacity: .6; font-variant-numeric: tabular-nums; } .wb-th { position: relative; width: 42px; height: 42px; flex: none; border-radius: 8px; overflow: hidden; background: rgba(255,255,255,.1); display: grid; place-items: center; } .wb-th img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.wb-tx { flex: 1; min-width: 0; } .wb-tx strong, .wb-tx small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .wb-tx strong { font-size: 15px; font-weight: 600; } .wb-tx small { font-size: 13px; opacity: .65; margin-top: 2px; }
+.wb-list .wb-note { padding: 10px 8px; grid-column: 1 / -1; }
+.wb-media .wb-b.on { color: #fff; background: rgba(255,255,255,.2); }
+.wb-body, .wb-list { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 30%, transparent) transparent; }
+/* Mesures */
+.wb-tiles { display: grid; gap: 14px; grid-template-columns: repeat(3, minmax(0, 1fr)); } .wb-tiles.two { grid-template-columns: repeat(2, minmax(0, 1fr)); } .wb-tiles.auto { grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); }
+.wb-tile { background: var(--surface); border-radius: 18px; padding: 16px; display: grid; gap: 10px; align-content: start; min-width: 0; } .wb-tile.wide { grid-column: 1 / -1; } .wb-tile small { color: var(--muted); font-size: 13px; }
+.wb-th2 { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; } .wb-th2 span { font-weight: 600; font-size: 15px; } .wb-num { font-size: 28px; font-weight: 700; } .wb-num.hot { color: var(--danger); }
+.wb-plot { position: relative; height: 96px; } .wb-plot.tall { height: 150px; } .wb-chart { width: 100%; height: 100%; display: block; touch-action: pan-y; }
+.wb-tip { position: absolute; top: -8px; background: var(--ink); color: var(--bg); padding: 4px 8px; border-radius: 7px; font-size: 12.5px; white-space: nowrap; pointer-events: none; }
+.wb-table { display: grid; gap: 2px; } .wb-tr { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 72px 58px; gap: 14px; align-items: center; padding: 6px 0; } .wb-tr span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .wb-tr em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; }
+.wb-mini { display: block; height: 6px; } .wb-mini i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--accent); }
+/* Météo */
+.wb-wx { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; } .wb-sky { font-size: 64px; line-height: 1; } .wb-huge { font-size: 68px; line-height: 1; font-weight: 700; } .wb-facts { margin-left: auto; display: flex; gap: 22px; flex-wrap: wrap; } .wb-facts small { display: block; color: var(--muted); font-size: 13px; }
+.wb-hours { display: flex; justify-content: space-between; text-align: center; } .wb-hours small, .wb-hours em { display: block; font-size: 12.5px; color: var(--muted); font-style: normal; } .wb-hours b { font-size: 20px; }
+.wb-days { background: var(--surface); border-radius: 18px; padding: 6px 16px; } .wb-day { display: grid; grid-template-columns: minmax(90px, 1.2fr) 34px 74px 38px minmax(60px, 3fr) 38px; gap: 10px; align-items: center; padding: 9px 0; } .wb-day + .wb-day { border-top: 1px solid color-mix(in srgb, var(--ink) 9%, transparent); } .wb-day b { font-size: 20px; } .wb-day em { font-style: normal; font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 2px; } .wb-day em svg { width: 16px; height: 16px; } .wb-day small { font-size: 15px; font-variant-numeric: tabular-nums; }
+.wb-temp { position: relative; display: block; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 10%, transparent); } .wb-temp i { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: var(--accent); min-width: 6px; }
+/* Son */
+.wb-mix { display: grid; grid-template-columns: minmax(90px, 190px) 46px minmax(0, 1fr) 2.4em; gap: 12px; align-items: center; background: var(--surface); border-radius: 16px; padding: 10px 16px; } .wb-mix b { text-align: right; font-variant-numeric: tabular-nums; } .wb-box .wb-mix.off input.wb-range { opacity: .4; } .wb-mix .wb-box input.wb-range { color: var(--accent); }
+.wb-mixn { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .wb-mixes { display: grid; gap: 10px; } .wb-mix.master { padding: 18px 16px; }
+/* Batteries */
+.wb-cell { position: relative; height: 40px; border-radius: 10px; background: color-mix(in srgb, var(--ink) 10%, transparent); overflow: hidden; display: grid; place-items: center; } .wb-cell > i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ok); border-radius: 0 4px 4px 0; } .wb-cell .wb-i { position: relative; } .wb-bat.low .wb-cell > i { background: var(--danger); } .wb-bat.off { opacity: .55; }
+/* OBS, presse-papier */
+.wb-acts { display: flex; flex-wrap: wrap; gap: 10px; } .wb-live { display: flex; gap: 8px; } .wb-live:empty { display: none; } .wb-pill { padding: 6px 12px; border-radius: 14px; font-weight: 650; font-size: 14px; background: var(--danger); color: #fff; } .wb-pill::before { content: "● "; }
+.wb-scenes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); gap: 12px; } .wb-scene { min-height: 92px; border: 0; border-radius: 16px; background: var(--surface); color: inherit; font: 650 17px/1.2 inherit; font-family: inherit; cursor: pointer; padding: 12px; overflow-wrap: anywhere; } .wb-scene.on { background: var(--accent); color: var(--accent-ink, #fff); }
+.wb-search { font: inherit; font-size: 17px; padding: 12px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: inherit; } .wb-clips { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.wb-clip { position: relative; text-align: left; border: 0; border-radius: 14px; background: var(--surface); color: inherit; padding: 14px 42px 14px 16px; font: inherit; cursor: pointer; display: grid; gap: 8px; align-content: space-between; } .wb-clip > span:first-child { white-space: pre-wrap; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; } .wb-clip .wb-i { position: absolute; right: 12px; top: 12px; opacity: .5; } .wb-clip .wb-i svg { width: 19px; height: 19px; } .wb-clip small { color: var(--muted); }
+/* Minuteur, horloge */
+.wb-center { align-items: center; justify-content: safe center; text-align: center; } .wb-center .wb-acts { justify-content: center; }
+.wb-ring { --p: 100%; width: min(46vh, 74vw, 380px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(closest-side, var(--bg) 91%, transparent 92%), conic-gradient(var(--accent) var(--p), color-mix(in srgb, var(--ink) 11%, transparent) 0); } .wb-ring.over { animation: wb-over 1s ease-in-out infinite alternate; } @keyframes wb-over { to { opacity: .45; } }
+.wb-time { font-size: clamp(48px, 10vh, 92px); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; } .wb-time.xl { font-size: clamp(56px, 15vw, 190px); }
+.wb-cal { display: grid; grid-template-columns: repeat(7, minmax(36px, 52px)); gap: 4px; margin-top: 12px; } .wb-cal > * { height: 38px; display: grid; place-items: center; border-radius: 19px; } .wb-cal small, .wb-cal .we { color: var(--muted); } .wb-cal .on { background: var(--accent); color: var(--accent-ink, #fff); font-weight: 700; }
+@media (max-width: 760px) {
+  .wb-veil .wb-box { height: 100%; }
+  .wb-veil { padding: max(14px, env(safe-area-inset-top)) 12px max(14px, env(safe-area-inset-bottom)); }
+  .wb-body { padding: 6px 16px 18px; } .wb-top { padding: 10px 10px 4px 18px; }
+  .wb-media { display: flex; overflow: auto; gap: 14px; } .wb-media > * { flex: none; } .wb-art { align-self: center; width: min(62vw, 34vh); margin-top: 84px; } .wb-art.wide { width: min(74vw, 420px, var(--w, 420px)); } .wb-info { width: 100%; align-self: auto; }
+  .wb-side { width: 100%; } .wb-list { overflow: visible; }
+  .wb-tiles, .wb-tiles.two { grid-template-columns: 1fr; } .wb-plot.tall { height: 120px; } .wb-facts { margin-left: 0; width: 100%; justify-content: space-between; gap: 10px; }
+  .wb-tr { grid-template-columns: minmax(0, 1fr) 66px 54px; } .wb-tr .wb-mini { display: none; }
+  .wb-mix { grid-template-columns: 46px minmax(0, 1fr) 2.4em; } .wb-mix .wb-mixn { grid-column: 1 / -1; }
+  .wb-day { grid-template-columns: minmax(80px, 1.4fr) 28px 62px 30px minmax(30px, 1.4fr) 30px; gap: 6px; }
+}
+@media (max-height: 560px) and (min-width: 761px) { .wb-veil { padding: 12px 20px; } .wb-media { overflow: auto; grid-template-rows: auto auto; } .wb-list { overflow: visible; } }
+@media (prefers-reduced-motion: reduce) { .wb-veil, .wb-ring { animation: none !important; } }`;
+  function style() { if (document.getElementById("wb-css")) return; const s = el("style"); s.id = "wb-css"; s.textContent = CSS; document.head.append(s); }
+  style();
+  window.WidgetBig = { open, close, attach, has: (k) => !!VIEWS[k], get on() { return !!cur; } };
+})();

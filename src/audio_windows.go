@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"os"
 	"sort"
 	"strings"
 	"syscall"
@@ -47,7 +48,9 @@ func (p *winPlatform) SetMasterVolume(level int) error {
 	})
 }
 
-// withSessions parcourt les sessions audio de la sortie par défaut.
+// withSessions parcourt les sessions audio de toutes les sorties : avec un
+// mélangeur (Sonar, Voicemeeter), chaque appli peut jouer ailleurs que dans la
+// sortie par défaut.
 func withSessions(f func(pid uint32, sav uintptr) error) error {
 	return withSessionStates(func(pid uint32, _ int32, sav uintptr) error { return f(pid, sav) })
 }
@@ -62,48 +65,74 @@ func withSessionStates(f func(pid uint32, state int32, sav uintptr) error) error
 			return fmt.Errorf(T("audio de Windows indisponible (0x%X)"), uint32(hr))
 		}
 		defer comRelease(en)
-		var dev uintptr
-		if hr, _, _ = syscall.SyscallN(vtbl(en, 4), en, 0, 0, uintptr(unsafe.Pointer(&dev))); hr != 0 || dev == 0 {
+		var coll uintptr
+		if hr, _, _ = syscall.SyscallN(vtbl(en, 3), en, 0, 1, uintptr(unsafe.Pointer(&coll))); hr != 0 || coll == 0 { // EnumAudioEndpoints (actives)
 			return errors.New(T("aucune sortie audio trouvée"))
 		}
-		defer comRelease(dev)
-		var mgr uintptr
-		if hr, _, _ = syscall.SyscallN(vtbl(dev, 3), dev, uintptr(unsafe.Pointer(&iidIAudioSessionManager2)), 23, 0, uintptr(unsafe.Pointer(&mgr))); hr != 0 || mgr == 0 {
-			return fmt.Errorf(T("mélangeur inaccessible (0x%X)"), uint32(hr))
+		defer comRelease(coll)
+		var n uint32
+		syscall.SyscallN(vtbl(coll, 3), coll, uintptr(unsafe.Pointer(&n)))
+		if n == 0 {
+			return errors.New(T("aucune sortie audio trouvée"))
 		}
-		defer comRelease(mgr)
-		var list uintptr
-		if hr, _, _ = syscall.SyscallN(vtbl(mgr, 5), mgr, uintptr(unsafe.Pointer(&list))); hr != 0 || list == 0 { // GetSessionEnumerator
-			return fmt.Errorf(T("mélangeur inaccessible (0x%X)"), uint32(hr))
-		}
-		defer comRelease(list)
-		var n int32
-		syscall.SyscallN(vtbl(list, 3), list, uintptr(unsafe.Pointer(&n))) // GetCount
-		for i := int32(0); i < n && i < 128; i++ {
-			var ctl uintptr
-			if hr, _, _ := syscall.SyscallN(vtbl(list, 4), list, uintptr(i), uintptr(unsafe.Pointer(&ctl))); hr != 0 || ctl == 0 { // GetSession
+		var err error
+		done := false
+		for i := uint32(0); i < n && i < 32; i++ {
+			var dev uintptr
+			if hr, _, _ := syscall.SyscallN(vtbl(coll, 4), coll, uintptr(i), uintptr(unsafe.Pointer(&dev))); hr != 0 || dev == 0 {
 				continue
 			}
-			var ctl2, sav uintptr
-			syscall.SyscallN(vtbl(ctl, 0), ctl, uintptr(unsafe.Pointer(&iidIAudioSessionControl2)), uintptr(unsafe.Pointer(&ctl2)))
-			syscall.SyscallN(vtbl(ctl, 0), ctl, uintptr(unsafe.Pointer(&iidISimpleAudioVolume)), uintptr(unsafe.Pointer(&sav)))
-			var state int32
-			syscall.SyscallN(vtbl(ctl, 3), ctl, uintptr(unsafe.Pointer(&state))) // GetState : 2 = expirée
-			var pid uint32
-			if ctl2 != 0 {
-				syscall.SyscallN(vtbl(ctl2, 14), ctl2, uintptr(unsafe.Pointer(&pid))) // GetProcessId
-				comRelease(ctl2)
+			if e := deviceSessions(dev, f); e != nil {
+				err = e
+			} else {
+				done = true
 			}
-			if sav != 0 && state != 2 {
-				_ = f(pid, state, sav)
-			}
-			if sav != 0 {
-				comRelease(sav)
-			}
-			comRelease(ctl)
+			comRelease(dev)
 		}
-		return nil
+		if done {
+			return nil
+		}
+		return err
 	})
+}
+
+func deviceSessions(dev uintptr, f func(pid uint32, state int32, sav uintptr) error) error {
+	var mgr uintptr
+	if hr, _, _ := syscall.SyscallN(vtbl(dev, 3), dev, uintptr(unsafe.Pointer(&iidIAudioSessionManager2)), 23, 0, uintptr(unsafe.Pointer(&mgr))); hr != 0 || mgr == 0 {
+		return fmt.Errorf(T("mélangeur inaccessible (0x%X)"), uint32(hr))
+	}
+	defer comRelease(mgr)
+	var list uintptr
+	if hr, _, _ := syscall.SyscallN(vtbl(mgr, 5), mgr, uintptr(unsafe.Pointer(&list))); hr != 0 || list == 0 { // GetSessionEnumerator
+		return fmt.Errorf(T("mélangeur inaccessible (0x%X)"), uint32(hr))
+	}
+	defer comRelease(list)
+	var n int32
+	syscall.SyscallN(vtbl(list, 3), list, uintptr(unsafe.Pointer(&n))) // GetCount
+	for i := int32(0); i < n && i < 128; i++ {
+		var ctl uintptr
+		if hr, _, _ := syscall.SyscallN(vtbl(list, 4), list, uintptr(i), uintptr(unsafe.Pointer(&ctl))); hr != 0 || ctl == 0 { // GetSession
+			continue
+		}
+		var ctl2, sav uintptr
+		syscall.SyscallN(vtbl(ctl, 0), ctl, uintptr(unsafe.Pointer(&iidIAudioSessionControl2)), uintptr(unsafe.Pointer(&ctl2)))
+		syscall.SyscallN(vtbl(ctl, 0), ctl, uintptr(unsafe.Pointer(&iidISimpleAudioVolume)), uintptr(unsafe.Pointer(&sav)))
+		var state int32
+		syscall.SyscallN(vtbl(ctl, 3), ctl, uintptr(unsafe.Pointer(&state))) // GetState : 2 = expirée
+		var pid uint32
+		if ctl2 != 0 {
+			syscall.SyscallN(vtbl(ctl2, 14), ctl2, uintptr(unsafe.Pointer(&pid))) // GetProcessId
+			comRelease(ctl2)
+		}
+		if sav != 0 && state != 2 {
+			_ = f(pid, state, sav)
+		}
+		if sav != 0 {
+			comRelease(sav)
+		}
+		comRelease(ctl)
+	}
+	return nil
 }
 
 func processNamesByPID() map[uint32]string {
@@ -126,7 +155,7 @@ func sessionName(pid uint32, names map[uint32]string) string {
 		return T("Sons système")
 	}
 	n := names[pid]
-	if n == "" {
+	if n == "" || strings.EqualFold(n, "audiodg.exe") { // le moteur audio de Windows lui-même
 		return ""
 	}
 	return strings.TrimSuffix(strings.TrimSuffix(n, ".exe"), ".EXE")
@@ -136,20 +165,28 @@ func sessionName(pid uint32, names map[uint32]string) string {
 func (p *winPlatform) AudioSessions() ([]AudioSession, error) {
 	names := processNamesByPID()
 	byName := map[string]*AudioSession{}
-	err := withSessions(func(pid uint32, sav uintptr) error {
+	hideSelf, self := live.listening() && !soundsPlaying(), uint32(os.Getpid())
+	live := map[string]bool{}
+	err := withSessionStates(func(pid uint32, state int32, sav uintptr) error {
 		name := sessionName(pid, names)
-		if name == "" {
+		// Suivre le son du PC ouvre une ligne muette au nom de Declic : seule sa
+		// table de sons a sa place dans le mélangeur.
+		if name == "" || hideSelf && pid == self {
 			return nil
 		}
 		var lvl float32
 		var m int32
 		syscall.SyscallN(vtbl(sav, 4), sav, uintptr(unsafe.Pointer(&lvl))) // GetMasterVolume
 		syscall.SyscallN(vtbl(sav, 6), sav, uintptr(unsafe.Pointer(&m)))   // GetMute
-		if s, ok := byName[strings.ToLower(name)]; ok {
-			s.Level = max(s.Level, int(lvl*100+0.5))
+		k := strings.ToLower(name)
+		if s, ok := byName[k]; ok && (live[k] || state != 1) {
+			if live[k] == (state == 1) { // la même appli deux fois : la plus forte
+				s.Level, s.Muted = max(s.Level, int(lvl*100+0.5)), s.Muted && m != 0
+			}
 			return nil
 		}
-		byName[strings.ToLower(name)] = &AudioSession{Name: name, Level: int(lvl*100 + 0.5), Muted: m != 0}
+		live[k] = state == 1 // une session qui joue passe avant une session en attente
+		byName[k] = &AudioSession{Active: state == 1, Name: name, Level: int(lvl*100 + 0.5), Muted: m != 0}
 		return nil
 	})
 	out := []AudioSession{}

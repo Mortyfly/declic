@@ -78,7 +78,7 @@ func (p *winPlatform) MediaNow() (MediaInfo, error) {
 				return c, nil
 			}
 		}
-		if g, ok := p.mediaFromAudio(); ok {
+		if g, ok := p.mediaFromAudio(m.Skipped); ok {
 			markGuessShown(true)
 			if g.Stuck = m.Stuck; g.Playing || !cider {
 				return g, nil
@@ -102,7 +102,7 @@ func (p *winPlatform) MediaNow() (MediaInfo, error) {
 	// suivant partirait vers l'autre lecteur), jusqu'à ce qu'un lecteur déclaré
 	// se remette à jouer.
 	if !m.Playing {
-		if g, ok := p.mediaFromAudio(); ok && (g.Playing || m.Title == "" || guessShownRecently()) {
+		if g, ok := p.mediaFromAudio(m.Skipped); ok && (g.Playing || m.Title == "" || guessShownRecently()) {
 			markGuessShown(true)
 			return g, nil
 		}
@@ -583,33 +583,42 @@ func withMediaSession(f func(sess uintptr, status int32) error) error {
 			syscall.SyscallN(vtbl(pb, 7), pb, uintptr(unsafe.Pointer(&st))) // get_PlaybackStatus
 			return st
 		}
-		best, bestStatus := cur, int32(-1)
-		if cur != 0 {
-			bestStatus = status(cur)
+		// La session courante si elle joue, sinon une autre qui joue, sinon la
+		// première ouverte. Les vidéos des réseaux sociaux ne comptent pas.
+		mediaSkipped = false
+		best, bestStatus := uintptr(0), int32(-1)
+		try := func(sess uintptr) (kept bool) {
+			st := status(sess)
+			if st < 0 && sess != cur || best != 0 && st != 4 {
+				return false
+			}
+			if socialSession(sess, st) {
+				mediaSkipped = mediaSkipped || st == 4
+				return false
+			}
+			if best != 0 && best != cur {
+				comRelease(best)
+			}
+			best, bestStatus = sess, st
+			return true
 		}
-		if bestStatus != 4 { // la session courante ne joue pas : chercher une session qui joue
+		if cur != 0 {
+			try(cur)
+		}
+		if bestStatus != 4 {
 			var list uintptr
 			if r, _, _ := syscall.SyscallN(vtbl(mgr, 7), mgr, uintptr(unsafe.Pointer(&list))); r == 0 && list != 0 { // GetSessions
 				defer comRelease(list)
 				var n uint32
 				syscall.SyscallN(vtbl(list, 7), list, uintptr(unsafe.Pointer(&n))) // get_Size
-				for i := uint32(0); i < n && i < 32; i++ {
+				for i := uint32(0); i < n && i < 32 && bestStatus != 4; i++ {
 					var sess uintptr
 					if r, _, _ := syscall.SyscallN(vtbl(list, 6), list, uintptr(i), uintptr(unsafe.Pointer(&sess))); r != 0 || sess == 0 { // GetAt
 						continue
 					}
-					st := status(sess)
-					if st == 4 || (best == 0 && st >= 0) {
-						if best != 0 && best != cur {
-							comRelease(best)
-						}
-						best, bestStatus = sess, st
-						if st == 4 {
-							break
-						}
-						continue
+					if !try(sess) {
+						comRelease(sess)
 					}
-					comRelease(sess)
 				}
 			}
 		}
@@ -623,10 +632,89 @@ func withMediaSession(f func(sess uintptr, status int32) error) error {
 	})
 }
 
+// mediaSkipped : une vidéo d'un réseau social jouait au dernier choix.
+var mediaSkipped bool
+
+// socialSeen : le dernier avis rendu sur une session de navigateur. Relire le
+// titre a un coût chez Windows : il ne l'est que si la vidéo a changé, ou
+// toutes les trois secondes.
+var socialSeen struct {
+	key    string
+	at     time.Time
+	social bool
+}
+
+var socials socialMemory
+
+// browserTabs : l'onglet affiché dans chaque fenêtre de navigateur.
+func browserTabs() (out []string) {
+	for _, w := range (&winPlatform{}).Windows() {
+		if isBrowserApp(w.Process) {
+			out = append(out, tabTitle(strings.TrimSpace(w.Title)))
+		}
+	}
+	return out
+}
+
+func socialSession(sess uintptr, st int32) bool {
+	var h uintptr
+	if r, _, _ := syscall.SyscallN(vtbl(sess, 6), sess, uintptr(unsafe.Pointer(&h))); r != 0 { // SourceAppUserModelId
+		return false
+	}
+	app := hstring(h)
+	if !isBrowserApp(app) {
+		return false
+	}
+	var end int64
+	var tl uintptr
+	if r, _, _ := syscall.SyscallN(vtbl(sess, 8), sess, uintptr(unsafe.Pointer(&tl))); r == 0 && tl != 0 { // GetTimelineProperties
+		syscall.SyscallN(vtbl(tl, 7), tl, uintptr(unsafe.Pointer(&end)))
+		comRelease(tl)
+	}
+	key := app + "|" + strconv.FormatInt(end, 10) + "|" + strconv.Itoa(int(st))
+	if key == socialSeen.key && time.Since(socialSeen.at) < 3*time.Second {
+		return socialSeen.social
+	}
+	var pop, props uintptr
+	if r, _, _ := syscall.SyscallN(vtbl(sess, 7), sess, uintptr(unsafe.Pointer(&pop))); r != 0 || pop == 0 { // TryGetMediaPropertiesAsync
+		return false
+	}
+	defer comRelease(pop)
+	if awaitAsync(pop) != nil {
+		return false
+	}
+	if r, _, _ := syscall.SyscallN(vtbl(pop, 8), pop, uintptr(unsafe.Pointer(&props))); r != 0 || props == 0 {
+		return false
+	}
+	defer comRelease(props)
+	var t, a uintptr
+	title, artist := "", ""
+	if r, _, _ := syscall.SyscallN(vtbl(props, 6), props, uintptr(unsafe.Pointer(&t))); r == 0 {
+		title = hstring(t)
+	}
+	if r, _, _ := syscall.SyscallN(vtbl(props, 9), props, uintptr(unsafe.Pointer(&a))); r == 0 {
+		artist = hstring(a)
+	}
+	next := false
+	var pb, ctl uintptr
+	if r, _, _ := syscall.SyscallN(vtbl(sess, 9), sess, uintptr(unsafe.Pointer(&pb))); r == 0 && pb != 0 { // GetPlaybackInfo
+		if r, _, _ := syscall.SyscallN(vtbl(pb, 6), pb, uintptr(unsafe.Pointer(&ctl))); r == 0 && ctl != 0 { // Controls
+			var v uint32
+			syscall.SyscallN(vtbl(ctl, 12), ctl, uintptr(unsafe.Pointer(&v))) // IsNextEnabled
+			next = v&0xFF != 0
+			comRelease(ctl)
+		}
+		comRelease(pb)
+	}
+	socialSeen.key, socialSeen.at = key, time.Now()
+	socialSeen.social = socials.judge(app, title, artist, st == 4, next, browserTabs, time.Now())
+	return socialSeen.social
+}
+
 // asyncBool lance une opération « Try…Async » (méthode n° i) et lit son résultat.
-func asyncBool(obj uintptr, i int) bool {
+func asyncBool(obj uintptr, i int, args ...uintptr) bool {
 	var op uintptr
-	if r, _, _ := syscall.SyscallN(vtbl(obj, i), obj, uintptr(unsafe.Pointer(&op))); r != 0 || op == 0 {
+	if r, _, _ := syscall.SyscallN(vtbl(obj, i), append(append([]uintptr{obj}, args...), uintptr(unsafe.Pointer(&op)))...); r != 0 || op == 0 {
 		return false
 	}
 	defer comRelease(op)
@@ -643,8 +731,16 @@ func asyncBool(obj uintptr, i int) bool {
 // mediaControlWinRT : lecture/pause, suivant, précédent… sur la session choisie.
 func mediaControlWinRT(op string) (bool, error) {
 	done := false
+	op, arg, _ := strings.Cut(op, ":") // « seek:61000 », « shuffle:1 », « repeat:all »
 	err := withMediaSession(func(sess uintptr, status int32) error {
 		switch op {
+		case "seek": // TryChangePlaybackPositionAsync, en centaines de ns
+			ms, err := strconv.ParseInt(arg, 10, 64)
+			done = err == nil && asyncBool(sess, 24, uintptr(ms*10000))
+		case "shuffle": // TryChangeShuffleActiveAsync
+			done = asyncBool(sess, 23, map[string]uintptr{"1": 1}[arg])
+		case "repeat": // TryChangeAutoRepeatModeAsync : aucun, morceau, liste
+			done = asyncBool(sess, 21, map[string]uintptr{"one": 1, "all": 2}[arg])
 		case "playpause":
 			// Pause ou lecture explicite selon l'état (sans risque de double
 			// bascule), puis la bascule si le lecteur refuse.
@@ -681,6 +777,7 @@ func mediaInfoWinRT(art *mediaArt, artTry func()) (MediaInfo, error) {
 		if r, _, _ := syscall.SyscallN(vtbl(sess, 6), sess, uintptr(unsafe.Pointer(&app))); r == 0 { // SourceAppUserModelId
 			m.App = hstring(app)
 		}
+		mediaModes(sess, &m)
 		// Position et durée (quand le lecteur les donne).
 		var tl uintptr
 		if r, _, _ := syscall.SyscallN(vtbl(sess, 8), sess, uintptr(unsafe.Pointer(&tl))); r == 0 && tl != 0 { // GetTimelineProperties
@@ -748,7 +845,45 @@ func mediaInfoWinRT(art *mediaArt, artTry func()) (MediaInfo, error) {
 		}
 		return nil
 	})
+	m.Skipped = mediaSkipped
+	socials.kept(m, time.Now())
 	return m, err
+}
+
+// mediaModes : ce que le lecteur accepte (avancer dans le morceau, lecture
+// aléatoire, répétition) et où il en est.
+func mediaModes(sess uintptr, m *MediaInfo) {
+	var pb uintptr
+	if r, _, _ := syscall.SyscallN(vtbl(sess, 9), sess, uintptr(unsafe.Pointer(&pb))); r != 0 || pb == 0 { // GetPlaybackInfo
+		return
+	}
+	defer comRelease(pb)
+	var ctl uintptr
+	if r, _, _ := syscall.SyscallN(vtbl(pb, 6), pb, uintptr(unsafe.Pointer(&ctl))); r == 0 && ctl != 0 { // Controls
+		defer comRelease(ctl)
+		on := func(i int) bool {
+			var v uint32
+			r, _, _ := syscall.SyscallN(vtbl(ctl, i), ctl, uintptr(unsafe.Pointer(&v)))
+			return r == 0 && v&0xFF != 0
+		}
+		m.CanShuffle, m.CanRepeat, m.Seek = on(17), on(18), on(20)
+	}
+	ref := func(i int) (uint32, bool) { // IReference<T> : peut manquer
+		var p uintptr
+		if r, _, _ := syscall.SyscallN(vtbl(pb, i), pb, uintptr(unsafe.Pointer(&p))); r != 0 || p == 0 {
+			return 0, false
+		}
+		defer comRelease(p)
+		var v uint32
+		r, _, _ := syscall.SyscallN(vtbl(p, 6), p, uintptr(unsafe.Pointer(&v)))
+		return v, r == 0
+	}
+	if v, ok := ref(9); ok && v < 3 {
+		m.Repeat = []string{"off", "one", "all"}[v]
+	}
+	if v, ok := ref(11); ok {
+		m.Shuffle = v&0xFF != 0
+	}
 }
 
 // mediaThumbnail : la pochette du morceau (PNG ou JPEG), 3 Mo au plus.

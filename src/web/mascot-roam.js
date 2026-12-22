@@ -26,6 +26,7 @@
 //     courier: () => élément | null,           // où il porte les fichiers envoyés
 //     toast: () => élément | null,             // la bulle d'erreur
 //     music: () => élément | null,             // un widget qui joue de la musique (data-track : le morceau)
+//     tempo: async () => {},                   // demande le tempo de la musique (Mascot.tempo)
 //     live: () => élément | null,              // le bouton « Direct » allumé d'OBS
 //     cell: (el) => élément,                   // la case qui contient un élément
 //     status: async () => ({ running, celebrate }),  // raccourcis en cours, cap de lancements à fêter
@@ -47,6 +48,9 @@
   const ABORT = new Error("mascot-abort");
 
   let cfg = null, layer = null, m = null;
+  // La couche (layer) couvre l'écran et ne bouge jamais : son bord coupe ce qui
+  // dépasse. C'est son contenu (rail) qui suit le bloc de Clic.
+  let rail = null, SAFE = 0;
   const st = { busy: false, abort: false, pending: null, shown: false, dragging: false, napping: false, napDone: false,
     lastInput: Date.now(), lastKey: 0, lastVisit: 0, lastEvent: 0, lastMusic: 0, live: false, clicks: [], timer: 0, px: -1, py: -1,
     curEl: null, anchor: null, ox: 0, oy: 0, party: 0, rubs: [], rubX: 0, rubDir: 0, lastPet: 0, asked: 0, brandBusy: false, fidget: Date.now() + 20000 };
@@ -58,6 +62,7 @@
     S = Math.round(cfg.size() || 30);
     C = S / 15.8; W = Math.round(S * 9.8 / 15.8); H0 = S * 15.4 / 15.8;
     if (m && Math.abs(m._cell - C) > 0.01) Mascot.size(m, S);
+    if (rail) SAFE = rail.previousElementSibling.offsetHeight || 0;
   }
   // Les pieds en (x, y) : position de l'élément (translation).
   const tx = (x) => x - W / 2, ty = (y) => y - H0;
@@ -68,6 +73,10 @@
   function check() { if (st.abort) throw ABORT; }
   const $ = async (p) => { await p; check(); };
   async function idle(ms) { const t = Date.now(); while (Date.now() - t < ms) { await sleep(110); check(); } }
+
+  // Place à garder au-dessus d'un rebord : sa taille, un chapeau, et la barre
+  // d'état du téléphone ou de la tablette.
+  const headroom = () => SAFE + S * 1.4;
 
   function covered(el, x, y) {
     const top = document.elementFromPoint(x, y);
@@ -81,7 +90,7 @@
       if (!el || !el.getBoundingClientRect) continue;
       const r = el.getBoundingClientRect();
       // Assez de place pour lui au-dessus : sa tête ne sort pas de la fenêtre.
-      if (r.width < W * 1.8 || r.top < S * 1.3 || r.top > innerHeight - 14 || r.left < -1 || r.right > innerWidth + 1) continue;
+      if (r.width < W * 1.8 || r.top < headroom() || r.top > innerHeight - 14 || r.left < -1 || r.right > innerWidth + 1) continue;
       if (covered(el, r.left + r.width / 2, r.top + 4)) continue;
       out.push({ x1: r.left + W / 2 + 3, x2: r.right - W / 2 - 3, y: r.top, el });
     }
@@ -103,7 +112,7 @@
   }
   const same = (a, b) => !!a && !!b && (a.floor ? !!b.floor : a.el === b.el);
   const fresh = (L) => (L.floor ? ground0() : ledgeOf(L.el));
-  const fits = (L) => !!L && L.y >= S * 1.3 && L.y <= innerHeight - 10 && !covered(L.el, (L.x1 + L.x2) / 2, L.y + 4);
+  const fits = (L) => !!L && L.y >= headroom() && L.y <= innerHeight - 10 && !covered(L.el, (L.x1 + L.x2) / 2, L.y + 4);
   // Le rebord le plus proche sous un point (pour atterrir).
   function below(x, y, list) {
     let best = null;
@@ -162,7 +171,7 @@
     if (!m || (!st.ox && !st.oy)) return;
     A.place(m, m._x + st.ox, m._y + st.oy);
     st.ox = st.oy = 0;
-    layer.style.transform = "";
+    rail.style.transform = "";
     if (st.curEl) st.anchor = st.curEl.getBoundingClientRect();
   }
   function anchorTo(el) { rebase(); st.curEl = el || null; st.anchor = st.last = el ? el.getBoundingClientRect() : null; }
@@ -190,7 +199,7 @@
     const ox = r.left - st.anchor.left, oy = r.top - st.anchor.top;
     if (ox === st.ox && oy === st.oy) return;
     st.ox = ox; st.oy = oy;
-    layer.style.transform = ox || oy ? "translate(" + ox + "px," + oy + "px)" : "";
+    rail.style.transform = ox || oy ? "translate(" + ox + "px," + oy + "px)" : "";
   }
   // Surveillance pendant qu'il est là : bloc retiré ou caché (changement
   // d'onglet), passé sous autre chose, sorti de l'écran, page indisponible.
@@ -225,7 +234,7 @@
     if (layer) return;
     const s = document.createElement("style");
     s.textContent = ".m-roam{position:fixed;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:70;overflow:hidden}" +
-      ".m-roam[hidden]{display:none}.m-roam .mascot{position:absolute;left:0;top:0;touch-action:none;cursor:grab;will-change:transform;-webkit-touch-callout:none;-webkit-user-drag:none}" +
+      ".m-roam[hidden]{display:none}.m-rail{position:absolute;top:0;left:0;right:0;bottom:0}.m-safe{position:fixed;top:0;visibility:hidden;pointer-events:none;height:env(safe-area-inset-top,0px)}.m-roam .mascot{position:absolute;left:0;top:0;touch-action:none;cursor:grab;will-change:transform;-webkit-touch-callout:none;-webkit-user-drag:none}" +
       ".m-roam .mascot.m-drag{cursor:grabbing}" +
       ".m-say{position:absolute;left:0;top:0;padding:5px 10px;border-radius:9px;background:#ffd23f;color:#15120e;font:700 13px/1.25 system-ui,sans-serif;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.35);transform-origin:50% 100%;animation:m-say .35s cubic-bezier(.3,1.6,.5,1)}" +
       "@keyframes m-say{from{opacity:0;transform:scale(.4)}}" +
@@ -238,8 +247,15 @@
     m = Mascot.create({ size: S, playful: false });
     m._cut = () => st.abort; // une marche s'arrête là où il est
     m.style.opacity = "0";
-    layer.append(m);
+    rail = document.createElement("div");
+    rail.className = "m-rail";
+    rail.append(m);
+    const safe = document.createElement("div");
+    safe.className = "m-safe";
+    layer.append(safe, rail);
     document.body.append(layer);
+    m._minY = () => SAFE + S * 0.2 - st.oy;
+    m._room = () => (m._y + H0 + st.oy - SAFE) / S;
     m.addEventListener("pointerdown", grab);
     m.addEventListener("touchstart", noScroll, { passive: false });
     m.addEventListener("touchmove", noScroll, { passive: false });
@@ -257,7 +273,7 @@
   function say(text) {
     const s = document.createElement("div");
     s.className = "m-say"; s.textContent = text;
-    layer.append(s);
+    rail.append(s);
     const [x, y] = feet(), w = s.offsetWidth;
     s.style.left = clamp(x - w / 2, 4, innerWidth - w - 4) + "px";
     s.style.top = Math.max(4, y - H0 - S * 0.75 - s.offsetHeight) + "px";
@@ -269,7 +285,7 @@
     clearInterval(guard); guard = 0; strikes = 0;
     st.shown = false; st.napping = false; st.resident = false; st.leaving = false; st.dancing = false;
     st.ox = st.oy = 0; st.anchor = null; st.curEl = null;
-    if (layer) layer.style.transform = "";
+    if (rail) rail.style.transform = "";
     if (m) { m.style.transition = "none"; m.style.opacity = "0"; m.style.pointerEvents = "none"; }
     if (layer) layer.hidden = true;
   }
@@ -824,7 +840,7 @@
     const el = cfg.music && cfg.music();
     if (!el) return null;
     const cell = cfg.cell ? cfg.cell(el) : el, r = cell.getBoundingClientRect();
-    return inside(r) && r.width > W * 1.8 && r.top >= S * 1.3 && r.top < innerHeight - 10 && !covered(cell, r.left + r.width / 2, r.top + 4) ? el : null;
+    return inside(r) && r.width > W * 1.8 && r.top >= headroom() && r.top < innerHeight - 10 && !covered(cell, r.left + r.width / 2, r.top + 4) ? el : null;
   }
   // Il monte sur le widget et danse tant que la musique joue (ms : une visite
   // seulement). Un autre style toutes les dix secondes, et à chaque morceau.
@@ -832,7 +848,7 @@
     const L0 = ledgeOf(cfg.cell ? cfg.cell(el) : el);
     if (!L0) return;
     st.dancing = true;
-    let last = "", track = el.dataset.track || "";
+    let last = "", track = el.dataset.track || "", asked = 0;
     const t0 = Date.now(), over = () => ms && Date.now() - t0 > ms;
     // Le widget se redessine de temps en temps : un court silence ne compte pas.
     const playing = async () => { for (let i = 0; i < 12; i++) { const e = cfg.music(); if (e) return e; await idle(250); } return null; };
@@ -849,7 +865,9 @@
         const until = Date.now() + (calm ? 30000 : rnd(8000, 14000));
         let next = false;
         while (Date.now() < until && !over()) {
-          await idle(300);
+          await idle(150);
+          if (cfg.tempo && !calm && Date.now() - asked > 1600) { asked = Date.now(); cfg.tempo(); }
+          Mascot.beat(m);
           const e = cfg.music();
           if (!e) break;
           if ((e.dataset.track || "") !== track) { track = e.dataset.track || ""; next = true; break; }

@@ -30,8 +30,18 @@ var mediaOps = map[string]string{"playpause": "playpause", "next": "next", "prev
 func widgetRoutes(api *http.ServeMux) {
 	widgetRoutes2(api)
 	batteryRoutes(api)
+	liveRoutes(api)
+	mediaQueueRoutes(api)
+	mediaVolumeRoutes(api)
+	mediaWaveRoutes(api)
 	api.HandleFunc("GET /api/perf", func(w http.ResponseWriter, r *http.Request) {
-		writeJSON(w, 200, plat.Perf())
+		p := plat.Perf()
+		perfPast.add(float64(p.CPU), float64(p.GPU), float64(p.RAM))
+		if r.URL.Query().Get("more") == "" {
+			writeJSON(w, 200, p)
+			return
+		}
+		writeJSON(w, 200, map[string]any{"now": p, "past": perfPast.list(), "apps": topApps()})
 	})
 	api.HandleFunc("GET /api/media", func(w http.ResponseWriter, r *http.Request) {
 		m, err := plat.MediaNow()
@@ -40,6 +50,11 @@ func widgetRoutes(api *http.ServeMux) {
 		}
 		m.Music = m.isMusic()
 		m.App = prettyAppID(m.App)
+		heard.note(m)
+		waves.see(m)
+		if isCider(m.App) && m.DurationMs > 0 {
+			m.Seek = true // par sa télécommande, voir /api/media/set
+		}
 		writeJSON(w, 200, m)
 	})
 	api.HandleFunc("POST /api/media/repair", func(w http.ResponseWriter, r *http.Request) {
@@ -88,6 +103,9 @@ func prettyAppID(id string) string {
 	id = strings.TrimSuffix(strings.TrimSuffix(id, ".exe"), ".EXE")
 	if i := strings.LastIndexAny(id, `\/`); i >= 0 {
 		id = id[i+1:]
+	}
+	if i := strings.IndexByte(id, '.'); i > 0 && len(id)-i > 20 && !strings.ContainsAny(id[i+1:], ".- _") {
+		id = id[:i] // « Helium.BEN7YJ5P44LJY6BZH2CQCKAW6Q » : un navigateur et son profil
 	}
 	switch strings.ToLower(id) {
 	case "app", "":

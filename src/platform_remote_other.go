@@ -12,3 +12,15 @@ func (p *otherPlatform) FullscreenApp() FullscreenInfo {
 	defer p.mu.Unlock()
 	return p.Full
 }
+
+func (p *otherPlatform) PenInject(in PenInput) error {
+	p.event("stylet %d,%d pression %d près %t posé %t", in.X, in.Y, in.Pressure, in.Near, in.Touch)
+	return nil
+}
+func (p *otherPlatform) PenClose() {}
+func (p *otherPlatform) PenTarget(window bool) (PenArea, error) {
+	if window {
+		return PenArea{100, 100, 801, 601, "Sans titre - Paint"}, nil
+	}
+	return PenArea{W: 1920, H: 1080}, nil
+}

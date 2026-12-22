@@ -205,3 +205,46 @@ func TestBatteryTwins(t *testing.T) {
 		t.Fatalf("dernier vu : %+v", v)
 	}
 }
+
+// Un appareil qui ne répond jamais ne bloque ni la page, ni les suivantes.
+func TestBatteriesNeverBlock(t *testing.T) {
+	old, wait := batteryRead, batteryWait
+	hold := make(chan struct{})
+	batteryRead, batteryWait = func() []batteryDevice { <-hold; return nil }, 40*time.Millisecond
+	done := batteryRun
+	defer func() {
+		close(hold)
+		batteryMu.Lock()
+		done = batteryRun
+		batteryMu.Unlock()
+		if done != nil {
+			<-done
+		}
+		batteryRead, batteryWait = old, wait
+	}()
+	for range 3 {
+		if t0 := time.Now(); batteriesNow(0) == nil && time.Since(t0) > time.Second {
+			t.Fatal("la page attend l'appareil")
+		} else if time.Since(t0) > time.Second {
+			t.Fatal("trop long")
+		}
+	}
+}
+
+func TestBatteryReadPanic(t *testing.T) {
+	t.Setenv("DECLIC_DATA", t.TempDir())
+	old := batteryRead
+	defer func() { batteryRead = old }()
+	batteryRead = func() []batteryDevice { panic("pilote en panne") }
+	batteriesNow(0)
+	for range 100 {
+		batteryMu.Lock()
+		done := batteryRun == nil
+		batteryMu.Unlock()
+		if done {
+			return
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	t.Fatal("la lecture en panne bloque les suivantes")
+}
