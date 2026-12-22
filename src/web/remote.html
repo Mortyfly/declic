@@ -141,6 +141,26 @@
   .wsub { font-size: 13px; color: var(--muted); }
   .wrange { flex: 1; min-width: 0; accent-color: var(--accent); height: 28px; }
   .wplug .wrow { flex-wrap: wrap; }
+  .wplug .wrow:empty, .wplug .wsub:empty { display: none; }
+  .wstatbar { display: block; height: 3px; border-radius: 2px; overflow: hidden; background: var(--fill); }
+  .wstatbar[hidden], .wstats[hidden] { display: none; }
+  .wstatbar i { display: block; height: 100%; width: 0; border-radius: 2px; background: var(--accent); transition: width .4s; }
+  .wstatbar.hot i { background: var(--danger); }
+  .wbig.hot, .wstat.hot b { color: var(--danger); }
+  .wstats { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 16px 18px; }
+  .wstat { display: grid; gap: 5px; align-content: start; min-width: 0; }
+  .wstat > span:first-child { font: 600 11px var(--label); text-transform: uppercase; letter-spacing: .12em; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wstat b { font-size: 26px; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wstat.long b { font-size: 17px; line-height: 1.6; } /* « 9,2 / 10,6 » en entier, même hauteur de ligne */
+  .grid .wcell.solo { grid-column: 1 / -1 !important; grid-row: auto !important; min-height: 0; overflow: hidden; align-content: stretch; grid-template-rows: auto 1fr; }
+  .wcell.solo .wstats { min-height: 0; grid-auto-rows: minmax(0, 1fr); gap: 0 22px; }
+  .wcell.solo .wstat { align-content: center; gap: calc(var(--fs) * .14); }
+  .wcell.solo .wstat > span:first-child { font-size: clamp(11px, calc(var(--fs) * .3), 20px); }
+  .wcell.solo .wstat b { font-size: var(--fs); }
+  .wcell.solo .wstat.long b { font-size: calc(var(--fs) * .56); line-height: 1.15; white-space: normal; min-height: calc(var(--fs) * 1.05); display: flex; align-items: center; flex-wrap: wrap; }
+  .wcell.solo .wstatbar { height: clamp(3px, calc(var(--fs) * .09), 7px); }
+  .wcell.size-s .wstats { grid-template-columns: 1fr; gap: 10px; }
+  .wcell.size-s .wstat b { font-size: 19px; }
   .wplug .wpads { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; max-height: 380px; overflow-y: auto; -webkit-overflow-scrolling: touch; align-content: start; }
   .wpad { min-height: 54px; min-width: 0; border: 0; border-radius: 12px; padding: 6px 8px; background: var(--fill); color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; line-height: 1.2; cursor: pointer; transition: transform .08s; }
   .wpad span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
@@ -160,7 +180,38 @@
   .wchip { border: 0; border-radius: 999px; padding: 7px 12px; background: var(--fill); color: var(--ink); font: inherit; font-size: 14px; }
   .wchip.on { background: var(--accent); color: #fff; }
   .wmix { display: grid; gap: 4px; }
-  .wmrow { display: grid; grid-template-columns: minmax(70px, 34%) 1fr; gap: 8px; align-items: center; }
+  .wmrow.two { grid-template-columns: minmax(70px, 34%) 1fr; }
+  .wmmute { width: 36px; height: 32px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: inherit; display: grid; place-items: center; }
+  .wmmute .i { width: 18px; height: 18px; }
+  .wmmute.on { color: var(--danger); }
+  .wcell.lcd .wmmute.on { color: var(--lcd-hot); }
+  .wgname { font-weight: 700; font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .wgnums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .wgnums div { display: grid; }
+  .wgnums span { font-size: 11px; opacity: .8; }
+  .wgnums b { font-size: 20px; }
+  .wgnums .hot b { color: var(--lcd-hot, var(--danger)); }
+  .wgame .wbtn { flex: 1; min-height: 44px; display: grid; place-items: center; }
+  .wgame .wbtn .i { width: 22px; height: 22px; }
+  .wgame .wbtn.on { color: var(--lcd-hot, var(--danger)); }
+  /* Pavé tactile */
+  .pad { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 70; background: var(--bg); display: flex; flex-direction: column; gap: 10px;
+    padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+  .pad[hidden] { display: none; }
+  .pad-top { display: flex; align-items: center; gap: 10px; }
+  .pad-top strong { flex: 1; }
+  .pad-area { flex: 1; min-height: 120px; border-radius: 18px; background: var(--fill); box-shadow: inset 0 2px 6px rgba(0,0,0,.18); display: grid; place-items: center; text-align: center; padding: 20px; color: var(--muted);
+    touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .pad-area.drag { box-shadow: inset 0 0 0 3px var(--accent); }
+  .pad-area p { pointer-events: none; margin: 0; max-width: 300px; }
+  .pad-area.used p { opacity: 0; transition: opacity .6s; }
+  .pad-clicks { display: grid; grid-template-columns: 2fr 1fr 2fr; gap: 8px; }
+  .pad-clicks button { min-height: 52px; }
+  .pad-keys { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+  .pad-keys button { flex: none; min-width: 48px; min-height: 42px; }
+  .pad-type { display: flex; gap: 8px; }
+  .pad-type input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 10px 12px; border: 0; border-radius: 12px; background: var(--fill); color: var(--ink); }
+  .wmrow { display: grid; grid-template-columns: minmax(70px, 30%) auto 1fr; gap: 8px; align-items: center; }
   .wmname { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .wemoji { font-size: 34px; line-height: 1; }
   .wclips { display: grid; gap: 6px; }
@@ -249,6 +300,7 @@
   /* Lecteur reconnu au son seulement : suivant / précédent n'y arrivent pas. */
   .wmedia.guess .ctl button:not(.main) { visibility: hidden; }
   .wmedia .meta { min-width: 0; }
+  .wmedia .wstuck { margin-top: 6px; border: 0; border-radius: 8px; padding: 7px 10px; font: 600 12.5px/1.2 inherit; font-family: inherit; background: var(--accent); color: #15120e; }
   .srow-mini { display: flex; justify-content: space-between; align-items: center; padding: 10px 0 0; }
   .wmedia .meta strong { display: block; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .wmedia .meta span { display: block; font-size: 13.5px; opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -269,8 +321,10 @@
   .key .name { font-weight: 650; font-size: 16px; line-height: 1.2; text-shadow: 0 1px 1px rgba(0,0,0,.2); overflow-wrap: anywhere; hyphens: auto; }
   .key .tag { position: absolute; top: 12px; right: 12px; opacity: .85; }
   .key .tag .i { width: 18px; height: 18px; }
-  .key.done::after, .key.fail::after { position: absolute; top: 10px; right: 14px; font-size: 18px; font-weight: 700; }
+  .key.done::after, .key.fail::after, .key.long::after { position: absolute; top: 10px; right: 14px; font-size: 18px; font-weight: 700; }
   .key.done::after { content: "✓"; }
+  .key.long::after { content: "■"; }
+  .key.long .dots { display: none; }
   .key.done .tag, .key.fail .tag { display: none; }
   .key.fail::after { content: "!"; }
 
@@ -505,6 +559,7 @@
   .key.toggle .dots i { background: color-mix(in srgb, var(--ink) 25%, transparent); }
   .key.toggle .dots i.on { background: var(--c); box-shadow: 0 0 5px var(--c); }
   .key.done::after, .key.fail::after { top: 20px; right: 13px; font-family: var(--label); }
+  .key.long::after { top: 20px; right: 13px; font-size: 13px; color: var(--ink); }
   .key.done::after { color: var(--ok); }
   .key.fail::after { color: var(--danger); }
   .grid .key.size-b .name { font-size: 21px; }
@@ -601,7 +656,7 @@
   }
   .wcell.lcd.wsimple, .wcell.lcd.wperf, .wcell.lcd.wmedia { background-color: var(--lcd-bg); }
   .wcell.lcd .wt, .wcell.lcd .gauge span, .wcell.lcd .wsub, .wcell.lcd .muted { color: var(--lcd-dim); }
-  .wcell.lcd .wbig, .wcell.lcd .wtime, .wcell.lcd .wnow, .wcell.lcd .wnum, .wcell.lcd .gauge b, .wcell.lcd .wb strong, .wcell.lcd.wnet .wrow b {
+  .wcell.lcd .wbig, .wcell.lcd .wtime, .wcell.lcd .wnow, .wcell.lcd .wnum, .wcell.lcd .wstat b, .wcell.lcd .gauge b, .wcell.lcd .wb strong, .wcell.lcd.wnet .wrow b {
     font-family: var(--lcd-font); font-weight: 800; letter-spacing: .02em; text-shadow: 0 0 10px color-mix(in srgb, var(--lcd-ink) 35%, transparent); font-variant-numeric: tabular-nums; }
   .wcell.lcd b small, .wcell.lcd strong small { font: 600 max(11px, .48em) var(--label); letter-spacing: .04em; margin-left: 2px; color: var(--lcd-dim); text-shadow: none; }
   .wcell.lcd .wbtn, .wcell.lcd .wchip { background: var(--lcd-cap); color: var(--lcd-ink); box-shadow: 0 0 0 1px var(--lcd-edge), inset 0 1px 0 color-mix(in srgb, var(--lcd-ink) 7%, transparent); }
@@ -754,6 +809,7 @@
      allumé. Sur iPad et Android, l'heure et la batterie disparaissent aussi. */
   .round.deck-btn .i { width: 20px; height: 20px; }
   body:not([data-tab="keys"]) #deckBtn { display: none; }
+  @media (max-width: 460px) { body[data-tab="keys"] header { gap: 8px; } body[data-tab="keys"] header h1 { font-size: 23px; } body[data-tab="keys"] header .chev { display: none; } }
   html.deck header, html.deck .tabbar, html.deck #keysHint, html.deck .notice { display: none !important; }
   html.deck body { padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) calc(max(10px, env(safe-area-inset-bottom)) + 34px) max(10px, env(safe-area-inset-left)); }
   html.deck main, html.deck body[data-tab="keys"] main { max-width: none; }
@@ -790,18 +846,11 @@
   <h1 id="tabTitle">Declic</h1>
   <button type="button" class="pc" id="pcBtn" aria-label="Changer de PC"><span class="dot" id="dot"></span><span class="pcname" id="pcName">{{PC}}</span><svg class="i chev" aria-hidden="true"><use href="#i-chev-d"/></svg></button>
   <button class="round deck-btn" id="deckBtn" aria-label="Plein écran" title="Plein écran : seulement les touches"><svg class="i" aria-hidden="true"><use href="#i-expand"/></svg></button>
+  <button class="round" id="padBtn" aria-label="Pavé tactile" title="Pavé tactile" hidden><svg class="i" aria-hidden="true"><use href="#i-mouse"/></svg></button>
   <button class="round" id="powerBtn" aria-label="Alimentation du PC" title="Éteindre, redémarrer, veille"><svg class="i" aria-hidden="true"><use href="#i-power"/></svg></button>
 </header>
 <button class="deck-exit" id="deckExit" aria-label="Quitter le plein écran" title="Quitter le plein écran" hidden><svg class="i" aria-hidden="true"><use href="#i-dismiss"/></svg></button>
 
-<div class="notice" id="iconNotice" hidden>
-  <strong>Nouvelle icône Declic</strong>
-  <span class="muted">L'écran d'accueil garde l'ancienne icône : l'appareil ne la change jamais tout seul. Pour la nouvelle :</span>
-  <ol class="muted" style="margin:0;padding-left:20px;display:grid;gap:4px"><li>Copier le lien ci-dessous (il emporte les réglages et les pages de cet appareil).</li><li>Ouvrir Safari, toucher la barre d'adresse, coller et valider.</li><li>Partager › Sur l'écran d'accueil, puis supprimer l'ancienne icône.</li></ol>
-  <input class="field" id="iconLink" readonly aria-label="Lien" style="font-size:13px">
-  <button class="act primary" id="iconFix">Copier le lien</button>
-  <button class="act" id="iconSkip">Ne plus afficher</button>
-</div>
 <div class="notice" id="addrNotice" hidden>
   <strong>Mettre à jour l'icône Declic</strong>
   <span class="muted">Cette icône utilise l'adresse du PC, qui peut changer. Toucher le bouton, puis dans Safari : Partager › Sur l'écran d'accueil, et supprimer l'ancienne icône. Ensuite, plus jamais à refaire.</span>
@@ -821,6 +870,10 @@
   <button type="button" class="scan-tile" id="scanTile">
     <span class="big"><svg class="i" aria-hidden="true"><use href="#i-scan"/></svg></span>
     <span><strong>Scanner un document</strong><span class="sub">Photographier les pages : le PDF arrive sur le PC.</span></span>
+  </button>
+  <button type="button" class="scan-tile" id="padTile">
+    <span class="big"><svg class="i" aria-hidden="true"><use href="#i-mouse"/></svg></span>
+    <span><strong>Pavé tactile</strong><span class="sub" id="padSub">La souris et le clavier du PC, du bout du doigt.</span></span>
   </button>
   <section id="inboxSec" hidden>
     <div class="sechead"><h2>Reçu du PC</h2><button class="linkbtn" id="inboxClear">Tout effacer</button></div>
@@ -975,6 +1028,14 @@
   <button data-tab="clip"><span><svg class="i off" aria-hidden="true"><use href="#i-tab-clip"/></svg><svg class="i on" aria-hidden="true"><use href="#i-tab-clip-on"/></svg></span>Presse-papier</button>
   <button data-tab="setup"><span><svg class="i off" aria-hidden="true"><use href="#i-tab-setup"/></svg><svg class="i on" aria-hidden="true"><use href="#i-tab-setup-on"/></svg></span>Réglages</button>
 </nav>
+
+<div class="pad" id="pad" role="dialog" aria-label="Pavé tactile" hidden>
+  <div class="pad-top"><strong>Pavé tactile</strong><label class="muted" for="padSpeed">Vitesse</label><input type="range" id="padSpeed" min="0.5" max="4" step="0.1" style="width:110px"><button class="act" id="padClose">Fermer</button></div>
+  <div class="pad-area" id="padArea"><p>Glisser pour bouger la souris, toucher pour cliquer. Deux doigts : défiler, ou clic droit d'une touche. Toucher deux fois en gardant le doigt posé : déplacer un élément.</p></div>
+  <div class="pad-clicks"><button class="act" data-op="click">Clic gauche</button><button class="act" data-op="middle">Milieu</button><button class="act" data-op="right">Clic droit</button></div>
+  <div class="pad-keys" id="padKeys"></div>
+  <form class="pad-type" id="padType"><input type="text" id="padText" placeholder="Écrire sur le PC" aria-label="Écrire sur le PC" autocomplete="off"><button class="act primary">Taper</button></form>
+</div>
 
 <div class="scan" id="scan" hidden>
   <div class="viewer-bar">
@@ -1135,23 +1196,6 @@ const $ = (s) => document.querySelector(s);
 const HOME = { id: "{{PCID}}", name: $("#pcName").textContent, base: "", token: "{{TOKEN}}" };
 const LOCAL = "{{LOCAL}}", PORT = Number("{{PORT}}") || 8787;
 function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} return null; }
-// Icône de l'écran d'accueil refaite : l'ancienne icône passe ses réglages à
-// la nouvelle par l'adresse (#carry=…). Sur iPhone et iPad, chaque icône a ses
-// propres données ; sans ça, l'appareil serait vu comme un nouveau (pages
-// perdues). Repris seulement dans une icône encore vide, sans rien écraser.
-const HAD_STATE = (() => { try { return !!localStorage.getItem("declic.device"); } catch (_) { return false; } })();
-(() => {
-  const m = /[#&]carry=([^&]+)/.exec(location.hash);
-  if (!m) return;
-  try {
-    if (!HAD_STATE) {
-      const d = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));
-      for (const k in d) if (/^declic\./.test(k) && typeof d[k] === "string" && localStorage.getItem(k) === null) localStorage.setItem(k, d[k]);
-    }
-  } catch (_) {}
-  // Dans Safari, l'adresse garde les réglages jusqu'à l'ajout sur l'écran d'accueil.
-  if (navigator.standalone === true) history.replaceState(null, "", location.pathname + location.search);
-})();
 // Cet appareil : un identifiant tiré une fois, pour que chaque téléphone ou
 // tablette ait ses propres pages sur le PC.
 const DEVICE = (() => {
@@ -1399,6 +1443,7 @@ addEventListener("resize", () => {
   resizeTimer = setTimeout(() => {
     if (document.querySelector('section.tab[data-tab="keys"]').hidden || document.querySelector(".drag-ghost, .wcell.resizing")) return;
     if (gridCols(pages[pageIdx]) !== lastCols) drawKeys();
+    else document.querySelectorAll("#grid .wstats:not([hidden])").forEach(fitStats);
   }, 150);
 });
 
@@ -1434,7 +1479,7 @@ function drawKeys(dir) {
       cell = el("button", "key" + (sc.toggle ? " toggle" : "") + (ks === "w" || ks === "b" ? " size-" + ks : ""));
       paintKey(cell, sc);
       if (sc.input) { const t = el("span", "tag"); t.append(svgIcon("i-keyboard", "i")); cell.append(t); }
-      cell.addEventListener("click", () => { if (editing || longPressed) return; sc.input ? askThenRun(sc, cell) : run(sc, cell); });
+      cell.addEventListener("click", () => { if (editing || longPressed) return; if (stopIfBusy(sc, cell)) return; sc.input ? askThenRun(sc, cell) : run(sc, cell); });
     }
     cell.dataset.id = id;
     if (editing) {
@@ -1589,7 +1634,7 @@ async function newPhonePage() {
     setEditing(true);
   } catch (e) { toast(e.message, true); }
 }
-const WIDGET_ICONS = { media: "g-music", perf: "g-settings", apps: "g-bolt", volume: "g-volume", mixer: "g-volume", obs: "g-video", var: "g-edit", timer: "g-recent", weather: "g-cloud", clip: "g-paste", net: "g-wifi", clock: "g-recent", date: "g-calendar", batteries: "g-battery" };
+const WIDGET_ICONS = { game: "g-game", media: "g-music", perf: "g-settings", apps: "g-bolt", volume: "g-volume", mixer: "g-volume", obs: "g-video", var: "g-edit", timer: "g-recent", weather: "g-cloud", clip: "g-paste", net: "g-wifi", clock: "g-recent", date: "g-calendar", batteries: "g-battery" };
 let pluginWidgetList = [];
 $("#followApp").checked = followOn();
 $("#followApp").addEventListener("change", (e) => { haptic(); store("declic.followApp", e.target.checked); follow.target = undefined; follow.back = null; });
@@ -1607,6 +1652,7 @@ $("#mascotAnim").addEventListener("change", (e) => { haptic(); store("declic.mas
 }
 // Les balades (mascot-roam.js) : sur le haut des touches et des cartes. Rien
 // en modification, feuille ou aperçu ouvert.
+let clicTurn = 0;
 if (window.MascotRoam) {
   const shown = (t) => document.querySelector('section.tab[data-tab="' + t + '"]:not([hidden])');
   MascotRoam.start({
@@ -1622,9 +1668,13 @@ if (window.MascotRoam) {
     bars: () => [document.querySelector("main > header")].filter((b) => b && b.getBoundingClientRect().height),
     courier: () => null,
     toast: () => $("#toast"),
-    music: () => (shown("keys") ? document.querySelector("#grid .wmedia.playing") : null),
+    music: () => (shown("keys") ? document.querySelector("#grid .wmedia.music") : null),
     live: () => (shown("keys") ? document.querySelector('#grid [data-mascot="live"].on') : null),
     cell: (el) => el.closest("#grid > *") || el,
+    // Une fois sur deux (6 s) : assez pour courir avec les raccourcis du PC.
+    status: async () => (clicTurn++ % 2 ? null : (await call("GET", "/api/clic")).json()),
+    celebrated: (n) => call("POST", "/api/clic/seen", JSON.stringify({ n }), "application/json").catch(() => {}),
+    text: (n) => (/^en/.test(document.documentElement.lang || "fr") ? n + " launches!" : n + " lancements !"),
   });
   if (hdrMascot) MascotRoam.watch(hdrMascot);
 }
@@ -2025,11 +2075,11 @@ function paintKey(b, f) {
 // ------------------------------------------------------------ widgets
 
 const WIDGETS = { media: "Lecture en cours", perf: "Performances du PC", apps: "Applis récentes", volume: "Volume", mixer: "Mélangeur de volume",
-  obs: "OBS Studio", var: "Variable", timer: "Minuteur", weather: "Météo", clip: "Presse-papier", net: "Réseau", clock: "Horloge", date: "Date", batteries: "Batteries" };
+  game: "Tableau de bord de jeu", obs: "OBS Studio", var: "Variable", timer: "Minuteur", weather: "Météo", clip: "Presse-papier", net: "Réseau", clock: "Horloge", date: "Date", batteries: "Batteries" };
 // Widgets d'affichage : dessinés comme des écrans, qui se rejoignent quand
 // ils se touchent (même rangée ou même colonne), comme sur le PC.
 const DISPLAY_WIDGETS = new Set(["media", "perf", "batteries", "clock", "date", "weather", "net", "var", "timer"]);
-const LCD_WIDGETS = new Set([...DISPLAY_WIDGETS, "volume", "mixer", "obs", "clip"]);
+const LCD_WIDGETS = new Set([...DISPLAY_WIDGETS, "volume", "mixer", "obs", "clip", "game"]);
 // Tout est écran, comme sur le PC, sauf les applis récentes (leurs vraies icônes).
 const isLcdWidget = (kind) => LCD_WIDGETS.has(kind) || kind.startsWith("p.");
 let pcWidgets = true; // fonction « Widgets » activée sur le PC
@@ -2048,7 +2098,87 @@ const wEmoji = (c) => (c === 0 ? "☀️" : c <= 2 ? "⛅" : c === 3 ? "☁️" 
 
 // Les « : » de la police à points tombent un peu bas : on les remonte.
 function setLcdTime(node, s) { node.replaceChildren(...String(s).split(/(:)/).filter(Boolean).map((p) => (p === ":" ? el("i", "colon", ":") : p))); }
+// Mesures d'une connexion : jauge fine, et grille d'un widget « stats ».
+function statBar() { const b = el("span", "wstatbar"); b.hidden = true; b.append(el("i")); return b; }
+function setStatBar(b, pct, hot) { b.hidden = !(pct >= 0); b.classList.toggle("hot", !!hot); b.firstChild.style.width = Math.max(0, pct || 0) + "%"; }
+function drawStats(box, values) {
+  while (box.children.length > values.length) box.lastChild.remove();
+  while (box.children.length < values.length) { const c = el("div", "wstat"); c.append(el("span"), el("b"), statBar()); box.append(c); }
+  values.forEach((s, i) => {
+    const c = box.children[i], [lbl, b, bar] = c.children;
+    lbl.textContent = s.label;
+    b.replaceChildren(s.value || "—", s.unit && s.value && s.value !== "—" ? el("small", "", s.unit) : "");
+    c.classList.toggle("hot", !!s.hot);
+    c.classList.toggle("long", (s.value || "").length > 7);
+    setStatBar(bar, s.pct, s.hot);
+  });
+  fitStats(box);
+}
+// Widget de mesures seul sur sa page : il remplit l'écran (tablette posée à
+// côté du jeu), avec les colonnes qui donnent les plus grands chiffres.
+function fitStats(box) {
+  const cell = box.closest(".wcell"), grid = $("#grid"), n = box.children.length;
+  if (!cell || !n || cell.parentElement !== grid) return;
+  const tab = document.querySelector(".tabbar").getBoundingClientRect(), nav = $("#pagenav");
+  const bottom = tab.width > innerWidth / 2 ? tab.height : 0;
+  const H = innerHeight - (grid.getBoundingClientRect().top + scrollY) - bottom - (nav.hidden ? 0 : nav.offsetHeight + 16) - 24;
+  const solo = grid.children.length === 1 && !editing && H > 200;
+  cell.classList.toggle("solo", solo);
+  cell.style.height = solo ? H + "px" : "";
+  if (!solo) { box.style.gridTemplateColumns = ""; box.style.removeProperty("--fs"); return; }
+  const w = grid.clientWidth - 40, h = H - 64;
+  let best = { fs: 0, cols: 1 };
+  for (let cols = 1; cols <= n; cols++) {
+    const rows = Math.ceil(n / cols);
+    // 5,2 : largeur de « 33,8 ms » ; 2,1 : libellé, chiffres, jauge et marges.
+    const fs = Math.min((w / cols - 22) / 5.2, h / rows / 2.1) * (1 - 0.25 * (cols * rows - n) / n);
+    if (fs > best.fs) best = { fs, cols };
+  }
+  box.style.gridTemplateColumns = `repeat(${best.cols}, minmax(0, 1fr))`;
+  box.style.setProperty("--fs", Math.max(16, Math.min(84, best.fs)).toFixed(1) + "px");
+}
+// Curseur qui règle le son pendant qu'on le glisse (au plus 8 fois par seconde).
+function liveRange(value, send, hold) {
+  const r = el("input"); r.type = "range"; r.min = 0; r.max = 100; r.value = value; r.className = "wrange";
+  let last = 0, timer = 0;
+  const go = () => { clearTimeout(timer); last = Date.now(); send(Number(r.value)).catch((e) => toast(e.message, true)); };
+  r.addEventListener("pointerdown", () => hold(true));
+  r.addEventListener("input", () => { clearTimeout(timer); const wait = 125 - (Date.now() - last); if (wait <= 0) go(); else timer = setTimeout(go, wait); });
+  r.addEventListener("change", () => { go(); setTimeout(() => hold(false), 400); });
+  return r;
+}
+function gameWidget() {
+  const w = wcard("wgame", "Jeu");
+  const name = el("div", "wgname"), time = el("div", "wsub"), nums = el("div", "wgnums"), vols = el("div", "wmix"), row = el("div", "wrow");
+  let touching = false;
+  const btn = (op, icon, label) => {
+    const b = el("button", "wbtn"); b.append(svgIcon(icon, "i")); b.setAttribute("aria-label", label);
+    b.addEventListener("click", async (e) => { if (editing) return; e.stopPropagation(); haptic(); try { const r = await wcall("POST", "/api/game/" + op, {}); if (r.file) toast("Enregistré sur le PC."); w._tick(); } catch (err) { toast(err.message, true); } });
+    return b;
+  };
+  const mic = btn("mic", "g-mic", "Micro"), shot = btn("shot", "g-camera", "Capturer l'écran"), rec = btn("record", "g-record", "Filmer l'écran");
+  row.append(mic, shot, rec);
+  w.append(name, time, nums, vols, row);
+  let sig = "";
+  w._tick = async () => {
+    const g = await wcall("GET", "/api/game");
+    name.textContent = g.name || "Aucun jeu en plein écran";
+    const m = g.since ? Math.max(0, Math.round((Date.now() - g.since) / 60000)) : 0;
+    time.textContent = !g.since ? "" : m < 60 ? m + " min" : Math.floor(m / 60) + " h " + String(m % 60).padStart(2, "0");
+    nums.replaceChildren(...[["CPU", g.perf.cpu], ["GPU", g.perf.gpu], ["RAM", g.perf.ram]].map(([l, v]) => { const c = el("div", v >= 90 ? "hot" : ""); c.append(el("span", "", l), el("b", "", v < 0 ? "–" : v + " %")); return c; }));
+    mic.replaceChildren(svgIcon(g.micOff ? "g-micoff" : "g-mic", "i")); mic.classList.toggle("on", g.micOff);
+    rec.classList.toggle("on", g.rec);
+    if (touching) return;
+    const list = [[g.process.replace(/\.exe$/i, ""), g.level], [g.voice, g.voiceLevel]].filter(([n, v]) => n && v >= 0);
+    const s = JSON.stringify(list);
+    if (s === sig) return;
+    sig = s;
+    vols.replaceChildren(...list.map(([app, level]) => { const x = el("div", "wmrow two"); x.append(el("span", "wmname", app), liveRange(level, (v) => wcall("POST", "/api/volume", { app, level: v }), (v) => { touching = v; })); return x; }));
+  };
+  return w;
+}
 function makeSimpleWidget(kind, opts) {
+  if (kind === "game") return gameWidget();
   if (kind.startsWith("p.")) { // widget d'une connexion : Declic le dessine
     const full = kind.slice(2);
     const w = wcard("wplug", "…");
@@ -2060,11 +2190,17 @@ function makeSimpleWidget(kind, opts) {
     row.addEventListener("scroll", fade, { passive: true });
     filter.addEventListener("input", () => { const q = filter.value.trim().toLowerCase(); [...row.children].forEach((b) => { b.hidden = !!q && !(b.title || "").toLowerCase().includes(q); }); fade(); });
     const pinned = el("div", "wrow wpinned"); pinned.hidden = true;
-    w.append(v, filter, row, pinned, sub);
+    const bar = statBar(), stats = el("div", "wstats"); stats.hidden = true;
+    w.append(v, bar, stats, filter, row, pinned, sub);
     let sig = "";
     const run = async (body) => { haptic(); try { await wcall("POST", "/api/pwidget", body); setTimeout(w._tick, 300); } catch (e) { toast(e.message, true); } };
     w._tick = async () => {
       const d = await wcall("GET", "/api/pwidget?id=" + encodeURIComponent(full));
+      // Connexion relue plus vite que le rythme général (2,5 s) : suivre le sien.
+      clearTimeout(w._next);
+      if (d.every && d.every < 2.5) w._next = setTimeout(() => {
+        if (w.isConnected && !document.hidden && !document.querySelector('section.tab[data-tab="keys"]').hidden) w._tick().catch(() => {});
+      }, d.every * 1000);
       w.querySelector(".wt").textContent = d.name;
       sub.textContent = d.off ? "Connexion désactivée sur le PC." : "";
       const s2 = d.kind + "|" + (d.buttons || []).join("|");
@@ -2089,11 +2225,13 @@ function makeSimpleWidget(kind, opts) {
           return b;
         }).filter(Boolean) : []));
         pinned.hidden = !pinned.children.length;
-        v.hidden = d.kind === "buttons";
+        v.hidden = d.kind === "buttons" || d.kind === "stats";
+        stats.hidden = d.kind !== "stats";
       }
       if (d.kind === "buttons") [...row.children, ...pinned.children].forEach((b) => { const i = +b.dataset.i; b.classList.toggle("on", !!(d.active || [])[i]); b.classList.toggle("alert", !!(d.alert || [])[i]); });
       if (d.kind === "toggle") { v.textContent = d.on ? "Allumé" : "Éteint"; w.classList.toggle("on", !!d.on); }
-      else if (d.kind === "value") v.textContent = (d.value || "—") + (d.unit ? " " + d.unit : "");
+      else if (d.kind === "value") { v.textContent = (d.value || "—") + (d.unit ? " " + d.unit : ""); v.classList.toggle("hot", !!d.hot); setStatBar(bar, d.pct, d.hot); }
+      else if (d.kind === "stats") drawStats(stats, d.values || []);
     };
     return w;
   }
@@ -2119,10 +2257,11 @@ function makeSimpleWidget(kind, opts) {
       const d = await wcall("GET", "/api/volume?apps=1");
       list.replaceChildren(...((d.apps || []).length ? d.apps.map((a) => {
         const row = el("div", "wmrow");
-        const r = el("input"); r.type = "range"; r.min = 0; r.max = 100; r.value = a.level; r.className = "wrange";
-        r.addEventListener("pointerdown", () => { touching = true; });
-        r.addEventListener("change", async () => { touching = false; try { await wcall("POST", "/api/volume", { app: a.name, level: Number(r.value) }); } catch (e) { toast(e.message, true); } });
-        row.append(el("span", "wmname", a.name), r);
+        const r = liveRange(a.level, (level) => wcall("POST", "/api/volume", { app: a.name, level }), (v) => { touching = v; });
+        const m = el("button", "wmmute" + (a.muted ? " on" : "")); m.append(svgIcon(a.muted ? "g-mute" : "g-volume", "i"));
+        m.setAttribute("aria-label", a.muted ? "Rétablir le son" : "Couper le son"); m.setAttribute("aria-pressed", String(!!a.muted));
+        m.addEventListener("click", async (e) => { if (editing) return; e.stopPropagation(); haptic(); try { await wcall("POST", "/api/volume", { app: a.name, muted: !a.muted }); n = 0; w._tick(); } catch (err) { toast(err.message, true); } });
+        row.append(el("span", "wmname", a.name), m, r);
         return row;
       }) : [el("p", "muted", "Aucune appli ne joue de son.")]));
     };
@@ -2401,6 +2540,22 @@ function paintMediaProg(mediaEl) {
 }
 setInterval(() => { if (!document.hidden) document.querySelectorAll("#grid .wmedia").forEach(paintMediaProg); }, 1000);
 
+// Le service de lecture de Windows est bloqué : un bouton pour le relancer.
+function mediaStuck(w, on) {
+  let b = w.querySelector(".wstuck");
+  if (!on) { if (b) b.remove(); return; }
+  if (b) return;
+  b = el("button", "wstuck", "Windows bloqué : relancer");
+  b.addEventListener("click", async (e) => {
+    if (editing) return;
+    e.stopPropagation(); haptic();
+    b.disabled = true; b.textContent = "Relance…";
+    try { await call("POST", "/api/media/repair"); toast("Lecture de Windows relancée."); } catch (err) { toast(err.message, true); }
+    b.remove(); setTimeout(refreshWidgets, 1500);
+  });
+  w.querySelector(".meta").append(b);
+}
+
 async function mediaOp(op) {
   haptic();
   try { await call("POST", "/api/media/" + op); } catch (e) { toast(e.message, true); }
@@ -2437,6 +2592,9 @@ async function refreshWidgets() {
         const main = mediaEl.querySelector(".main");
         main.replaceChildren(svgIcon(m.playing ? "i-pause" : "i-play", "i"));
         mediaEl.classList.toggle("playing", !!m.playing);
+        mediaEl.classList.toggle("music", !!(m.playing && m.music));
+        mediaEl.dataset.track = m.title || "";
+        mediaStuck(mediaEl, !!m.stuck);
         mediaEl._pos = { pos: m.positionMs || 0, dur: m.durationMs || 0, playing: !!m.playing, at: performance.now() };
         mediaEl.classList.toggle("guess", !!m.guess);
         paintMediaProg(mediaEl);
@@ -2506,19 +2664,34 @@ async function loadButtons() {
 }
 setInterval(loadButtons, 2500);
 
+// Une touche encore en cours : la toucher à nouveau l'arrête (pas un double appui).
+function stopIfBusy(sc, btn) {
+  if (!btn.classList.contains("busy")) return false;
+  if (Date.now() - btn.startedAt > 800) {
+    haptic();
+    call("POST", "/api/run/" + encodeURIComponent(sc.id) + "/stop").catch((e) => toast(e.message, true));
+  }
+  return true;
+}
+
 async function run(sc, btn, input) {
   if (btn.classList.contains("busy")) return;
   haptic();
+  btn.startedAt = Date.now();
   btn.classList.remove("done", "fail"); btn.classList.add("busy");
+  const slow = setTimeout(() => { btn.classList.add("long"); if (window.MascotRoam) MascotRoam.event("busy", { el: btn, running: () => btn.classList.contains("busy") }); }, 1500);
   try {
     const body = input === undefined ? undefined : JSON.stringify({ input });
-    const out = (await (await call("POST", "/api/run/" + encodeURIComponent(sc.id), body, body ? "application/json" : undefined)).text()).trim();
+    const res = await call("POST", "/api/run/" + encodeURIComponent(sc.id), body, body ? "application/json" : undefined);
+    const out = (await res.text()).trim();
+    if (res.headers.get("X-Declic-Stopped")) { toast("Raccourci arrêté."); return; }
     btn.classList.add("done");
     if (window.MascotRoam) MascotRoam.event("run", { el: btn, ok: true });
     if (out && !sc.toggle) toast(out);
   } catch (e) { btn.classList.add("fail"); if (window.MascotRoam) MascotRoam.event("run", { el: btn, ok: false }); toast(e.message, true); }
   finally {
-    btn.classList.remove("busy"); setTimeout(() => btn.classList.remove("done", "fail"), 1800);
+    clearTimeout(slow);
+    btn.classList.remove("busy", "long"); setTimeout(() => btn.classList.remove("done", "fail"), 1800);
     if (sc.toggle) { loadButtons(); setTimeout(loadButtons, 1200); }
   }
 }
@@ -3249,11 +3422,109 @@ document.querySelectorAll(".power button").forEach((b) => b.addEventListener("cl
 
 // ------------------------------------------------------------ configuration
 
+// ------------------------------------------------------------ pavé tactile
+
+const pad = (() => {
+  const box = $("#pad"), area = $("#padArea"), speed = $("#padSpeed");
+  speed.value = store("declic.padSpeed") || 1.6;
+  speed.addEventListener("change", () => store("declic.padSpeed", Number(speed.value)));
+  // Un seul envoi à la fois : les déplacements qui arrivent entre-temps s'additionnent.
+  let acc = { dx: 0, dy: 0, wheel: 0, hwheel: 0 }, queue = [], sending = false;
+  async function flush() {
+    if (sending) return;
+    sending = true;
+    try {
+      for (;;) {
+        // Déplacement d'abord, puis le clic, dans l'ordre des gestes.
+        const next = queue.length ? queue.shift() : null;
+        const mv = next && next.move ? next.move : next ? null : acc;
+        if (!next) acc = { dx: 0, dy: 0, wheel: 0, hwheel: 0 };
+        const body = next && !next.move ? next : { dx: Math.trunc(mv.dx), dy: Math.trunc(mv.dy), wheel: Math.trunc(mv.wheel), hwheel: Math.trunc(mv.hwheel) };
+        if (!next) { acc.dx += mv.dx - body.dx; acc.dy += mv.dy - body.dy; acc.wheel += mv.wheel - body.wheel; acc.hwheel += mv.hwheel - body.hwheel; }
+        if (!next && !body.dx && !body.dy && !body.wheel && !body.hwheel) break;
+        await call("POST", "/api/pointer", JSON.stringify(body), "application/json");
+      }
+    } catch (e) { queue = []; acc = { dx: 0, dy: 0, wheel: 0, hwheel: 0 }; toast(e.message, true); }
+    sending = false;
+  }
+  function op(ev) {
+    if (acc.dx || acc.dy || acc.wheel || acc.hwheel) { queue.push({ move: acc }); acc = { dx: 0, dy: 0, wheel: 0, hwheel: 0 }; }
+    queue.push(ev); flush();
+  }
+  const pts = new Map();
+  let moved = 0, started = 0, most = 0, lastTap = 0, dragging = false, keep = 0;
+  area.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    try { area.setPointerCapture(e.pointerId); } catch (_) {}
+    if (!pts.size) { moved = 0; most = 0; started = Date.now(); }
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    most = Math.max(most, pts.size);
+    area.classList.add("used");
+    if (pts.size === 1 && Date.now() - lastTap < 280) { // touché deux fois, doigt posé : glisser
+      dragging = true; area.classList.add("drag"); haptic(); op({ op: "down" });
+      keep = setInterval(() => op({ dx: 0 }), 1500); // toujours tenu, même sans bouger
+    }
+  });
+  area.addEventListener("pointermove", (e) => {
+    const p = pts.get(e.pointerId);
+    if (!p) return;
+    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    p.x = e.clientX; p.y = e.clientY;
+    moved += Math.abs(dx) + Math.abs(dy);
+    if (moved < 6 && !dragging) return; // un doigt qui tremble ne bouge rien
+    if (pts.size >= 2) { acc.wheel += (dy * 5) / pts.size; acc.hwheel -= (dx * 5) / pts.size; }
+    else if (most < 2) { const k = Number(speed.value) * (1 + Math.min(1.5, Math.hypot(dx, dy) / 24)); acc.dx += dx * k; acc.dy += dy * k; }
+    flush();
+  });
+  const up = (e) => {
+    if (!pts.delete(e.pointerId) || pts.size) return;
+    if (dragging) {
+      dragging = false; clearInterval(keep); area.classList.remove("drag"); op({ op: "up" });
+      lastTap = 0; return;
+    }
+    if (moved < 10 && Date.now() - started < 300 && e.type === "pointerup") {
+      haptic();
+      if (most >= 2) op({ op: "right" });
+      else { op({ op: "click" }); lastTap = Date.now(); }
+    }
+  };
+  area.addEventListener("pointerup", up);
+  area.addEventListener("pointercancel", up);
+  area.addEventListener("contextmenu", (e) => e.preventDefault());
+  document.querySelectorAll(".pad-clicks button").forEach((b) => b.addEventListener("click", () => { haptic(); op({ op: b.dataset.op }); }));
+  for (const [k, l, name] of [["enter", "Entrée"], ["backspace", "⌫", "Effacer"], ["esc", "Échap"], ["tab", "Tab"], ["space", "Espace"], ["left", "←", "Gauche"], ["up", "↑", "Haut"], ["down", "↓", "Bas"], ["right", "→", "Droite"],
+    ["win", "Win", "Touche Windows"], ["alt+tab", "Alt Tab"], ["ctrl+c", "Copier"], ["ctrl+v", "Coller"], ["ctrl+z", "Annuler"], ["f11", "F11"], ["alt+left", "Retour"]]) {
+    const b = el("button", "act", l); b.type = "button"; if (name) b.setAttribute("aria-label", name);
+    b.addEventListener("click", () => { haptic(); op({ key: k }); });
+    $("#padKeys").append(b);
+  }
+  $("#padType").addEventListener("submit", (e) => { e.preventDefault(); const i = $("#padText"); if (i.value) op({ text: i.value }); i.value = ""; });
+  const close = () => { box.hidden = true; clearInterval(keep); if (dragging) { dragging = false; op({ op: "up" }); } pts.clear(); area.classList.remove("drag"); $("#padTile").focus(); };
+  $("#padClose").addEventListener("click", close);
+  box.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+  let allowed = null;
+  const open = async () => {
+    haptic();
+    if (allowed !== true) await loadSetup(); // peut-être autorisé à l'instant sur le PC
+    if (allowed !== true) { toast("À autoriser d'abord sur le PC : Declic › Téléphone › Pavé tactile.", true); return; }
+    box.hidden = false; $("#padClose").focus();
+  };
+  $("#padTile").addEventListener("click", open);
+  $("#padBtn").addEventListener("click", open);
+  return { show(on) {
+    allowed = on;
+    $("#padBtn").hidden = !on;
+    $("#padSub").textContent = on ? "La souris et le clavier du PC, du bout du doigt." : "À autoriser sur le PC : page Téléphone › Pavé tactile.";
+    if (!on) box.hidden = true;
+  } };
+})();
+
 async function loadSetup() {
   setupConnect();
   try {
     const st = await (await call("GET", "/api/setup")).json();
     $("#powerBtn").hidden = $("#powerBtn2").hidden = st.power === false;
+    pad.show(st.pad === true);
     const w = st.wol || {};
     if (w.mac) {
       const dl = $("#wol");
@@ -3625,33 +3896,6 @@ setInterval(() => { if (!document.hidden) { loadInbox(); loadHistory(); } }, 120
 $("#pcName").textContent = CUR.name;
 refresh();
 upgradeAddress();
-iconNotice();
-// Icône de l'écran d'accueil (iPhone, iPad) faite avant la nouvelle icône :
-// l'appareil ne la change jamais. Proposé une fois, avec les réglages qui
-// suivent la nouvelle icône.
-function iconNotice() {
-  if (navigator.standalone !== true || !HAD_STATE || store("declic.iconNote") === 2 || !$("#addrNotice").hidden) return;
-  $("#iconNotice").hidden = false;
-  $("#iconSkip").onclick = () => { store("declic.iconNote", 2); $("#iconNotice").hidden = true; };
-  // Une icône d'écran d'accueil rouvre toujours ses propres adresses chez elle
-  // (pas dans Safari) : le lien est donc à copier, puis à coller dans Safari.
-  const link = () => {
-    const d = {};
-    try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^declic\./.test(k)) d[k] = localStorage.getItem(k); } } catch (_) {}
-    d["declic.iconNote"] = "2";
-    return location.origin + location.pathname + "#carry=" + encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(d)))));
-  };
-  const inp = $("#iconLink");
-  inp.value = link();
-  inp.onclick = () => inp.setSelectionRange(0, inp.value.length);
-  $("#iconFix").onclick = () => {
-    inp.value = link();
-    const ok = copySync(inp.value);
-    haptic();
-    $("#iconFix").textContent = ok ? "Lien copié : le coller dans Safari" : "Copier le lien";
-    if (!ok) toast("Copie impossible : toucher le lien, tout sélectionner, puis Copier.", true);
-  };
-}
 </script>
 </body>
 </html>

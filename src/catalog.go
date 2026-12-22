@@ -337,7 +337,7 @@ var recategorize = map[string]string{
 	"open": catApps, "kill": catApps, "run": catApps,
 	"screenshot": catImages, "copy_image": catImages, "ocr": catText,
 	"file_append": catFiles, "file_read": catFiles, "sort_downloads": catFiles,
-	"condition": catLogic, "run_shortcut": catLogic,
+	"condition": catLogic, "run_shortcut": catLogic, "stop_shortcut": catLogic,
 	"ntfy": catPhone, "send_iphone": catPhone,
 }
 
@@ -346,6 +346,9 @@ var categoryOrder = []string{catLogic, catApps, catFiles, catImages, catDocs, ca
 
 func init() {
 	catalog = append(catalog, catalogMore...)
+	catalog = append(catalog, catalogScreen...)
+	catalog = append(catalog, catalogScenes...)
+	catalog = append(catalog, catalogBasket...)
 	catalog = append(catalog, catalogDocs...)
 	catalog = append(catalog, catalogQR...)
 	catalog = append(catalog, catalogLAN...)

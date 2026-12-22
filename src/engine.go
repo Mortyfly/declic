@@ -285,6 +285,12 @@ var catalog = []ActionDef{
 			{Key: "shortcut", Label: "Raccourci", Kind: "shortcut"},
 			{Key: "input", Label: "Entrée transmise", Kind: "text", Template: true, Default: "{{résultat}}"},
 		}},
+	{Type: "stop_shortcut", Name: "Arrêter un raccourci en cours", Category: catFlow, Glyph: "delete",
+		Description: "Arrête un raccourci lancé qui tourne encore (attente, répétition, question affichée, commande). Le résultat est le nombre de lancements arrêtés : 0 s'il ne tournait pas.",
+		Produces:    true, Summary: "{shortcut}",
+		Fields: []Field{
+			{Key: "shortcut", Label: "Raccourci (vide = tous les autres)", Kind: "shortcut"},
+		}},
 }
 
 var catalogByType = func() map[string]*ActionDef {
@@ -333,7 +339,7 @@ var builtinAliases = map[string]string{
 	"date-iso": "date-iso",
 	"pc":       "pc", "source": "source", "etat": "etat", "state": "etat",
 	"documents": "documents", "images": "images", "pictures": "images",
-	"telechargements": "telechargements", "downloads": "telechargements", "bureau": "bureau", "desktop": "bureau",
+	"videos": "videos", "telechargements": "telechargements", "downloads": "telechargements", "bureau": "bureau", "desktop": "bureau",
 	// Ajouts 0.27 : le contexte du PC, sans étape à ajouter.
 	"jour": "jour", "day": "jour", "utilisateur": "utilisateur", "user": "utilisateur",
 	"appli-active": "appli-active", "active-app": "appli-active", "titre-fenetre": "titre-fenetre", "window-title": "titre-fenetre",
@@ -351,7 +357,11 @@ type RunReport struct {
 	Name       string   `json:"name"`
 	Source     string   `json:"source"`
 	OK         bool     `json:"ok"`
-	Stopped    bool     `json:"stopped,omitempty"` // arrêté par une condition
+	Stopped    bool     `json:"stopped,omitempty"`   // arrêté par une condition
+	Cancelled  bool     `json:"cancelled,omitempty"` // arrêté à la demande, en cours de route
+	Dry        bool     `json:"dry,omitempty"`       // essai à blanc
+	RunID      int64    `json:"runId,omitempty"`
+	Undo       int      `json:"undo,omitempty"` // changements qui peuvent être annulés
 	Result     string   `json:"result"`
 	Error      string   `json:"error,omitempty"`
 	Log        []string `json:"log"`
@@ -362,6 +372,7 @@ type RunReport struct {
 type runCtx struct {
 	sc            *Shortcut // raccourci en cours (bouton à états)
 	ctx           context.Context
+	runID         int64 // lancement en cours (runs.go)
 	input         string
 	inputConsumed bool
 	vars          map[string]string
@@ -370,6 +381,8 @@ type runCtx struct {
 	depth         int
 	steps         int
 	log           []string
+	dry           bool     // essai à blanc (runs_dry.go)
+	undo          *undoLog // de quoi revenir en arrière (runs_undo.go)
 }
 
 var errStopped = errors.New("arrêté par une condition")
@@ -378,18 +391,28 @@ type Engine struct {
 	store      *Store
 	mu         sync.Mutex
 	history    []RunReport
+	basket     *basketStore         // bac à ingrédients (basket.go)
+	scenes     *sceneStore          // scènes de bureau (scenes.go)
+	undos      []undoEntry          // derniers lancements annulables (runs_undo.go)
+	active     map[int64]*activeRun // lancements en cours (runs.go)
+	runSeq     int64
 	lastAuto   map[string]RunReport // dernier lancement automatique de chaque raccourci
 	http       *http.Client
 	sorter     *Sorter
 	outbox     *Outbox
 	remoteURL  func() string // adresse de la télécommande sur le réseau local
 	bridgeBase func() string // http://ip:port du pont
+	miles      *milestones   // lancements comptés (milestones.go)
 	showQR     func(kind, text, paths string, minutes int) (string, error)
 	lanShare   func(paths string) (string, error)
 }
 
 func NewEngine(s *Store) *Engine {
-	return &Engine{store: s, http: &http.Client{Timeout: 30 * time.Second}}
+	e := &Engine{store: s, http: &http.Client{Timeout: 30 * time.Second}}
+	if s != nil {
+		e.scenes, e.basket, e.miles = newSceneStore(s.dir), newBasket(s.dir), newMilestones(s.dir)
+	}
+	return e
 }
 
 func (e *Engine) History() []RunReport {
@@ -420,14 +443,20 @@ func (e *Engine) record(r RunReport) {
 // Run exécute un raccourci et enregistre le rapport dans l'historique.
 func (e *Engine) Run(sc *Shortcut, input, source string) RunReport {
 	noteActivity()
-	rc := &runCtx{ctx: context.Background(), input: input, vars: map[string]string{}, source: source}
+	ctx, id, done := e.begin(sc, source)
+	defer done()
+	rc := &runCtx{ctx: ctx, runID: id, input: input, vars: map[string]string{}, source: source, undo: &undoLog{}}
 	// Seul le texte envoyé depuis l'iPhone répond d'office à « Demander » ou
 	// « Choisir » (il a été tapé pour ça). Ailleurs, l'entrée est une donnée
 	// (fichier cliqué, lettre de clé USB…) : elle reste dans {{entrée}} et la
 	// question est bien posée.
-	rc.inputConsumed = source != "iPhone" && source != "test"
+	rc.inputConsumed = source != "iPhone" && source != "test" && source != "recherche (texte)"
 	r := e.run(sc, rc)
+	done() // plus « en cours » dès maintenant, avant les notifications
+	e.pushUndo(id, sc, rc.undo)
+	r.RunID, r.Undo = id, len(rc.undo.ops)
 	e.record(r)
+	e.miles.add()
 	logf("exécution « %s » (%s) : ok=%v %s", sc.Name, source, r.OK, r.Error)
 	cfg := e.store.Config()
 	if source != "éditeur" && source != "lanceur" {
@@ -436,7 +465,9 @@ func (e *Engine) Run(sc *Shortcut, input, source string) RunReport {
 			plat.Notify("Échec : "+sc.Name, preview(r.Error, 200))
 		case r.OK && cfg.NotifyRuns && source != "iPhone":
 			msg := "Terminé"
-			if r.Stopped {
+			if r.Cancelled {
+				msg = "Arrêté"
+			} else if r.Stopped {
 				msg = "Arrêté par une condition"
 			}
 			plat.Notify(sc.Name, msg)
@@ -460,6 +491,8 @@ func (e *Engine) run(sc *Shortcut, rc *runCtx) RunReport {
 	r.Result = rc.result
 	r.DurationMs = time.Since(start).Milliseconds()
 	switch {
+	case err != nil && rc.ctx.Err() != nil: // arrêt demandé : ni réussite ni échec
+		r.OK, r.Stopped, r.Cancelled, r.Result = true, true, true, ""
 	case err == nil:
 		r.OK = true
 	case errors.Is(err, errStopped), errors.Is(err, errStop):
@@ -511,6 +544,8 @@ func (rc *runCtx) expand(s string) string {
 				return plat.KnownFolder("pictures")
 			case "telechargements":
 				return plat.KnownFolder("downloads")
+			case "videos":
+				return plat.KnownFolder("videos")
 			case "bureau":
 				return plat.KnownFolder("desktop")
 			case "pc":
@@ -668,6 +703,9 @@ func (e *Engine) exec(a Action, def *ActionDef, rc *runCtx) (string, error) {
 		var out, stderr bytes.Buffer
 		cmd.Stdout, cmd.Stderr = &out, &stderr
 		err := cmd.Run()
+		if errors.Is(err, exec.ErrWaitDelay) {
+			err = nil // commande finie ; un programme qu'elle a lancé garde sa sortie ouverte
+		}
 		res := strings.TrimRight(strings.ReplaceAll(out.String(), "\r\n", "\n"), " \t\n")
 		if ctx.Err() == context.DeadlineExceeded {
 			return res, errors.New("délai dépassé")
@@ -709,6 +747,7 @@ func (e *Engine) exec(a Action, def *ActionDef, rc *runCtx) (string, error) {
 		select {
 		case <-time.After(d):
 		case <-rc.ctx.Done():
+			return "", rc.ctx.Err()
 		}
 		return "", nil
 	case "clipboard_get":
@@ -733,7 +772,7 @@ func (e *Engine) exec(a Action, def *ActionDef, rc *runCtx) (string, error) {
 			rc.inputConsumed = true
 			return rc.input, nil
 		}
-		v, ok, err := plat.Ask(val("prompt"), val("default"))
+		v, ok, err := plat.Ask(rc.ctx, val("prompt"), val("default"))
 		if err != nil {
 			return "", err
 		}
@@ -822,13 +861,14 @@ func (e *Engine) exec(a Action, def *ActionDef, rc *runCtx) (string, error) {
 		_, err = f.WriteString(text)
 		return "", err
 	case "file_read":
-		p := cleanPath(val("path"))
-		b, err := os.ReadFile(p)
+		f, err := os.Open(cleanPath(val("path")))
 		if err != nil {
 			return "", fmt.Errorf("lecture impossible : %v", err)
 		}
-		if len(b) > 4<<20 {
-			b = b[:4<<20]
+		b, err := io.ReadAll(io.LimitReader(f, 4<<20)) // un fichier énorme n'est pas chargé en entier
+		_ = f.Close()
+		if err != nil {
+			return "", fmt.Errorf("lecture impossible : %v", err)
 		}
 		return strings.TrimPrefix(string(b), "\uFEFF"), nil
 	case "sort_downloads":
@@ -849,37 +889,7 @@ func (e *Engine) exec(a Action, def *ActionDef, rc *runCtx) (string, error) {
 	case "ocr":
 		return e.ocr(rc, raw("source"), val("path"))
 	case "paste_text":
-		text := val("text")
-		old, _ := plat.ClipboardGet()
-		var oldFiles []string
-		var oldImg []byte
-		if old == "" {
-			if oldFiles, _ = plat.ClipboardFiles(); len(oldFiles) == 0 {
-				oldImg, _ = plat.ClipboardImagePNG()
-			}
-		}
-		if err := plat.ClipboardSet(text); err != nil {
-			return "", err
-		}
-		time.Sleep(80 * time.Millisecond)
-		if err := plat.SendKeys("ctrl+v"); err != nil {
-			return "", err
-		}
-		if boolParam(a.Params, def, "restore") {
-			pl := plat
-			go func() {
-				time.Sleep(600 * time.Millisecond)
-				switch {
-				case len(oldFiles) > 0:
-					_ = pl.ClipboardSetFiles(oldFiles)
-				case oldImg != nil:
-					_ = pl.ClipboardSetImagePNG(oldImg)
-				default:
-					_ = pl.ClipboardSet(old)
-				}
-			}()
-		}
-		return "", nil
+		return "", pasteOver(val("text"), boolParam(a.Params, def, "restore"))
 	case "url_encode":
 		return url.QueryEscape(val("text")), nil
 	case "choose":
@@ -896,7 +906,7 @@ func (e *Engine) exec(a Action, def *ActionDef, rc *runCtx) (string, error) {
 			rc.inputConsumed = true
 			return rc.input, nil
 		}
-		v, ok, err := plat.Choose(val("prompt"), items)
+		v, ok, err := plat.Choose(rc.ctx, val("prompt"), items)
 		if err != nil {
 			return "", err
 		}
@@ -912,12 +922,39 @@ func (e *Engine) exec(a Action, def *ActionDef, rc *runCtx) (string, error) {
 		if !ok {
 			return "", errors.New("raccourci introuvable")
 		}
-		child := &runCtx{ctx: rc.ctx, input: val("input"), vars: map[string]string{}, source: rc.source, depth: rc.depth + 1}
+		child := &runCtx{ctx: rc.ctx, runID: rc.runID, input: val("input"), vars: map[string]string{}, source: rc.source, depth: rc.depth + 1, dry: rc.dry, undo: rc.undo}
 		r := e.run(sub, child)
+		if rc.dry {
+			for _, l := range r.Log {
+				rc.addLog("   " + l)
+			}
+		}
 		if !r.OK {
 			return "", errors.New(r.Error)
 		}
+		if r.Cancelled {
+			return "", rc.ctx.Err() // l'arrêt vaut pour toute la chaîne
+		}
 		return r.Result, nil
+	case "stop_shortcut":
+		id := ""
+		if ref := strings.TrimSpace(raw("shortcut")); ref != "" {
+			sc, ok := e.store.Find(ref)
+			if !ok {
+				return "", errors.New("raccourci introuvable")
+			}
+			id = sc.ID
+		}
+		return strconv.Itoa(e.StopRuns(id, rc.runID)), nil
+	}
+	switch a.Type {
+	case "scene":
+		return e.execScene(a, def, rc)
+	case "basket":
+		return e.execBasket(a, def, rc)
+	}
+	if out, ok, err := e.execScreen(a, def, rc); ok {
+		return out, err
 	}
 	return e.execCore(a, def, rc)
 }

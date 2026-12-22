@@ -37,7 +37,7 @@ func TestDecodeSoundWindows(t *testing.T) {
 		t.Skip("Media Foundation indisponible ici :", err)
 	}
 	t.Logf("décodé : %d canaux, %d Hz, %d octets, %v ; sorties : %q", s.Channels, s.Rate, len(s.Data), s.Duration(), soundOutputs())
-	if s.Channels != 2 || s.Rate != 44100 || len(s.Data) < len(data)*9/10 {
+	if s.Channels != 2 || s.Rate != soundRate || len(s.Data) < len(data)*9/10 {
 		t.Fatalf("décodage : %d canaux, %d Hz, %d octets", s.Channels, s.Rate, len(s.Data))
 	}
 	stop := make(chan struct{})

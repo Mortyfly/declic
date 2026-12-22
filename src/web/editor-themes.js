@@ -128,6 +128,14 @@ function appearanceCards(cfg) {
     const w = Math.max(30, Math.round(stage.clientWidth / 2 - 8 - pm._cell * 4.3));
     Mascot.scene(pm, ["walk:" + w, "right", "climb:R:34", "run:" + -w, "hang", "wave", "walk:" + -w, "climb:L:34", "run:" + w, "up", "wink"]);
   };
+  // Tout son répertoire, à la demande.
+  const TURNS = [["flip", "Salto"], ["spin", "Vrille"], ["tada", "Tada"], ["cheer", "Fête"], ["love", "Cœurs"], ["laugh", "Fou rire"], ["bow", "Révérence"], ["salute", "Salut"], ["idea", "Idée"], ["sneeze", "Éternuement"], ["shiver", "Frisson"],
+    ["skate:90", "Planche"], ["roll:90", "Roulade"], ["moon:90", "Marche lunaire"], ["tiptoe:60", "Pointe des pieds"], ["pose:juggle:4500", "Jonglage"], ["pose:rope:4500", "Corde à sauter"], ["pose:read:6000", "Lecture"], ["pose:zen:6000", "Méditation"], ["pose:tunes:5000", "Musique"], ["pose:bed:6000", "Dodo"]];
+  const DANCES = [["groove", "Balancé"], ["disco", "Disco"], ["robot", "Robot"], ["twist", "Twist"], ["rock", "Rock"], ["wave", "Bras en l'air"], ["shuffle", "Pas glissés"], ["floss", "Floss"], ["top", "Toupie"], ["kick", "Danse cosaque"], ["pogo", "Pogo"]];
+  const turns = h("details", {}, h("summary", { class: "help", style: { cursor: "pointer" } }, "Tous ses numéros"),
+    h("div", { class: "toolbar", style: { flexWrap: "wrap", marginTop: "8px" } }, TURNS.map(([k, l]) => h("button", { class: "btn small", onclick: () => { if (pm) Mascot.scene(pm, /:\d+$/.test(k) && !k.startsWith("pose") ? [k, k.replace(":", ":-")] : [k]); } }, l))),
+    h("div", { class: "help", style: { marginTop: "8px" } }, "Ses danses"),
+    h("div", { class: "toolbar", style: { flexWrap: "wrap", marginTop: "4px" } }, DANCES.map(([k, l]) => h("button", { class: "btn small", onclick: () => { if (pm) Mascot.scene(pm, ["pose:d-" + k + ":5000"]); } }, l))));
   // Balades dans l'appli : Jamais, Parfois (par défaut), Souvent, Toujours.
   const lvl = cfg.mascotRoam || "";
   const roamSeg = h("div", { class: "seg", role: "group", "aria-label": t("Se balader dans l'appli") },
@@ -150,10 +158,12 @@ function appearanceCards(cfg) {
     stage,
     h("div", { class: "toolbar" }, h("button", { class: "btn", onclick: roam }, "Le voir se balader"),
       window.MascotRoam ? h("button", { class: "btn", title: t("Une balade tout de suite, sur cette page"), onclick: () => MascotRoam.now() }, "Faire venir Clic") : null),
+    turns,
     toggle("Animer la mascotte", !cfg.mascotStill, async (v) => { if (await saveConfig({ mascotStill: !v })) applyMascotStill(); }),
     h("p", { class: "help" }, "Clic salue au lancement, saute au clic et fait des clins d'œil. Sinon, il reste immobile, comme quand Windows réduit les animations."),
     h("div", { class: "toolbar" }, h("span", { class: "help" }, "Se balader dans l'appli"), roamSeg),
     h("p", { class: "help" }, "De temps en temps, il marche sur les touches et les cartes, grimpe, fait la sieste quand rien ne bouge et réagit aux raccourcis lancés. Il ne passe jamais sur ce qui se clique sans s'écarter, et part dès qu'on tape au clavier. Il s'attrape et se lance à la souris."),
+    h("p", { class: "help" }, "Un raccourci qui dure : il court dessus jusqu'à la fin. Après 23 h, il se couche. Il fête le 100ᵉ lancement (puis le 500ᵉ, le 1000ᵉ…), change de tenue selon la saison et adore les caresses : passer plusieurs fois la souris sur lui."),
     h("p", { class: "help" }, "Avec « Toujours », il reste en permanence sur la page et passe d'un bloc à l'autre. Pendant ses balades, sa place près du nom de l'appli reste vide."),
     h("div", { class: "toolbar" }, h("span", { class: "help" }, "Dans le mini-lanceur"), launchSeg),
     h("p", { class: "help" }, "Discret : il est posé au bout de la barre de recherche, suit des yeux ce qui est tapé et choisi, se gratte la tête quand rien ne correspond et montre les calculs. Vivant : en plus, il arrive en se hissant, saute sur la touche lancée et bâille quand rien ne se passe."));

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"crypto/subtle"
 	"embed"
@@ -157,12 +158,15 @@ func (a *App) startEditorServer() error {
 	mux.HandleFunc("GET /pair", a.pageWithSecret("pair.html"))
 	mux.HandleFunc("GET /drop", a.pageWithSecret("dropask.html"))
 	mux.HandleFunc("GET /share", a.pageWithSecret("share.html"))
+	mux.HandleFunc("GET /basket", a.pageWithSecret("basket.html"))
 
 	api := http.NewServeMux()
 	a.pluginRoutes(api)
 	registerPushAPI(api, a)
 	a.themeRoutes(mux, api)
 	a.storeSyncRoutes(api)
+	a.copyRoutes(api)
+	a.runRoutes(api)
 	widgetRoutes(api)
 	api.HandleFunc("POST /api/images", hImageUpload)
 	api.HandleFunc("GET /api/buttons", func(w http.ResponseWriter, r *http.Request) {
@@ -320,15 +324,20 @@ func (a *App) startEditorServer() error {
 			return
 		}
 		old := a.store.Config()
-		c := old
-		c.Autostart, c.ClipHistory, c.Onboarded = body.Autostart, body.ClipHistory, true
-		if body.SendTo != nil {
-			c.SendTo, c.SendToChosen = *body.SendTo, true
+		err := a.store.UpdateConfig(func(c *Config) {
+			c.Autostart, c.ClipHistory = body.Autostart, body.ClipHistory
+			if body.SendTo != nil {
+				c.SendTo, c.SendToChosen = *body.SendTo, true
+			}
+		})
+		if err == nil {
+			err = a.store.SetOnboarded()
 		}
-		if err := a.store.SetConfig(c); err != nil {
+		if err != nil {
 			writeErr(w, 500, err.Error())
 			return
 		}
+		c := a.store.Config()
 		if old.Autostart != c.Autostart {
 			if err := plat.SetAutostart(c.Autostart); err != nil {
 				logf("démarrage automatique : %v", err)
@@ -546,13 +555,12 @@ func (a *App) startEditorServer() error {
 	})
 	api.HandleFunc("PUT /api/config", a.hConfig)
 	api.HandleFunc("POST /api/token", func(w http.ResponseWriter, r *http.Request) {
-		c := a.store.Config()
-		c.Token = randomHex(12)
-		if err := a.store.SetConfig(c); err != nil {
+		tok := randomHex(12)
+		if err := a.store.UpdateConfig(func(c *Config) { c.Token = tok }); err != nil {
 			writeErr(w, 500, err.Error())
 			return
 		}
-		writeJSON(w, 200, map[string]string{"token": c.Token})
+		writeJSON(w, 200, map[string]string{"token": tok})
 	})
 	api.HandleFunc("POST /api/ntfy-test", func(w http.ResponseWriter, r *http.Request) {
 		cfg := a.store.Config()
@@ -912,7 +920,7 @@ func (a *App) hUninstall(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *App) hConfig(w http.ResponseWriter, r *http.Request) {
-	old := a.store.Config()
+	old, rev := a.store.ConfigRev()
 	// Seuls les champs envoyés changent : une page ouverte depuis longtemps
 	// n'écrase plus un réglage modifié ailleurs.
 	body, _ := io.ReadAll(io.LimitReader(r.Body, 4<<20))
@@ -920,7 +928,7 @@ func (a *App) hConfig(w http.ResponseWriter, r *http.Request) {
 	c := old
 	c.SortRules, c.IOSLinks, c.LauncherPages, c.Abbrevs, c.Devices = nil, nil, nil, nil, nil
 	c.LauncherFolders, c.LauncherDrives, c.LauncherExclude = nil, nil, nil // jamais décodés dans les tableaux partagés avec old
-	c.LibraryFilters, c.ModulesOff, c.SortFolders = nil, nil, nil
+	c.LibraryFilters, c.ModulesOff, c.SortFolders, c.WebKeywords = nil, nil, nil, nil
 	if json.Unmarshal(body, &keys) != nil || json.Unmarshal(body, &c) != nil {
 		writeErr(w, 400, "réglages invalides")
 		return
@@ -968,6 +976,11 @@ func (a *App) hConfig(w http.ResponseWriter, r *http.Request) {
 		c.Abbrevs = cleanAbbrevs(c.Abbrevs)
 	} else {
 		c.Abbrevs = old.Abbrevs
+	}
+	if _, ok := keys["webKeywords"]; ok {
+		c.WebKeywords = cleanWebKeywords(c.WebKeywords)
+	} else {
+		c.WebKeywords = old.WebKeywords
 	}
 	if _, ok := keys["launcherPages"]; ok {
 		c.LauncherPages = cleanPages(c.LauncherPages, func(id string) bool { _, ok := a.store.Get(id); return ok })
@@ -1116,8 +1129,14 @@ func (a *App) hConfig(w http.ResponseWriter, r *http.Request) {
 	if old.SendTo != c.SendTo {
 		c.SendToChosen = true
 	}
-	if err := a.store.SetConfig(c); err != nil {
+	saved, err := a.store.SetConfigAt(rev, c)
+	if err != nil {
 		writeErr(w, 500, err.Error())
+		return
+	}
+	if !saved { // modifiés entre-temps (téléphone…) : refaire sur les réglages actuels
+		r.Body = io.NopCloser(bytes.NewReader(body))
+		a.hConfig(w, r)
 		return
 	}
 	if old.SendTo != c.SendTo {
@@ -1145,6 +1164,7 @@ func (a *App) hConfig(w http.ResponseWriter, r *http.Request) {
 		plat.HotkeysChanged() // réinscrit les raccourcis du mini-lanceur et du menu de sélection
 	}
 	a.applyAbbrevs()
+	a.applyBasket()
 	listsChanged := strings.Join(old.LauncherFolders, "|") != strings.Join(c.LauncherFolders, "|") ||
 		strings.Join(old.LauncherDrives, "|") != strings.Join(c.LauncherDrives, "|") ||
 		strings.Join(old.LauncherExclude, "|") != strings.Join(c.LauncherExclude, "|")
@@ -1296,9 +1316,10 @@ func bodyText(r *http.Request) string {
 		}
 	}
 	if strings.Contains(r.Header.Get("Content-Type"), "application/x-www-form-urlencoded") {
-		if err := r.ParseForm(); err == nil {
-			for _, k := range []string{"text", "input"} {
-				if v := r.PostForm.Get(k); v != "" {
+		// Le corps est déjà lu : r.ParseForm n'y trouverait plus rien.
+		if form, err := url.ParseQuery(s); err == nil {
+			for _, k := range []string{"text", "input", "texte", "message"} {
+				if v := form.Get(k); v != "" {
 					return v
 				}
 			}
@@ -1475,6 +1496,9 @@ func (b *Bridge) routes() http.Handler {
 	})
 	api.HandleFunc("GET /api/images/{id}", hImage)
 	widgetRoutes(api)
+	b.app.gameRoutes(api)
+	b.app.clicRoutes(api)
+	b.padRoutes(api)
 	// Pages de l'accueil, pour naviguer façon Stream Deck sur le téléphone
 	// (seulement les raccourcis accessibles depuis le téléphone).
 	// Fonctions affichées sur la télécommande (Réglages › Fonctionnalités du PC).
@@ -1833,6 +1857,9 @@ func (b *Bridge) routes() http.Handler {
 		b.event(r, "run", sc.Name)
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		w.Header().Set("X-Declic-Ok", strconv.FormatBool(rep.OK))
+		if rep.Cancelled {
+			w.Header().Set("X-Declic-Stopped", "1")
+		}
 		if !rep.OK {
 			w.WriteHeader(http.StatusInternalServerError)
 			_, _ = io.WriteString(w, "Erreur : "+rep.Error)
@@ -1851,6 +1878,16 @@ func (b *Bridge) routes() http.Handler {
 	api.HandleFunc("POST /api/scan", b.hScan)
 	api.HandleFunc("POST /api/run/{id}", runHandler)
 	api.HandleFunc("GET /api/run/{id}", runHandler)
+	// Seconde pression sur une touche en cours : l'arrêter.
+	api.HandleFunc("POST /api/run/{id}/stop", func(w http.ResponseWriter, r *http.Request) {
+		sc, ok := b.app.store.Find(r.PathValue("id"))
+		if !ok || !sc.Remote {
+			http.Error(w, "Raccourci introuvable ou non autorisé depuis le téléphone.", http.StatusNotFound)
+			return
+		}
+		b.event(r, "stop", sc.Name)
+		writeJSON(w, 200, map[string]int{"stopped": b.app.engine.StopRuns(sc.ID, 0)})
+	})
 	api.HandleFunc("GET /api/clipboard", func(w http.ResponseWriter, r *http.Request) {
 		t, err := plat.ClipboardGet()
 		if err != nil {
@@ -1961,8 +1998,12 @@ func (b *Bridge) routes() http.Handler {
 	// appareil lance le raccourci. Le secret de l'adresse tient lieu de jeton.
 	hook := func(w http.ResponseWriter, r *http.Request) {
 		id := r.PathValue("id")
-		if len(id) < 16 || !hookAllowed(id) {
-			http.Error(w, "Trop d'appels, ou adresse invalide.", http.StatusTooManyRequests)
+		if len(id) < 16 || !b.hookExists(id) {
+			http.Error(w, "Aucune automatisation active à cette adresse.", http.StatusNotFound)
+			return
+		}
+		if !hookAllowed(id) {
+			http.Error(w, "Trop d'appels : réessayer dans une minute.", http.StatusTooManyRequests)
 			return
 		}
 		input := r.URL.Query().Get("input")
@@ -2023,6 +2064,7 @@ func (b *Bridge) routes() http.Handler {
 		// navigateur bloque les appels vers un autre PC ou vers « nom.local ».
 		w.Header().Set("Access-Control-Allow-Headers", "X-Token, Content-Type, X-Declic-Device, X-Declic-At")
 		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE")
+		w.Header().Set("Access-Control-Expose-Headers", "X-Declic-Stopped")
 		w.Header().Set("Access-Control-Max-Age", "600")
 		if r.Method == http.MethodOptions {
 			w.WriteHeader(http.StatusNoContent)
@@ -2030,7 +2072,12 @@ func (b *Bridge) routes() http.Handler {
 		}
 		b.noteHost(r.Host)
 		if r.URL.Path == "/hello" {
-			// Sans jeton : seulement de quoi reconnaître ce PC.
+			// Sans jeton : seulement de quoi reconnaître ce PC, et jamais pour un
+			// site web ouvert sur un appareil du réseau (il pourrait le suivre).
+			if !lanOrigin(r) {
+				http.Error(w, "Demande refusée.", http.StatusForbidden)
+				return
+			}
 			cfg := b.app.store.Config()
 			writeJSON(w, 200, map[string]any{"app": "declic", "pcId": cfg.PCID, "name": b.app.pcName(), "local": localName(), "port": cfg.BridgePort})
 			return
@@ -2112,16 +2159,27 @@ func uniquePath(dir, name string) string {
 	return filepath.Join(dir, fmt.Sprintf("%s %s%s", base, randomHex(4), ext))
 }
 
+// createUnique crée un fichier neuf dans dir : deux envois simultanés du même
+// nom obtiennent chacun le leur.
+func createUnique(dir, name string, perm os.FileMode) (*os.File, error) {
+	for try := 0; ; try++ {
+		f, err := os.OpenFile(uniquePath(dir, name), os.O_CREATE|os.O_EXCL|os.O_WRONLY, perm)
+		if !errors.Is(err, os.ErrExist) || try >= 50 {
+			return f, err
+		}
+	}
+}
+
 var reservedName = regexp.MustCompile(`(?i)^(CON|PRN|AUX|NUL|CONIN\$|CONOUT\$|COM[0-9¹²³]|LPT[0-9¹²³])$`)
 
 const maxUpload = 4 << 30 // 4 Go
 
 func (b *Bridge) saveStream(dir, name string, rdr io.Reader) (string, error) {
-	p := uniquePath(dir, sanitizeFilename(name))
-	f, err := os.OpenFile(p, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o644)
+	f, err := createUnique(dir, sanitizeFilename(name), 0o644)
 	if err != nil {
 		return "", err
 	}
+	p := f.Name()
 	n, err := io.Copy(f, io.LimitReader(rdr, maxUpload+1))
 	cerr := f.Close()
 	if err == nil && n > maxUpload {
@@ -2553,6 +2611,19 @@ func mergeVisible(orig, newVisible []string, visible func(string) bool) []string
 }
 
 var hookCalls sync.Map // secret → []int64 (derniers appels)
+
+// hookExists : une automatisation active a bien cette adresse. À vérifier avant
+// de compter les appels, sinon n'importe quelle adresse inventée resterait en mémoire.
+func (b *Bridge) hookExists(id string) bool {
+	for _, sc := range b.app.store.List() {
+		for _, t := range sc.Triggers {
+			if t.Type == "webhook" && !t.Disabled && subtleEq(t.Match, id) {
+				return true
+			}
+		}
+	}
+	return false
+}
 
 // hookAllowed : 30 appels par minute au plus pour une même adresse.
 func hookAllowed(id string) bool {

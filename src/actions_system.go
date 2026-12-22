@@ -18,6 +18,7 @@ import (
 	"net"
 	"os"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -91,6 +92,7 @@ var catalogSystem = []ActionDef{
 				"move", "Déplacer", "scroll_down", "Défiler vers le bas", "scroll_up", "Défiler vers le haut", "pos", "Obtenir la position")},
 			{Key: "pos", Label: "Position (x, y) — vide = ici", Kind: "text", Template: true, Placeholder: "960, 540", Help: "« Obtenir la position » la donne : placer la souris, lancer le raccourci."},
 			{Key: "count", Label: "Nombre de clics ou de crans", Kind: "text", Template: true, Default: "1"},
+			{Key: "window", Label: "Position dans la fenêtre de… (vide = l'écran)", Kind: "text", Template: true, Pick: "process", Help: "Comptée depuis le coin de cette fenêtre : le clic reste juste si elle a bougé."},
 		}},
 	{Type: "type_text", Name: "Taper un texte", Category: catText, Glyph: "keyboard",
 		Description: "Tape le texte touche par touche dans la fenêtre active, pour les champs qui refusent le collage (bureau à distance, jeux, certains formulaires).",
@@ -441,6 +443,14 @@ func (e *Engine) execSystem(a Action, def *ActionDef, rc *runCtx) (string, error
 		x, y := mouseHere, mouseHere
 		if px, py, ok := twoInts(val("pos")); ok {
 			x, y = px, py
+			if app := normProc(processNameOf(val("window"))); app != "" {
+				at := slices.IndexFunc(plat.WindowStates(), func(w WindowState) bool { return normProc(w.Process) == app && w.Show != "min" })
+				if at < 0 {
+					return "", fmt.Errorf(T("aucune fenêtre ouverte pour %s"), app)
+				}
+				w := plat.WindowStates()[at]
+				x, y = x+w.X, y+w.Y
+			}
 		}
 		op := raw("op")
 		if op == "move" && x == mouseHere {
@@ -473,7 +483,7 @@ func (e *Engine) execSystem(a Action, def *ActionDef, rc *runCtx) (string, error
 			rc.inputConsumed = true
 			answer = rc.input
 		} else {
-			v, ok, err := plat.Choose(val("prompt"), []string{yes, no})
+			v, ok, err := plat.Choose(rc.ctx, val("prompt"), []string{yes, no})
 			if err != nil {
 				return "", err
 			}
@@ -501,6 +511,7 @@ func (e *Engine) execSystem(a Action, def *ActionDef, rc *runCtx) (string, error
 				select {
 				case <-time.After(s.Duration()):
 				case <-rc.ctx.Done():
+					return "", rc.ctx.Err()
 				}
 			}
 		}

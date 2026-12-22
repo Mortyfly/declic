@@ -96,11 +96,20 @@ func widgetRoutes2(api *http.ServeMux) {
 			return
 		}
 		out := map[string]any{"name": T(wd.Name), "kind": wd.Kind, "unit": wd.Unit, "plugin": m.Name}
+		if m.HTTP != nil && m.HTTP.Every >= 1 {
+			out["every"] = m.HTTP.Every // relu souvent : le widget suit le même rythme
+		}
 		if wd.State != "" {
 			v, running := plugins.State(m.ID + "." + wd.State)
 			out["value"], out["on"], out["off"] = v, isYes(v), !running
 		} else {
 			out["off"] = !pluginRunning(m.ID)
+		}
+		if wd.Kind == "value" {
+			out["pct"], out["hot"] = wd.read(m.ID, wd.State)
+		}
+		if wd.Kind == "stats" {
+			out["values"] = statValues(m.ID, wd)
 		}
 		labels, active, alert, pin := []string{}, []bool{}, []bool{}, []bool{}
 		for _, b := range wd.Buttons {

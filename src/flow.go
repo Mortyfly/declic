@@ -19,12 +19,13 @@ var blockEnds = map[string]string{
 	"repeat_while": "endrepeat",
 	"menu":         "endmenu",
 	"state_switch": "endstate",
+	"try":          "endtry",
 }
 
 func isBlockStart(t string) bool { _, ok := blockEnds[t]; return ok }
 func isBlockMarker(t string) bool {
 	switch t {
-	case "else", "endif", "endrepeat", "menu_case", "endmenu", "state_case", "endstate":
+	case "else", "endif", "endrepeat", "menu_case", "endmenu", "state_case", "endstate", "catch", "endtry":
 		return true
 	}
 	return false
@@ -102,6 +103,21 @@ func parseUntil(actions []Action, i int, stops []string) ([]*node, int, string, 
 				j = k
 			} else if stop != end {
 				return nil, j, "", fmt.Errorf("étape %d : bloc « Si » sans « Fin si »", i+1)
+			}
+			i = j + 1
+		case "try":
+			body, j, stop, err := parseUntil(actions, i+1, []string{"catch", end})
+			if err != nil {
+				return nil, j, "", err
+			}
+			n.children = body
+			if stop == "catch" {
+				if n.elseBody, j, stop, err = parseUntil(actions, j+1, []string{end}); err != nil {
+					return nil, j, "", err
+				}
+			}
+			if stop != end {
+				return nil, j, "", fmt.Errorf("étape %d : bloc « Essayer » sans « Fin de l'essai »", i+1)
 			}
 			i = j + 1
 		case "repeat", "repeat_each", "repeat_while":
@@ -225,13 +241,28 @@ func (e *Engine) execNodes(nodes []*node, rc *runCtx) error {
 			err = e.execRepeat(n, def, rc)
 		case "repeat_while":
 			err = e.execWhile(n, def, rc)
+		case "try":
+			err = e.execTry(n, rc)
 		case "menu":
 			err = e.execMenu(n, def, rc)
 		case "state_switch":
 			err = e.execStateSwitch(n, def, rc)
 		default:
 			var out string
+			if rc.dry {
+				var note string
+				if out, note, err = e.dryStep(a, def, rc); err == nil {
+					if def.Produces {
+						rc.setResult(a, out)
+					}
+					rc.addLog(label + " — " + note)
+					continue
+				}
+				break
+			}
+			note := e.prepareUndo(a, def, rc)
 			out, err = e.exec(a, def, rc)
+			note(out, err)
 			if err == nil && def.Produces {
 				rc.setResult(a, out)
 			}
@@ -256,6 +287,9 @@ func (e *Engine) execNodes(nodes []*node, rc *runCtx) error {
 			switch {
 			case errors.As(err, &se):
 				return err // déjà situé dans un bloc imbriqué
+			case rc.ctx.Err() != nil:
+				rc.addLog(label + " — arrêté à la demande")
+				return err
 			case errors.Is(err, errStopped):
 				rc.addLog(label + " — arrêt (condition ou annulation)")
 				return err
@@ -300,6 +334,28 @@ func (e *Engine) execIf(n *node, def *ActionDef, rc *runCtx) error {
 	return e.execNodes(body, rc)
 }
 
+// execTry : les étapes de « Essayer » ; si l'une échoue, celles d'« En cas
+// d'échec ». Un arrêt voulu (condition, annulation, étape « Arrêter ») n'est
+// pas un échec.
+func (e *Engine) execTry(n *node, rc *runCtx) error {
+	err := e.execNodes(n.children, rc)
+	if err == nil {
+		rc.vars["erreur"] = ""
+		return nil
+	}
+	if errors.Is(err, errStopped) || errors.Is(err, errStop) || rc.ctx.Err() != nil || rc.steps > maxSteps {
+		return err
+	}
+	msg := err.Error()
+	var se *stepError
+	if errors.As(err, &se) {
+		msg = se.err.Error()
+	}
+	rc.vars["erreur"] = msg
+	rc.addLog(fmt.Sprintf("%d. Essayer — échec : %s", n.idx+1, msg))
+	return e.execNodes(n.elseBody, rc)
+}
+
 func (e *Engine) execRepeat(n *node, def *ActionDef, rc *runCtx) error {
 	a := n.action
 	var items []string
@@ -330,6 +386,10 @@ func (e *Engine) execRepeat(n *node, def *ActionDef, rc *runCtx) error {
 	var results []string
 	saveEl, saveIdx := rc.vars["element"], rc.vars["indice"]
 	for i, it := range items {
+		if rc.dry && i >= dryLoops {
+			rc.addLog(fmt.Sprintf(T("%d. … et %d autres tours"), n.idx+1, len(items)-i))
+			break
+		}
 		rc.vars["indice"] = strconv.Itoa(i + 1)
 		if a.Type == "repeat_each" {
 			rc.vars["element"] = it
@@ -360,6 +420,9 @@ func (e *Engine) execWhile(n *node, def *ActionDef, rc *runCtx) error {
 		if !evalCondition(v, param(a, def, "op"), rc.expand(param(a, def, "compare"))) {
 			break
 		}
+		if rc.dry && turns >= dryLoops {
+			break
+		}
 		if turns >= maxRepeat {
 			return &stepError{n.idx, def.Name, fmt.Errorf("%d tours atteints : la condition ne devient jamais fausse ?", maxRepeat)}
 		}
@@ -387,8 +450,10 @@ func (e *Engine) execMenu(n *node, def *ActionDef, rc *runCtx) error {
 	if rc.input != "" && !rc.inputConsumed {
 		rc.inputConsumed = true
 		choice = rc.input
+	} else if rc.dry {
+		choice = labels[0] // essai à blanc : le premier choix
 	} else {
-		v, ok, err := plat.Choose(rc.expand(param(a, def, "prompt")), labels)
+		v, ok, err := plat.Choose(rc.ctx, rc.expand(param(a, def, "prompt")), labels)
 		if err != nil {
 			return &stepError{n.idx, def.Name, err}
 		}

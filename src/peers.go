@@ -105,6 +105,10 @@ func (a *App) startPeers() {
 				continue
 			}
 			peers.mu.Lock()
+			if _, known := peers.peers[m.PCID]; !known && len(peers.peers) >= 64 {
+				peers.mu.Unlock() // des annonces à la chaîne ne remplissent pas la mémoire
+				continue
+			}
 			peers.peers[m.PCID] = &peer{PCID: m.PCID, Name: preview(m.Name, 60), Local: m.Local, IP: from.IP.String(), Port: m.Port, seen: time.Now()}
 			peers.mu.Unlock()
 			if m.Probe && a.store.Config().BridgeOn() {
@@ -165,13 +169,31 @@ type pairing struct {
 	Device  string `json:"device"`
 	State   string `json:"state"` // pending, ok, refused
 	expires time.Time
-	created time.Time
 	given   bool
 }
 
 type pairings struct {
 	mu   sync.Mutex
 	list map[string]*pairing
+	asks []time.Time // demandes de la dernière minute, tous appareils confondus
+}
+
+// allow : quelques demandes par minute au plus. Chacune ouvre une fenêtre sur
+// le PC : un appareil du réseau ne doit pas pouvoir en faire surgir sans fin.
+// À appeler verrou pris.
+func (p *pairings) allow(now time.Time) bool {
+	keep := p.asks[:0]
+	for _, t := range p.asks {
+		if now.Sub(t) < time.Minute {
+			keep = append(keep, t)
+		}
+	}
+	p.asks = keep
+	if len(p.asks) >= 5 {
+		return false
+	}
+	p.asks = append(p.asks, now)
+	return true
 }
 
 var pairs = &pairings{list: map[string]*pairing{}}
@@ -204,9 +226,9 @@ func lanOrigin(r *http.Request) bool {
 	if err != nil || u.Scheme != "http" {
 		return false
 	}
-	h := u.Hostname()
-	if strings.HasSuffix(strings.ToLower(h), ".local") {
-		return true
+	h := strings.ToLower(u.Hostname())
+	if strings.HasSuffix(h, ".local") || strings.HasSuffix(h, ".ts.net") || (h != "" && !strings.ContainsAny(h, ".:")) {
+		return true // nom du PC, avec ou sans « .local », ou nom Tailscale
 	}
 	ip := net.ParseIP(h)
 	return ip != nil && (ip.IsPrivate() || ip.IsLoopback() || ip.IsLinkLocalUnicast() || localPeer(net.JoinHostPort(h, "1")))
@@ -222,27 +244,22 @@ func (b *Bridge) pairRoutes(mux *http.ServeMux) {
 		var body struct{ Device string }
 		_ = json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&body)
 		pairs.mu.Lock()
-		// Une nouvelle demande remplace celle en attente (téléphone qui réessaie) ;
-		// au-delà de quelques demandes par minute, on freine.
-		recent := 0
-		for k, v := range pairs.list {
-			if time.Since(v.created) < time.Minute {
-				recent++
-			}
-			if v.State == "pending" || time.Now().After(v.expires) {
-				delete(pairs.list, k)
-			}
-		}
-		if recent >= 5 {
+		if !pairs.allow(time.Now()) {
 			pairs.mu.Unlock()
 			http.Error(w, "Trop de demandes : réessayer dans une minute.", http.StatusTooManyRequests)
 			return
+		}
+		// Une nouvelle demande remplace celle en attente (téléphone qui réessaie).
+		for k, v := range pairs.list {
+			if v.State == "pending" || time.Now().After(v.expires) {
+				delete(pairs.list, k)
+			}
 		}
 		dev := preview(strings.TrimSpace(body.Device), 40)
 		if dev == "" {
 			dev = "Un téléphone"
 		}
-		p := &pairing{ID: randomHex(16), Code: pairCode(), Device: dev, State: "pending", expires: time.Now().Add(2 * time.Minute), created: time.Now()}
+		p := &pairing{ID: randomHex(16), Code: pairCode(), Device: dev, State: "pending", expires: time.Now().Add(2 * time.Minute)}
 		pairs.list[p.ID] = p
 		pairs.mu.Unlock()
 		b.event(r, "pair", dev)

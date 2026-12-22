@@ -17,10 +17,16 @@ const MODULES = [
   { id: "sort", icon: "", tab: "sort", title: "Rangement", desc: "Ranger les téléchargements et d'autres dossiers, selon des règles." },
   { id: "states", icon: "", title: "Boutons à états", desc: "Des touches qui changent d'apparence : Wi-Fi, micro, OBS, appli ouverte…" },
   { id: "automations", icon: "", title: "Automatisations", desc: "Des raccourcis qui se lancent tout seuls : à une heure, en branchant un casque, à l'ouverture d'une appli…" },
+  { id: "basket", icon: "\uE7B8", opt: "basket", title: "Bac à ingrédients", desc: "Une languette au bord de l'écran où empiler fichiers, textes et images, puis un raccourci traite le tout." },
   { id: "widgets", icon: "", title: "Widgets", desc: "Lecture en cours et performances du PC, sur l'Accueil et le téléphone." },
 ];
 
-function moduleOn(id) { return !((S.data && S.data.config && S.data.config.modulesOff) || []).includes(id); }
+// « opt » : une fonction à choisir (éteinte d'office), rangée dans son propre réglage.
+function moduleOn(id) {
+  const m = MODULES.find((x) => x.id === id);
+  if (m && m.opt) return !!(S.data && S.data.config && S.data.config[m.opt]);
+  return !((S.data && S.data.config && S.data.config.modulesOff) || []).includes(id);
+}
 
 async function setModulesOff(off, extra = {}) {
   const ok = await saveConfig({ modulesOff: off, ...extra });
@@ -29,6 +35,11 @@ async function setModulesOff(off, extra = {}) {
 }
 
 async function setModule(id, on) {
+  const m = MODULES.find((x) => x.id === id);
+  if (m && m.opt) {
+    if (await saveConfig({ [m.opt]: on })) toast(on ? t("Fonction affichée.") : t("Fonction masquée. Elle revient depuis Réglages › Fonctionnalités."));
+    return;
+  }
   const off = new Set(S.data.config.modulesOff || []);
   on ? off.delete(id) : off.add(id);
   await setModulesOff([...off]);
@@ -55,10 +66,28 @@ function applyModules() {
   if (status) status.hidden = !phone;
 }
 
+// Bac à ingrédients : où il se tient et comment il se montre.
+const BASKET_SPOTS = [["left-top", "À gauche, en haut"], ["left", "À gauche, au milieu"], ["left-bottom", "À gauche, en bas"],
+  ["", "À droite, au milieu"], ["right-top", "À droite, en haut"], ["right-bottom", "À droite, en bas"],
+  ["top-left", "En haut, à gauche"], ["top", "En haut, au milieu"], ["top-right", "En haut, à droite"],
+  ["bottom-left", "En bas, à gauche"], ["bottom", "En bas, au milieu"], ["bottom-right", "En bas, à droite"]];
+const BASKET_SHOWS = [["", "Toujours visible"], ["hover", "Cachée, sort quand la souris touche ce bord"], ["open", "Cachée, la souris à cet endroit ouvre le bac"]];
+function basketOptions() {
+  const cfg = S.data.config;
+  const row = (label, key, list) => h("label", { class: "basket-opt" }, h("span", {}, label),
+    h("select", { onchange: (e) => saveConfig({ [key]: e.target.value }) }, list.map(([v, l]) => h("option", { value: v, selected: v === (cfg[key] || "") }, l))));
+  return h("div", { class: "basket-opts" },
+    row("Emplacement", "basketSide", BASKET_SPOTS),
+    row("Affichage", "basketShow", BASKET_SHOWS),
+    row("Écran", "basketScreen", [["", "Écran principal"], ["mouse", "Celui où est la souris"]]),
+    h("p", { class: "help" }, "Cachée, la languette sort aussi quand un fichier est glissé vers ce bord. Rien ne sort pendant un jeu ou une vidéo en plein écran."));
+}
+
 function featuresCard() {
   const rows = MODULES.map((m) => h("div", { class: "feat-row" },
     h("span", { class: "ico", "aria-hidden": "true" }, m.icon),
-    h("span", { class: "tx" }, h("strong", {}, m.title), h("span", {}, m.desc)),
+    h("span", { class: "tx" }, h("strong", {}, m.title), h("span", {}, m.desc),
+      m.id === "basket" && moduleOn("basket") ? basketOptions() : null),
     h("label", { class: "switch", title: m.title }, h("input", { type: "checkbox", checked: moduleOn(m.id), "aria-label": m.title,
       onchange: async (e) => { await setModule(m.id, e.target.checked); renderSettings(); } }))));
   return h("div", { class: "card panel", id: "set-features" },
@@ -108,7 +137,7 @@ function setAllStepsShown(v) { try { localStorage.setItem("declic.allSteps", v ?
 // Étapes à proposer d'abord, selon le raccourci.
 function suggestedSteps(sc) {
   const out = [];
-  const last = [...sc.actions].reverse().find((a) => !["endif", "endrepeat", "endmenu", "endstate", "else", "menu_case", "state_case", "comment"].includes(a.type));
+  const last = [...sc.actions].reverse().find((a) => !["endif", "endrepeat", "endmenu", "endstate", "endtry", "else", "menu_case", "state_case", "catch", "comment"].includes(a.type));
   const textish = ["clipboard_get", "ocr", "file_read", "http", "ask", "pdf_text", "docx_text", "text", "replace", "clean", "extract", "weather", "system_info"];
   if (sc.states && !sc.actions.some((a) => a.type === "state_set")) out.push("state_set");
   if (sc.states && !sc.states.source && !sc.actions.some((a) => a.type === "state_switch")) out.push("state_switch");

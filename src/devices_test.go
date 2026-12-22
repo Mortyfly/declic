@@ -108,6 +108,7 @@ func TestRemoteHeadersAllowedByCORS(t *testing.T) {
 	rr := httptest.NewRecorder()
 	h.ServeHTTP(rr, req)
 	allowed := strings.ToLower(rr.Header().Get("Access-Control-Allow-Headers"))
+	allowed += strings.ToLower(rr.Header().Get("Access-Control-Expose-Headers")) // ceux qu'elle lit dans les réponses
 	page := readWeb("remote.html")
 	for _, m := range regexp.MustCompile(`"(X-[A-Za-z-]+)"`).FindAllStringSubmatch(page, -1) {
 		if !strings.Contains(allowed, strings.ToLower(m[1])) {

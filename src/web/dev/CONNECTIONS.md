@@ -78,7 +78,8 @@ never shown again). Each setting can then be used as `{{host}}`, `{{token}}`.
 
 - `base`: the only address contacted (http or https). A request cannot leave
   this address.
-- `every`: how often states are read again, in seconds. `check`: a path read
+- `every` (1 at least; at 1 or 2, the connection's widgets refresh at the same
+  pace): how often states are read again, in seconds. `check`: a path read
   to know whether the app responds, when the connection has no state.
 - `insecure: true`: accepts a self-signed certificate (device on the local
   network).
@@ -134,6 +135,10 @@ Declic draws the widgets (no display code needed):
 "widgets": [
   { "id": "lamp", "name": "Living room", "kind": "toggle", "state": "on" },
   { "id": "temp", "name": "Temperature", "kind": "value", "state": "temp", "unit": "°C" },
+  { "id": "pc", "name": "Performance", "kind": "stats", "values": [
+    { "label": "GPU", "state": "gpu", "unit": "%", "max": 100, "alertAbove": 95 },
+    { "label": "FPS", "state": "fps", "alertBelow": 30 },
+    { "label": "VRAM", "state": "vram", "unit": "GB", "level": "vram_pct", "max": 100, "alertAbove": 95 } ] },
   { "id": "scenes", "name": "Moods", "kind": "buttons",
     "buttons": [ { "label": "Movie", "action": "scene", "params": { "scene": "movie" } } ] }
 ]
@@ -141,6 +146,12 @@ Declic draws the widgets (no display code needed):
 
 - `toggle`: a `bool` state and its `setOn` / `setOff`.
 - `value`: the value of a state.
+- `stats`: several readings in one widget (24 at most). Alone on its page, it
+  fills the phone or tablet screen. Prefer it to one widget per reading.
+- For `value` and each reading of `stats`, optionally: `max` adds a gauge (full
+  at `max`); `alertAbove` / `alertBelow` switch the reading to the alert colour.
+  When the displayed state is a text ("9.2 / 10.6"), `level` names the numeric
+  state to use for the gauge and the alert.
 - `buttons`: each button calls an action with its parameters.
 
 Widgets are added from Home › Edit page › Add a widget, and also appear on
@@ -175,6 +186,31 @@ in the mini launcher, ready to copy or paste:
 The "AI assistant" connection that ships with Declic is a complete example:
 OpenAI, Mistral or Ollama (to install yourself), with the address and key in
 its settings.
+
+## Sharing a whole page (`.declic`)
+
+"Export the page" (Home › Edit page) creates **a single file** with the page,
+its shortcuts, their automations, the linked apps and the installed connections
+it uses (without settings or tokens). On import, Declic adds the connections
+first, then the page; a connection that is already installed is only
+updated when the file has a newer `version` and the same address (`base`).
+By hand, it is the `plugins` field: the list of complete manifests, next to
+`shortcuts` and `page`.
+
+## The app has no HTTP API
+
+A connection never runs a program. To read a log, a sensor or a game, a small
+script can serve the values as JSON on `127.0.0.1`:
+
+1. Write a PowerShell script that answers `GET /stats`, listening **only** on
+   `127.0.0.1`, and that stops when the app is closed.
+2. Create a shortcut with the "Run a command" step ("Wait until it finishes" off)
+   and the "when an app opens" trigger. The script fits inside the step: no
+   file to keep next to it.
+3. Declare the connection with `"base": "http://127.0.0.1:8797"`. Several states
+   read at the same path cost a single request.
+4. Export the page: everything goes into one file. On import, Declic warns that
+   the shortcut can run commands.
 
 ## Good practices
 

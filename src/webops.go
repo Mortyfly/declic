@@ -124,10 +124,11 @@ type WeatherInfo struct {
 	Wind float64 `json:"wind"`
 }
 
-func weatherData(ctx context.Context, city string) (WeatherInfo, error) {
+// geocode : nom exact et coordonnées d'une ville.
+func geocode(ctx context.Context, city string) (name string, lat, lon float64, err error) {
 	city = strings.TrimSpace(city)
 	if city == "" {
-		return WeatherInfo{}, errors.New(T("ville à indiquer"))
+		return "", 0, 0, errors.New(T("ville à indiquer"))
 	}
 	var geo struct {
 		Results []struct {
@@ -137,12 +138,20 @@ func weatherData(ctx context.Context, city string) (WeatherInfo, error) {
 		} `json:"results"`
 	}
 	if err := getJSON(ctx, geocodeBase+"/v1/search?count=1&language="+currentLang()+"&name="+url.QueryEscape(city), &geo); err != nil {
-		return WeatherInfo{}, err
+		return "", 0, 0, err
 	}
 	if len(geo.Results) == 0 {
-		return WeatherInfo{}, fmt.Errorf(T("ville introuvable : %s"), city)
+		return "", 0, 0, fmt.Errorf(T("ville introuvable : %s"), city)
 	}
 	g := geo.Results[0]
+	return g.Name, g.Latitude, g.Longitude, nil
+}
+
+func weatherData(ctx context.Context, city string) (WeatherInfo, error) {
+	name, lat, lon, err := geocode(ctx, city)
+	if err != nil {
+		return WeatherInfo{}, err
+	}
 	var w struct {
 		Current struct {
 			Temp float64 `json:"temperature_2m"`
@@ -156,11 +165,11 @@ func weatherData(ctx context.Context, city string) (WeatherInfo, error) {
 		} `json:"daily"`
 	}
 	u := fmt.Sprintf("%s/v1/forecast?latitude=%.4f&longitude=%.4f&current=temperature_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=1",
-		weatherBase, g.Latitude, g.Longitude)
+		weatherBase, lat, lon)
 	if err := getJSON(ctx, u, &w); err != nil {
 		return WeatherInfo{}, err
 	}
-	out := WeatherInfo{City: g.Name, Temp: w.Current.Temp, Code: w.Current.Code, Cond: T(weatherCodes[w.Current.Code]), Wind: w.Current.Wind}
+	out := WeatherInfo{City: name, Temp: w.Current.Temp, Code: w.Current.Code, Cond: T(weatherCodes[w.Current.Code]), Wind: w.Current.Wind}
 	if len(w.Daily.Min) > 0 {
 		out.Min, out.Max = w.Daily.Min[0], w.Daily.Max[0]
 	}

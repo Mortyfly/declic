@@ -24,6 +24,8 @@ type autoItem struct {
 	// vérifier le nom choisi) ; Watched : l'automatisation est bien surveillée.
 	Seen    []string `json:"seen"`
 	Watched bool     `json:"watched,omitempty"`
+	// Heure prévue manquée (ms) : PC éteint, en veille, ou Declic fermé.
+	Missed int64 `json:"missed,omitempty"`
 }
 
 func (e *Engine) LastAuto() map[string]RunReport {
@@ -39,6 +41,10 @@ func (e *Engine) LastAuto() map[string]RunReport {
 func (a *App) automationRoutes(api *http.ServeMux) {
 	api.HandleFunc("GET /api/automations", func(w http.ResponseWriter, r *http.Request) {
 		last := a.engine.LastAuto()
+		lastRun := map[string]int64{}
+		for _, h := range a.engine.History() {
+			lastRun[h.ShortcutID] = max(lastRun[h.ShortcutID], h.StartedAt)
+		}
 		items := []autoItem{}
 		var devices []string
 		devRead := false
@@ -56,6 +62,9 @@ func (a *App) automationRoutes(api *http.ServeMux) {
 						}
 					}
 					it.Watched = !t.Disabled && a.auto != nil
+				}
+				if a.auto != nil {
+					it.Missed = a.auto.missed.missedAt(sc, i, lastRun[sc.ID])
 				}
 				if l, ok := last[sc.ID]; ok {
 					l := l

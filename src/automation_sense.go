@@ -525,11 +525,15 @@ func (a *Automations) startSensors() {
 				a.checkDevices()
 				a.checkFolders()
 				a.checkMedia()
+				a.checkToasts()
+				a.checkFast()
 			case now := <-slow.C:
 				a.checkWifi()
 				a.checkInterval(now)
 				a.checkBatteryFull()
 				a.checkDeviceBatteries(now)
+				go a.checkSun(now)
+				go a.checkPages(now)
 				go a.checkOnline() // le test de connexion peut prendre quelques secondes
 			}
 		}

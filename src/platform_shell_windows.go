@@ -3,17 +3,20 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"syscall"
 	"time"
 	"unsafe"
 
+	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
 )
 
@@ -111,16 +114,48 @@ func (p *winPlatform) Reveal(path string) {
 // ---------------------------------------------------------------------------
 // Dialogues
 
-func (p *winPlatform) Alert(title, text string) error {
+var (
+	pEnumThreadWindows = user32.NewProc("EnumThreadWindows")
+	closeWindowCB      = syscall.NewCallback(func(h, _ uintptr) uintptr {
+		pPostMessageW.Call(h, 0x0010, 0, 0) // WM_CLOSE
+		return 1
+	})
+)
+
+// Alert : la fenêtre se ferme seule si le raccourci est arrêté.
+func (p *winPlatform) Alert(ctx context.Context, title, text string) error {
 	if title == "" {
 		title = appName
 	}
 	if strings.TrimSpace(text) == "" {
 		text = "(vide)"
 	}
+	runtime.LockOSThread() // la fenêtre appartient à ce fil : c'est ainsi qu'on la retrouve
+	defer runtime.UnlockOSThread()
+	tid := windows.GetCurrentThreadId()
+	closed := make(chan struct{})
+	watched := make(chan struct{})
+	go func() {
+		defer close(watched)
+		select {
+		case <-closed:
+			return
+		case <-ctx.Done():
+		}
+		for { // la fenêtre peut être encore en train de s'ouvrir
+			pEnumThreadWindows.Call(uintptr(tid), closeWindowCB, 0)
+			select {
+			case <-closed:
+				return
+			case <-time.After(100 * time.Millisecond):
+			}
+		}
+	}()
 	// MB_OK | MB_ICONINFORMATION | MB_SETFOREGROUND | MB_TOPMOST
 	pMessageBoxW.Call(0, ptr(utf16p(text)), ptr(utf16p(title)), 0x40|0x10000|0x40000)
-	return nil
+	close(closed)
+	<-watched // plus rien ne vise ce fil quand il est rendu
+	return ctx.Err()
 }
 
 var fileFilters = map[string]string{
@@ -146,13 +181,13 @@ if ($mode -eq 'folder') {
 }
 `
 
-func (p *winPlatform) ChooseFile(prompt, mode, filter string) ([]string, bool, error) {
+func (p *winPlatform) ChooseFile(ctx context.Context, prompt, mode, filter string) ([]string, bool, error) {
 	f := "Tous les fichiers|*.*"
 	if v, ok := fileFilters[filter]; ok {
 		f = v + "|Tous les fichiers|*.*"
 	}
 	script := "$prompt = " + psQuote(prompt) + "\n$mode = " + psQuote(mode) + "\n$filter = " + psQuote(f) + "\n" + chooseFileScript
-	out, err := p.runPS(script, 30*time.Minute)
+	out, err := p.runPSContext(ctx, script, 30*time.Minute)
 	if err != nil {
 		return nil, false, err
 	}
@@ -176,8 +211,8 @@ if ($v) { $s.SelectVoice($v.VoiceInfo.Name) }
 $s.Speak($text)
 `
 
-func (p *winPlatform) Speak(text string) error {
-	_, err := p.runPS("$text = "+psQuote(text)+"\n"+speakScript, 15*time.Minute)
+func (p *winPlatform) Speak(ctx context.Context, text string) error {
+	_, err := p.runPSContext(ctx, "$text = "+psQuote(text)+"\n"+speakScript, 15*time.Minute)
 	return err
 }
 

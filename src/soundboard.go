@@ -28,6 +28,7 @@ type pcmSound struct {
 	Data     []byte
 	Channels int
 	Rate     int
+	Gain     float64 // niveau d'origine, si le son dépassait le maximum (0 ou 1 : tel quel)
 }
 
 func (s *pcmSound) Duration() time.Duration {

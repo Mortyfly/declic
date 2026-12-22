@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"os"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -42,17 +41,14 @@ var reminders *Reminders
 
 func NewReminders(dir string, fire func(Reminder)) *Reminders {
 	r := &Reminders{path: filepath.Join(dir, "rappels.json"), wake: make(chan struct{}, 1), fire: fire, clock: time.Now}
-	if b, err := os.ReadFile(r.path); err == nil {
-		_ = json.Unmarshal(b, &r.list)
-	}
+	_ = loadJSON(r.path, &r.list)
 	return r
 }
 
 func (r *Reminders) save() {
 	b, _ := json.MarshalIndent(r.list, "", " ")
-	tmp := r.path + ".tmp"
-	if os.WriteFile(tmp, b, 0o600) == nil {
-		_ = os.Rename(tmp, r.path)
+	if err := writeFileAtomic(r.path, b); err != nil {
+		logf("rappels non enregistrés : %v", err)
 	}
 }
 

@@ -36,6 +36,17 @@ type otherPlatform struct {
 	Mode           DisplayMode
 	Wins           []WindowInfo
 	Choice         string
+	Words          []OCRWord // mots « reconnus »
+	Gestures       func(Gesture)
+	Full           FullscreenInfo
+	Basket         BasketDrop
+	BasketOn       bool
+	BasketN        int
+	Toasts         []ToastInfo   // notifications affichées
+	Pad            []string      // touches de manette enfoncées
+	Places         []WindowState // fenêtres ouvertes
+	Wall           string        // fond d'écran
+	Buttons        []string      // boutons de la fenêtre active
 	Folders        map[string]string
 	State          SenseState
 	DevList        []string
@@ -133,12 +144,14 @@ func (p *otherPlatform) Media(k string, n int) error {
 }
 func (p *otherPlatform) System(c string) error     { p.event("système %s", c); return nil }
 func (p *otherPlatform) PowerPlan(pl string) error { p.event("plan %s", pl); return nil }
-func (p *otherPlatform) Ask(q, d string) (string, bool, error) {
+func (p *otherPlatform) Ask(_ context.Context, q, d string) (string, bool, error) {
 	p.event("question %q", q)
 	return d, d != "", nil
 }
 func (p *otherPlatform) Command(ctx context.Context, shell, script string, visible bool) *exec.Cmd {
-	return exec.CommandContext(ctx, "sh", "-c", script)
+	cmd := exec.CommandContext(ctx, "sh", "-c", script)
+	cmd.WaitDelay = commandGrace
+	return cmd
 }
 func (p *otherPlatform) CloseApp(n string) error {
 	p.event("fermer l'appli %s", n)
@@ -186,6 +199,11 @@ func (p *otherPlatform) ClipboardSeq() uint32 {
 	return p.clipSeq
 }
 func (p *otherPlatform) ClipboardSensitive() bool { return p.Sensitive }
+func (p *otherPlatform) ClipboardSetSecret(t string) error {
+	err := p.ClipboardSet(t)
+	p.Sensitive = true
+	return err
+}
 func (p *otherPlatform) ClipboardImagePNG() ([]byte, error) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
@@ -213,7 +231,7 @@ func (p *otherPlatform) OCR(path string) (string, error) {
 	p.event("ocr %s", path)
 	return "texte reconnu", nil
 }
-func (p *otherPlatform) Choose(prompt string, items []string) (string, bool, error) {
+func (p *otherPlatform) Choose(_ context.Context, prompt string, items []string) (string, bool, error) {
 	p.event("choix %q", items)
 	if p.Choice == "" {
 		return "", false, nil
@@ -267,17 +285,25 @@ func (p *otherPlatform) Trash(paths []string) error {
 	p.event("corbeille %d", len(paths))
 	return nil
 }
-func (p *otherPlatform) ChooseFile(prompt, mode, filter string) ([]string, bool, error) {
+func (p *otherPlatform) ChooseFile(_ context.Context, prompt, mode, filter string) ([]string, bool, error) {
 	p.event("choisir fichier %s", mode)
 	if p.Choice == "" {
 		return nil, false, nil
 	}
 	return strings.Split(p.Choice, "\n"), true, nil
 }
-func (p *otherPlatform) Alert(t, m string) error { p.event("alerte %q %q", t, m); return nil }
-func (p *otherPlatform) Speak(t string) error    { p.event("voix %q", t); return nil }
+func (p *otherPlatform) Alert(_ context.Context, t, m string) error {
+	p.event("alerte %q %q", t, m)
+	return nil
+}
+func (p *otherPlatform) Speak(_ context.Context, t string) error { p.event("voix %q", t); return nil }
 func (p *otherPlatform) SetVolume(mode string, l int) error {
 	p.event("volume %s %d", mode, l)
+	if mode == "set" {
+		p.mu.Lock()
+		p.Volume = l
+		p.mu.Unlock()
+	}
 	return nil
 }
 func (p *otherPlatform) SetTheme(m string) error {
@@ -287,7 +313,7 @@ func (p *otherPlatform) SetTheme(m string) error {
 	p.mu.Unlock()
 	return nil
 }
-func (p *otherPlatform) SetWallpaper(x string) error { p.event("fond %s", x); return nil }
+func (p *otherPlatform) SetWallpaper(x string) error { p.event("fond %s", x); p.Wall = x; return nil }
 func (p *otherPlatform) WindowOp(op, proc string) (string, error) {
 	p.event("fenêtre %s %s", op, proc)
 	if op == "active_app" {
@@ -492,6 +518,8 @@ func (p *otherPlatform) MediaControl(op string) bool {
 	}
 	return !p.NoMediaControl
 }
+
+func (p *otherPlatform) MediaRepair() error { return nil }
 
 func (p *otherPlatform) MediaNow() (MediaInfo, error) {
 	p.mu.Lock()

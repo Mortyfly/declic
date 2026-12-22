@@ -34,8 +34,8 @@ func (g *globalStore) loadLocked() {
 	}
 	g.loaded = true
 	g.m = map[string]GlobalVar{}
-	if b, err := os.ReadFile(g.path()); err == nil {
-		_ = json.Unmarshal(b, &g.m)
+	if loadJSON(g.path(), &g.m) != nil || g.m == nil {
+		g.m = map[string]GlobalVar{}
 	}
 }
 

@@ -426,6 +426,7 @@ const WIDGETS = {
   weather: { name: "Météo", icon: "\uE9CA", make: makeWeatherWidget, opts: [["city", "Ville", "Paris"]] },
   clip: { name: "Presse-papier", icon: "\uE77F", make: makeClipWidget },
   net: { name: "Réseau", icon: "\uE968", make: makeNetWidget },
+  game: { name: "Tableau de bord de jeu", icon: "\uE7FC", make: makeGameWidget },
   batteries: { name: "Batteries des appareils", icon: "", make: makeBatteriesWidget },
   clock: { name: "Horloge", icon: "\uE823", make: makeClockWidget, opts: [["label", "Titre affiché", "Paris"], ["tz", "Fuseau horaire (vide : celui du PC)", "America/New_York"], ["seconds", "Secondes (1 pour les afficher)", "0"]] },
   date: { name: "Date", icon: "\uE787", make: makeDateWidget, opts: [["tz", "Fuseau horaire (vide : celui du PC)", "Asia/Tokyo"]] },
@@ -847,6 +848,9 @@ function makeMediaWidget() {
       sub.hidden = !m.artist;
       play.textContent = m.playing ? "" : "";
       card.classList.toggle("playing", !!m.playing);
+      card.classList.toggle("music", !!(m.playing && m.music));
+      card.dataset.track = m.title || "";
+      stuck.hidden = !m.stuck;
       st = { pos: m.positionMs || 0, dur: m.durationMs || 0, playing: !!m.playing, at: performance.now() };
       card.classList.toggle("guess", !!m.guess);
       paint();
@@ -880,15 +884,52 @@ function makeMediaWidget() {
     if (!document.hidden && card.isConnected) paint();
   }, 1000);
   let artId = "", artURL = "";
+  const stuck = h("button", { class: "btn small hw-stuck", hidden: true, title: t("Le service de lecture de Windows ne répond plus : titres et commandes sont limités. Le relancer prend quelques secondes, rien ne s'arrête."), onclick: async () => {
+    stuck.disabled = true; stuck.textContent = t("Relance…");
+    try { await api("POST", "/api/media/repair"); toast(t("Lecture de Windows relancée.")); } catch (e) { toast(e.message, true); }
+    stuck.disabled = false; stuck.textContent = t("Windows bloqué : relancer");
+    setTimeout(tick, 1500);
+  } }, t("Windows bloqué : relancer"));
   const art = h("span", { class: "hw-art", "aria-hidden": "true" }, "");
   const card = h("div", { class: "card hw hw-media" },
-    h("div", { class: "hw-now" }, art, h("div", { class: "hw-meta" }, title, sub)),
+    h("div", { class: "hw-now" }, art, h("div", { class: "hw-meta" }, title, sub, stuck)),
     h("div", { class: "hw-transport" }, pos,
       h("div", { class: "hw-ctl" },
         h("button", { class: "hw-btn", "aria-label": "Précédent", title: "Précédent", onclick: () => op("prev") }, ""),
         play,
         h("button", { class: "hw-btn", "aria-label": "Suivant", title: "Suivant", onclick: () => op("next") }, ""))));
   return { card, tick };
+}
+
+// Jeu en cours : durée, charge du PC, micro, sons, capture et film.
+function makeGameWidget() {
+  const name = h("strong", { translate: "no" }), time = h("span", { class: "help" });
+  const nums = h("div", { class: "w-game-nums" });
+  const act = (op, icon, label) => h("button", { class: "w-btn", title: label, "aria-label": label, onclick: async () => {
+    try {
+      const r = await api("POST", "/api/game/" + op);
+      if (r.file) toast(t("Enregistré :") + " " + r.file);
+      tick();
+    } catch (e) { toast(e.message, true); }
+  } }, icon);
+  const mic = act("mic", "\uE720", t("Couper ou rétablir le micro")), rec = act("record", "\uE7C8", t("Filmer l'écran")), shot = act("shot", "\uE722", t("Capturer l'écran"));
+  const card = h("div", { class: "card hw hw-game" }, wTitle("\uE7FC", t("Jeu")), h("div", { class: "w-game-head" }, name, time), nums, h("div", { class: "w-game-acts" }, mic, shot, rec));
+  const tick = async () => {
+    try {
+      const g = await api("GET", "/api/game");
+      name.textContent = g.name || t("Aucun jeu en plein écran");
+      time.textContent = g.since ? gameTime(g.since) : "";
+      const p = g.perf;
+      nums.replaceChildren(...[["CPU", p.cpu], ["GPU", p.gpu], ["RAM", p.ram]].map(([l, v]) => h("span", { class: v >= 90 ? "hot" : "" }, h("small", {}, l), h("b", {}, v < 0 ? "–" : v + " %"))));
+      mic.classList.toggle("on", g.micOff); mic.textContent = g.micOff ? "\uEC54" : "\uE720";
+      rec.classList.toggle("on", g.rec);
+    } catch (_) {}
+  };
+  return { card, tick };
+}
+function gameTime(since) {
+  const m = Math.max(0, Math.round((Date.now() - since) / 60000));
+  return m < 60 ? m + " min" : Math.floor(m / 60) + " h " + String(m % 60).padStart(2, "0");
 }
 
 function makePerfWidget() {
@@ -949,7 +990,7 @@ function makeAppsWidget() {
 // Ce qui affiche (rangé sous « Affichage » dans le menu d'ajout) et ce qu'on
 // manipule (« Commandes ») ; les deux sont dessinés comme des écrans.
 const DISPLAY_WIDGETS = new Set(["media", "perf", "batteries", "clock", "date", "weather", "net", "var", "timer"]);
-const LCD_WIDGETS = new Set([...DISPLAY_WIDGETS, "volume", "mixer", "obs", "clip"]);
+const LCD_WIDGETS = new Set([...DISPLAY_WIDGETS, "volume", "mixer", "obs", "clip", "game"]);
 // Tout est écran, sauf les applis récentes (leurs vraies icônes, comme des touches).
 const isLcdWidget = (kind) => LCD_WIDGETS.has(kind) || kind.startsWith("p.");
 function joinScreens(grid) {

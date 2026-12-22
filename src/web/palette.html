@@ -34,6 +34,7 @@
   .recents button span { max-width: 58px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .8; }
   .recents .ic { width: 32px; height: 32px; display: grid; place-items: center; }
   .recents .ic img { width: 28px; height: 28px; }
+  .recents .ic .g { font-family: var(--icons); font-size: 22px; line-height: 1; }
   .tabs { display: flex; gap: 2px; padding: 6px 14px 0; overflow-x: auto; scrollbar-width: none; }
   .tabs button { border: 0; background: none; color: var(--muted); font: 400 13px var(--font); padding: 6px 10px 7px; border-radius: 4px; cursor: pointer; position: relative; white-space: nowrap; }
   .tabs button:hover { background: rgba(127,127,127,.12); color: var(--ink); }
@@ -271,7 +272,7 @@
 <div class="bar"><span class="ico" aria-hidden="true">&#xE721;</span><span class="scope" id="scope" hidden></span><input id="q" placeholder="Rechercher une appli, un fichier, un raccourci…" aria-label="Rechercher" autocomplete="off" spellcheck="false"></div>
 <div class="selhead" id="selhead" hidden><span>Texte sélectionné</span><q id="selText"></q></div>
 <div class="tabs" id="tabs" role="tablist" aria-label="Pages de l'accueil"></div>
-<div class="recents" id="recents" aria-label="Suggestions" hidden></div>
+<div class="recents" id="recents" aria-label="Applis récentes" hidden></div>
 <div class="grid" id="grid" role="listbox" aria-label="Raccourcis"></div>
 <div class="list" id="list" role="listbox" aria-label="Résultats" hidden></div>
 <div class="acts" id="acts" role="listbox" aria-label="Actions" hidden></div>
@@ -396,7 +397,7 @@ function drawFoot(m) {
     items.push(k("Entrée", "lancer"));
     if (!selection && pages.length > 1) items.push(k("Tab", "page suivante"));
     const rec = !selection && recents.length && !$("#recents").hidden;
-    if (rec) items.push(k("↑", "suggestions"));
+    if (rec) items.push(k("↑", "applis récentes"));
     else if (!selection) items.push(el("span", "", tr("Taper pour chercher partout")));
     items.push(k("Échap", "fermer"));
   } else if (m === "list") {
@@ -431,7 +432,7 @@ function drawRecents() {
     const b = el("button");
     b.setAttribute("aria-selected", String(i === recSel));
     b.title = it.title + "  (Alt+" + ((i + 1) % 10) + ")";
-    b.append(it.kind === "shortcut" && it.image ? iconFor({ ...it, image: "" }) : iconFor(it), el("span", "", it.title));
+    b.append(iconFor(it), el("span", "", it.title));
     b.querySelector("span:last-child").setAttribute("translate", "no");
     b.addEventListener("mousedown", (e) => e.preventDefault());
     b.addEventListener("click", () => runItem(it, "open"));
@@ -523,7 +524,7 @@ async function search() {
   } catch (e) { showMsg(e.message); }
 }
 
-const KIND_LABEL = { shortcut: "Raccourcis", app: "Applications", file: "Fichiers", folder: "Fichiers", cmd: "Commandes", setting: "Paramètres", calc: "Calcul", web: "Web", clip: "Presse-papier", abbrev: "Abréviations" };
+const KIND_LABEL = { shortcut: "Raccourcis", app: "Applications", file: "Fichiers", folder: "Fichiers", cmd: "Commandes", setting: "Paramètres", calc: "Calcul", web: "Web", clip: "Presse-papier", abbrev: "Abréviations", emoji: "Emoji", timer: "Minuteur" };
 
 function iconFor(it) {
   const box = el("div", "ic");
@@ -569,7 +570,7 @@ function drawList() {
     r.setAttribute("role", "option"); r.setAttribute("aria-selected", String(i === rsel));
     const tx = el("div", "tx");
     const t = el("div", "t", it.title);
-    if (["file", "folder", "clip", "abbrev", "app", "shortcut", "calc"].includes(it.kind)) t.setAttribute("translate", "no");
+    if (["file", "folder", "clip", "abbrev", "app", "shortcut", "calc", "emoji", "timer"].includes(it.kind)) t.setAttribute("translate", "no");
     const s = el("div", "s", it.sub || "");
     if (it.kind === "file" || it.kind === "folder") s.setAttribute("translate", "no");
     tx.append(t, s);
@@ -612,7 +613,7 @@ async function runItem(it, action) {
   action = action || (it.actions[0] && it.actions[0].id) || "open";
   if (action === "menu") { const r = rowRect(); contextMenu(it, r.x, r.y); return; }
   if (CONFIRM[it.id] && action === "open" && !confirm(tr(CONFIRM[it.id]))) return;
-  const before = it.kind === "clip" || it.kind === "abbrev" ? hide : null;
+  const before = it.kind === "clip" || it.kind === "abbrev" || it.kind === "emoji" ? hide : null;
   if (before && action === "paste") before(); // l'appli revient devant avant le collage
   try {
     if (window.declicAllowFg) await window.declicAllowFg();
@@ -899,7 +900,7 @@ function pmOpen() {
   if (!pm.el) {
     pm.el = Mascot.create({ size: 28, playful: false });
     pm.el.addEventListener("mousedown", (e) => e.preventDefault()); // la recherche garde le focus
-    pm.el.addEventListener("click", () => Mascot.play(pm.el, pmPick(["hop", "wink", "wave"])));
+    pm.el.addEventListener("click", () => Mascot.play(pm.el, pmPick(["hop", "wink", "wave", "laugh", "flip", "love", "spin"])));
     $(".bar").append(pm.el);
   }
   const b = pm.el, A = Mascot.act, d = new Date(), h = d.getHours();
@@ -907,7 +908,7 @@ function pmOpen() {
   clearTimeout(pm.pz); clearTimeout(pm.pt);
   b.className = "mascot"; b.dataset.v = "f";
   Mascot.pose(b, null); Mascot.mood(b, "idle"); Mascot.look(b, null);
-  Mascot.wear(b, h >= 22 || h < 6 ? "cap" : null);
+  Mascot.wear(b, Mascot.outfit(d));
   Mascot.carry(b, selection ? "sheet" : null);
   A.place(b, 0, 0, 1);
   pmIdle();
@@ -918,7 +919,7 @@ function pmOpen() {
     A.place(b, 0, b._cell * 16, 0);
     await A.moveTo(b, 0, 0, 280, "cubic-bezier(.2,.9,.3,1.15)", 1);
     if (d.getDay() === 5 && h >= 16 && Math.random() < 0.4) await A.step(b, "dance");
-    else if (Math.random() < 0.25) await A.step(b, pmPick(["wave", "wink"]));
+    else if (Math.random() < 0.25) await A.step(b, h >= 23 || h < 6 ? "yawn" : pmPick(["wave", "wink", "flip", "spin", "salute", "glance", "tada"]));
   });
 }
 // Rien depuis 20 s (Vivant) : il s'assoit au bout de la barre et bâille.
@@ -926,12 +927,13 @@ function pmIdle() {
   clearTimeout(pm.idle);
   const b = pm.el;
   if (!b) return;
-  if (b.dataset.pose === "sit") Mascot.pose(b, null);
+  if (b.dataset.pose && b.dataset.pose !== "nap") Mascot.pose(b, null);
   if (pm.level !== "lively") return;
   pm.idle = setTimeout(() => {
     if (!pm.el || document.hidden || Mascot.still()) return;
-    Mascot.pose(b, "sit");
-    setTimeout(() => { if (b.dataset.pose === "sit") Mascot.play(b, "yawn"); }, 1400);
+    const p = pmPick(["sit", "sit", "read", "juggle", "yoyo"]);
+    Mascot.pose(b, p);
+    if (p === "sit") setTimeout(() => { if (b.dataset.pose === "sit") Mascot.play(b, "yawn"); }, 1400);
   }, 20000);
 }
 // Les yeux sur la fin du texte tapé.

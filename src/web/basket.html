@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="declic-secret" content="{{SECRET}}">
+<title>Declic — Bac</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { display: flex; flex-direction: column; gap: 10px; padding: 16px; font-size: 14px; }
+  header { display: flex; align-items: baseline; gap: 8px; }
+  h1 { margin: 0; font-size: 20px; flex: 1; text-align: left; }
+  h2 { margin: 4px 0 0; font-size: 13px; color: var(--muted); font-weight: 600; }
+  .muted { color: var(--muted); }
+  ul { list-style: none; margin: 0; padding: 0; overflow: auto; display: grid; gap: 4px; align-content: start; }
+  #items { flex: 1 1 45%; min-height: 90px; }
+  #tools { flex: 1 1 40%; min-height: 90px; }
+  li { display: flex; align-items: center; gap: 8px; padding: 6px 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; min-width: 0; }
+  li .tx { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  li small { color: var(--muted); display: block; overflow: hidden; text-overflow: ellipsis; }
+  li.empty { justify-content: center; text-align: center; padding: 22px; border-style: dashed; color: var(--muted); }
+  .x { min-width: 28px; padding: 2px 6px; }
+  .dot { width: 12px; height: 12px; border-radius: 4px; flex: none; background: var(--c, var(--accent)); }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .row button { min-width: 0; }
+  input[type=search] { width: 100%; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--field, var(--surface)); color: var(--ink); font: inherit; }
+  #say { min-height: 1.4em; margin: 0; }
+  #say.err { color: var(--danger, #c4321b); }
+  button:disabled { opacity: .5; }
+</style>
+<link rel="stylesheet" href="/static/console-mini.css">
+</head>
+<body>
+<header><h1>Bac à ingrédients</h1><span class="muted" id="count" translate="no"></span><button id="pin" hidden aria-pressed="false">Garder ouvert</button></header>
+<ul id="items"></ul>
+<div class="row">
+  <button id="paste">Ajouter la copie</button>
+  <button id="copy">Tout copier</button>
+  <button id="clear">Vider</button>
+</div>
+<h2>Lancer un raccourci dessus</h2>
+<input type="search" id="q" placeholder="Chercher un raccourci" aria-label="Chercher un raccourci">
+<ul id="tools"></ul>
+<label class="row"><input type="checkbox" id="empty"> <span>Vider le bac ensuite (les fichiers restent à leur place)</span></label>
+<p id="say" role="status"></p>
+<script>
+"use strict";
+const SECRET = document.querySelector('meta[name="declic-secret"]').content;
+const $ = (s) => document.querySelector(s);
+const tr = (s) => (window.t ? window.t(s) : s);
+let state = { items: [], tools: [] }, sig = "", busy = false;
+async function api(method, path, body) {
+  const r = await fetch(path, { method, headers: { "X-Declic-Secret": SECRET, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || "Erreur " + r.status);
+  return d;
+}
+function say(m, err) { $("#say").textContent = tr(m); $("#say").className = err ? "err" : "muted"; }
+function el(tag, props, ...kids) { const e = document.createElement(tag); Object.assign(e, props || {}); e.append(...kids.filter(Boolean)); return e; }
+function closeWin() { if (window.declicClose) window.declicClose(); else window.close(); }
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeWin(); });
+
+function draw() {
+  const n = state.items.length;
+  $("#count").textContent = n || "";
+  $("#items").replaceChildren(...(n ? state.items.map((it) => {
+    const name = it.kind === "file" ? it.path.split(/[\\/]/).pop() : it.text.trim().split("\n")[0];
+    const tx = el("span", { className: "tx", title: it.path || it.text }, name, el("small", {}, it.kind === "file" ? it.path : tr("Texte")));
+    tx.translate = false;
+    const x = el("button", { className: "x", textContent: "✕", title: tr("Retirer du bac"), onclick: () => act(() => api("DELETE", "/api/basket?id=" + encodeURIComponent(it.id))) });
+    x.setAttribute("aria-label", tr("Retirer du bac"));
+    return el("li", {}, tx, x);
+  }) : [el("li", { className: "empty", textContent: tr("Glisser des fichiers, du texte ou des images sur la languette au bord de l'écran.") })]));
+  const q = $("#q").value.trim().toLowerCase();
+  const list = state.tools.filter((x) => (q ? x.name.toLowerCase().includes(q) : true)).sort((a, b) => b.fit - a.fit).slice(0, 40);
+  $("#tools").replaceChildren(...list.map((x) => {
+    const dot = el("span", { className: "dot" });
+    dot.style.setProperty("--c", x.color);
+    const name = el("span", { className: "tx", textContent: x.name });
+    name.translate = false;
+    return el("li", {}, dot, name, el("button", { textContent: tr("Lancer"), disabled: !n || busy, onclick: () => run(x) }));
+  }));
+  for (const id of ["copy", "clear"]) $("#" + id).disabled = !n;
+}
+async function load() {
+  try {
+    const d = await api("GET", "/api/basket");
+    const s = JSON.stringify(d);
+    if (s !== sig) { sig = s; state = d; draw(); }
+  } catch (e) { say(e.message, true); }
+}
+async function act(f, ok) { try { await f(); if (ok) say(ok); } catch (e) { say(e.message, true); } load(); }
+async function run(x) {
+  busy = true; draw(); say("En cours…");
+  try {
+    const r = await api("POST", "/api/basket/run", { id: x.id, empty: $("#empty").checked });
+    if (r.ok) say(r.result ? r.result.slice(0, 300) : "Terminé."); else say(r.error || "Échec", true);
+  } catch (e) { say(e.message, true); }
+  busy = false; draw(); load();
+}
+$("#paste").onclick = () => act(() => api("POST", "/api/basket", { clipboard: true }));
+$("#copy").onclick = () => act(() => api("POST", "/api/basket/copy"), "Copié.");
+$("#clear").onclick = () => act(() => api("DELETE", "/api/basket"), "Bac vidé. Les fichiers n'ont pas bougé.");
+$("#q").oninput = draw;
+// Ouvert par le survol du bord : il se referme quand la souris s'en va, sauf
+// épinglé, pendant une recherche ou pendant qu'un raccourci tourne.
+if (new URLSearchParams(location.search).has("auto")) {
+  let pinned = false, timer = 0;
+  const pin = $("#pin");
+  pin.hidden = false;
+  pin.onclick = () => { pinned = !pinned; pin.setAttribute("aria-pressed", pinned); pin.textContent = tr(pinned ? "Épinglé" : "Garder ouvert"); };
+  const later = (ms) => { clearTimeout(timer); timer = setTimeout(() => { if (pinned || busy || $("#q").value) return later(1500); closeWin(); }, ms); };
+  document.documentElement.addEventListener("mouseenter", () => clearTimeout(timer));
+  document.documentElement.addEventListener("mouseleave", () => later(900));
+  document.addEventListener("mousemove", () => clearTimeout(timer));
+  later(6000); // jamais survolé
+}
+draw();
+load();
+setInterval(() => { if (!document.hidden) load(); }, 1200);
+</script>
+</body>
+</html>

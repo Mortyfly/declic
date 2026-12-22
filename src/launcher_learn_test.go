@@ -89,17 +89,15 @@ func TestLauncherLearnsContext(t *testing.T) {
 	if s := sug("explorer.exe"); len(s) < 3 || s[0] != "Spotify" || s[1] != "Photoshop" {
 		t.Fatalf("suggestions : ordre de lancement : %v", s)
 	}
-	// Un raccourci lancé depuis la grille du mini-lanceur compte aussi.
+	// Un raccourci lancé depuis la grille n'y va pas : il a déjà sa touche.
 	sc := app.store.List()[0]
 	l.noteUse("sc:" + sc.ID)
 	l.noteUse("sc:" + sc.ID)
 	l.noteUse("sc:" + sc.ID)
-	found := false
 	for _, it := range l.Suggestions(10) {
-		found = found || (it.Kind == "shortcut" && it.Title == sc.Name)
-	}
-	if !found {
-		t.Fatal("raccourci absent des suggestions")
+		if it.Kind != "app" {
+			t.Fatalf("seulement des applis : %+v", it)
+		}
 	}
 	// Relu depuis le disque.
 	l2 := NewLauncher(app)

@@ -25,9 +25,7 @@ func (s *Store) trashPath() string { return filepath.Join(s.dir, "corbeille.json
 
 func (s *Store) loadTrashLocked() []TrashItem {
 	list := []TrashItem{}
-	if b, err := os.ReadFile(s.trashPath()); err == nil {
-		_ = json.Unmarshal(b, &list)
-	}
+	_ = loadJSON(s.trashPath(), &list)
 	cut := time.Now().Add(-trashKeep).UnixMilli()
 	return slices.DeleteFunc(list, func(t TrashItem) bool { return t.Shortcut == nil || t.DeletedAt < cut })
 }
@@ -82,7 +80,8 @@ func (s *Store) Restore(id string) (*Shortcut, error) {
 			sc.Hotkey = "" // la touche a été reprise entre-temps
 		}
 	}
-	s.shortcuts[sc.ID] = sc
+	s.shortcuts[sc.ID] = clone(sc)
+	s.ownConfigLocked()
 	for p := range s.config.LauncherPages {
 		if slices.Contains(it.Pages, s.config.LauncherPages[p].ID) {
 			s.config.LauncherPages[p].Items = append(slices.Clone(s.config.LauncherPages[p].Items), sc.ID)

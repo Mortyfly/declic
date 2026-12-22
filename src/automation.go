@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"path/filepath"
 	"strings"
 	"sync"
 	"time"
@@ -18,6 +19,8 @@ type Automations struct {
 	sn       *sensors
 	// Dernière lecture des batteries des appareils (alerte batterie faible).
 	battChecked time.Time
+	world       worldSensors // notifications, soleil, manette… (automation_world.go)
+	missed      missedTimes  // heures prévues manquées (automation_missed.go)
 }
 
 var triggerLabels = map[string]string{
@@ -30,7 +33,8 @@ var triggerLabels = map[string]string{
 }
 
 func NewAutomations(app *App) *Automations {
-	return &Automations{app: app, lastTime: map[string]string{}, stop: make(chan struct{})}
+	return &Automations{app: app, lastTime: map[string]string{}, stop: make(chan struct{}),
+		missed: missedTimes{path: filepath.Join(app.store.dir, "automatisations.json"), delay: 20 * time.Second}, world: newWorld(app.store.dir)}
 }
 
 func normProc(name string) string {
@@ -69,6 +73,9 @@ func (a *Automations) needs(kinds ...string) bool {
 				continue // appli pas encore indiquée : rien à surveiller
 			}
 			if (t.Type == "device_on" || t.Type == "device_off" || t.Type == "folder_file") && strings.TrimSpace(t.Match+t.Folder) == "" {
+				continue
+			}
+			if (t.Type == "sun" || t.Type == "web_page" || t.Type == "gamepad") && strings.TrimSpace(t.Match) == "" {
 				continue
 			}
 			if t.Type == "app_focus" && strings.TrimSpace(t.Process) == "" {
@@ -188,6 +195,7 @@ func (a *Automations) Start() {
 			case <-procTick.C:
 				a.checkProcesses()
 			case now := <-timeTick.C:
+				a.catchUp(now)
 				a.checkTime(now)
 			}
 		}

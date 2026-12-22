@@ -381,18 +381,32 @@ function startLauncherDrag(cell, edit, e) {
 }
 
 async function launch(sc, key) {
-  if (key.classList.contains("running")) return;
+  // Une touche encore en cours : un nouveau clic l'arrête (pas un double-clic).
+  if (key.classList.contains("running")) {
+    if (Date.now() - key.startedAt > 800) stopRun(sc.id);
+    return;
+  }
+  key.startedAt = Date.now();
   key.classList.remove("ok", "fail");
   key.classList.add("pressed", "running");
+  const title = key.title;
+  const slow = setTimeout(() => { key.title = t("Cliquer à nouveau pour arrêter « {} »").replace("{}", sc.name); }, 800);
   setTimeout(() => key.classList.remove("pressed"), 140);
+  let going = true;
+  const jog = setTimeout(() => { if (window.MascotRoam) MascotRoam.event("busy", { el: key, running: () => going }); }, 900);
   try {
     const rep = await api("POST", `/api/shortcuts/${sc.id}/run`, { source: "lanceur" });
-    key.classList.add(rep.ok ? "ok" : "fail");
+    going = false;
+    if (!rep.cancelled) key.classList.add(rep.ok ? "ok" : "fail");
     if (window.MascotRoam && !rep.stopped) MascotRoam.event("run", { el: key, ok: rep.ok });
     if (!rep.ok) toast(`${sc.name} : ${rep.error}`, true);
+    else if (rep.cancelled) toast(t("« {} » arrêté.").replace("{}", sc.name));
     else if (sc.states) { refreshFaces(); setTimeout(refreshFaces, 1200); }
     else if (rep.result && rep.result.trim()) toast(preview(rep.result.trim(), 240));
   } catch (e) { key.classList.add("fail"); toast(e.message, true); }
+  going = false;
+  clearTimeout(jog); clearTimeout(slow);
+  key.title = title;
   key.classList.remove("running");
   setTimeout(() => key.classList.remove("ok", "fail"), 1600);
 }
@@ -402,31 +416,43 @@ function preview(s, n) { s = s.replace(/\s+/g, " "); return s.length > n ? s.sli
 // ------------------------------------------------------------ import
 
 async function importText(text) {
-  let items;
-  try { items = await api("POST", "/api/import/preview", { data: text }); }
+  let info;
+  try { info = await api("POST", "/api/import/preview", { data: text }); }
   catch (e) { toast(e.message, true); return; }
-  const go = h("button", { class: "btn primary" }, items.length > 1 ? `Ajouter les ${items.length} raccourcis` : "Ajouter le raccourci");
+  const items = info.items, missing = info.missing || [], plugs = info.plugins || [];
+  const go = h("button", { class: "btn primary" }, info.page ? "Ajouter la page" : items.length > 1 ? `Ajouter les ${items.length} raccourcis` : "Ajouter le raccourci");
   const nTrig = items.reduce((n, it) => n + (it.triggers || 0), 0);
   const enable = h("input", { type: "checkbox" });
   go.addEventListener("click", async () => {
     go.disabled = true;
     try {
-      const added = await api("POST", "/api/import", { data: text, enableTriggers: enable.checked });
-      S.data.shortcuts.push(...added);
+      const r = await api("POST", "/api/import", { data: text, enableTriggers: enable.checked });
+      const added = r.added;
+      S.data = await api("GET", "/api/state"); // pages et connexions ont pu changer aussi
       S.selected = added[0]?.id || S.selected;
       closeDialog();
-      switchTab("shortcuts");
+      if (r.page) { setPage(r.page); switchTab("launcher"); } else switchTab("shortcuts");
       render();
-      toast((added.length > 1 ? `${added.length} raccourcis ajoutés.` : `« ${added[0].name} » ajouté.`) + (nTrig && !enable.checked ? " " + t("Automatisations en pause : « Activer » dans le raccourci.") : ""));
+      const toSet = plugs.filter((p) => !p.installed && !p.ready).map((p) => p.name);
+      if (toSet.length) { switchTab("connections"); toast(t("Connexion à régler et à activer : ") + toSet.join(", ")); return; }
+      toast((r.page ? `Page « ${info.page} » ajoutée.` : added.length > 1 ? `${added.length} raccourcis ajoutés.` : `« ${added[0].name} » ajouté.`) + (nTrig && !enable.checked ? " " + t("Automatisations en pause : « Activer » dans le raccourci.") : ""));
     } catch (e) { toast(e.message, true); go.disabled = false; }
   });
   openDialog(h("div", { class: "dlg" },
-    h("h2", {}, "Importer des raccourcis"),
+    h("h2", {}, info.page ? "Importer une page" : "Importer des raccourcis"),
+    info.page ? h("p", {}, h("strong", { translate: "no" }, info.page)) : null,
     h("p", { class: "help", style: { fontSize: "13.5px" } }, "À n'importer que des raccourcis venant d'une personne de confiance. Par sécurité, ils ne sont pas accessibles depuis le téléphone, et leurs automatisations restent en pause sauf si la case ci-dessous est cochée."),
     h("ul", { class: "import-list" }, items.map((it) => h("li", {},
       h("strong", {}, it.name),
       h("span", { class: "help" }, `${it.steps} étape${it.steps > 1 ? "s" : ""}${it.triggers ? `, ${it.triggers} automatisation${it.triggers > 1 ? "s" : ""}` : ""}`),
-      it.risks.length ? h("span", { class: "risk" }, "Peut " + it.risks.join(", ") + ".") : null))),
+      it.risks.length ? h("span", { class: "risk" }, "Peut " + it.risks.join(", ") + ".") : null)),
+      plugs.map((p) => h("li", {},
+        h("strong", {}, "Connexion ", h("span", { translate: "no" }, p.name)),
+        p.update ? h("span", { class: "help" }, "Déjà installée : sera mise à jour, réglages gardés.")
+          : p.installed ? h("span", { class: "help" }, "Déjà installée : gardée telle quelle.")
+          : [h("span", { class: "help" }, p.ready ? "Sera ajoutée et activée." : "Sera ajoutée, à régler ensuite dans la page Connexions."),
+            h("span", { class: "risk" }, "Contacte uniquement : ", h("code", { translate: "no" }, p.host))]))),
+    missing.length ? h("p", { class: "help warn" }, "Connexions absentes : ", h("strong", { translate: "no" }, missing.join(", ")), ". Leurs widgets seront retirés de la page. Pour les garder : annuler, installer la connexion, puis importer à nouveau.") : null,
     nTrig ? h("label", { class: "switch" }, enable, nTrig > 1 ? "Activer aussi leurs automatisations (sinon : en pause, à activer plus tard)" : "Activer aussi son automatisation (sinon : en pause, à activer plus tard)") : null,
     h("div", { class: "dlg-foot" }, h("button", { class: "btn", onclick: closeDialog }, "Annuler"), go)));
 }
@@ -668,7 +694,7 @@ function launcherCard(cfg) {
         h("span", { class: "warn" }, S.data.hotkeyErrors?.palette || "")),
       toggle("Ouvrir la recherche avec la touche Windows (seule)", !!cfg.launcherWinKey, (v) => saveConfig({ launcherWinKey: v })),
       h("p", { class: "help" }, "Appuyer puis relâcher la touche Windows : la recherche s'ouvre à la place du menu Démarrer. Les combinaisons (Win+E, Win+D, Win+Maj+S…) marchent comme avant, et Ctrl+Échap ouvre toujours le menu Démarrer. Le même raccourci referme la recherche."),
-      toggle("Suggestions en haut de la recherche (selon l'appli active, l'heure et les habitudes)", !cfg.launcherNoRecents, (v) => saveConfig({ launcherNoRecents: !v })),
+      toggle("Applis récentes en haut de la recherche", !cfg.launcherNoRecents, (v) => saveConfig({ launcherNoRecents: !v })),
       h("p", { class: "help" }, "Les applis et raccourcis les plus probables là, maintenant : ce qui sert depuis l'appli où l'on travaille, à cette heure-ci, puis le plus récent. Les résultats tapés sont classés de la même façon. Tout reste sur ce PC. Un clic, Alt+1 à 9, ou ↑ depuis la première ligne de touches puis ← → et Entrée."),
       toggle("Garder la recherche éveillée en permanence", !!cfg.launcherKeepAwake, (v) => saveConfig({ launcherKeepAwake: v })),
       h("p", { class: "help" }, "Par défaut, la recherche cachée depuis une minute s'endort : elle rend sa mémoire à Windows et se réveille à l'ouverture. À cocher seulement si elle tarde à s'afficher sur ce PC.")),
@@ -684,7 +710,14 @@ function launcherCard(cfg) {
         h("kbd", {}, "cb mot"), h("span", {}, "l'historique du presse-papier"),
         h("kbd", {}, "yt, w, maps, tr, gh"), h("span", {}, "YouTube, Wikipédia, Google Maps, Traduction, GitHub"),
         h("kbd", {}, "= 12*3"), h("span", {}, "un calcul"),
+        h("kbd", {}, "12 km en miles"), h("span", {}, "une conversion (longueurs, poids, volumes, surfaces, données…)"),
+        h("kbd", {}, "45 usd"), h("span", {}, "une devise, au taux du jour de la Banque centrale européenne"),
+        h("kbd", {}, "1h30 + 45 min"), h("span", {}, "des durées, « 15 % de 80 », « dans 45 jours »"),
+        h("kbd", {}, "minuteur 12 pâtes"), h("span", {}, "un minuteur de 12 minutes ; « rappel 18h30 appeler » pour une heure précise"),
+        h("kbd", {}, "note acheter du pain"), h("span", {}, "le raccourci « Note rapide » avec ce texte, sans que la question soit posée"),
+        h("kbd", {}, "emoji cœur"), h("span", {}, "un emoji, collé dans l'appli (« :cœur » aussi)"),
         h("kbd", {}, "Tab"), h("span", {}, "sans rien taper : page suivante des raccourcis"))),
+    webKeywordsCard(cfg),
     extensionsCard(),
     h("div", { class: "card panel", id: "set-search-files" },
       h("h2", {}, "Recherche de fichiers"),
@@ -704,6 +737,47 @@ function launcherCard(cfg) {
         h("button", { class: "btn", onclick: saveLists }, "Enregistrer les dossiers"),
         h("button", { class: "btn", onclick: async () => { await api("POST", "/api/launcher/reindex"); toast("Indexation relancée."); setTimeout(refresh, 2500); } }, "Réindexer maintenant"))),
   ];
+}
+
+// Mots-clés web personnels : « lbc perceuse » cherche sur le site choisi.
+const WEB_KEYWORD_IDEAS = [
+  { key: "lbc", name: "Leboncoin", url: "https://www.leboncoin.fr/recherche?text={q}" },
+  { key: "az", name: "Amazon", url: "https://www.amazon.fr/s?k={q}" },
+  { key: "ddg", name: "DuckDuckGo", url: "https://duckduckgo.com/?q={q}" },
+  { key: "r", name: "Reddit", url: "https://www.reddit.com/search/?q={q}" },
+  { key: "steam", name: "Steam", url: "https://store.steampowered.com/search/?term={q}" },
+  { key: "marmiton", name: "Marmiton", url: "https://www.marmiton.org/recettes/recherche.aspx?aqt={q}" },
+];
+
+function webKeywordsCard(cfg) {
+  let list = (cfg.webKeywords || []).map((k) => ({ ...k }));
+  const rows = h("div", { class: "abbrevs" });
+  const ideas = h("div", { class: "chips" });
+  let timer;
+  const save = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => saveConfig({ webKeywords: list.filter((k) => k.key && k.url) }), 600);
+  };
+  const add = (k) => { list.push({ ...k }); draw(); if (k.url) save(); else rows.querySelector(".webkey:last-child input")?.focus(); };
+  const draw = () => {
+    rows.replaceChildren(...list.map((k, i) => {
+      const field = (key, label, placeholder, cls) => h("input", { type: "text", class: cls || "", value: k[key] || "", placeholder, "aria-label": label, spellcheck: "false",
+        oninput: (e) => { k[key] = e.target.value.trim(); save(); } });
+      return h("div", { class: "webkey" }, field("key", "Mot-clé", "lbc", "webkey-key"), field("name", "Nom du site", "Leboncoin", "webkey-name"),
+        field("url", "Adresse de recherche", "https://www.leboncoin.fr/recherche?text={q}", "webkey-url"),
+        h("button", { class: "icon-btn danger", title: "Supprimer", "aria-label": "Supprimer le mot-clé", onclick: () => { list.splice(i, 1); draw(); save(); } }, "\uE74D"));
+    }));
+    const have = new Set(list.map((k) => k.key));
+    ideas.replaceChildren(...WEB_KEYWORD_IDEAS.filter((k) => !have.has(k.key)).map((k) =>
+      h("button", { translate: "no", title: k.url, onclick: () => add(k) }, `${k.key} · ${k.name}`)));
+  };
+  draw();
+  return h("div", { class: "card panel", id: "set-search-web" },
+    h("h2", {}, "Mots-clés de recherche"),
+    h("p", { class: "help" }, "Un mot-clé puis un texte : la recherche s'ouvre directement sur le site. Pour ajouter un site, y chercher un mot, copier l'adresse obtenue et remplacer ce mot par {q}."),
+    rows,
+    h("div", { class: "toolbar" }, h("button", { class: "btn", onclick: () => add({ key: "", name: "", url: "" }) }, "Ajouter un mot-clé")),
+    ideas);
 }
 
 // Mots-clés apportés par les connexions (« ia une question »).

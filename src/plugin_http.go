@@ -129,12 +129,23 @@ func (p *httpPlugin) refresh(ctx context.Context) {
 	p.mu.Lock()
 	settings := p.settings
 	p.mu.Unlock()
+	// Plusieurs états lus au même endroit : une seule requête par passage.
+	type answer struct {
+		body []byte
+		err  error
+	}
+	seen := map[string]answer{}
 	for _, st := range p.m.States {
 		if st.Poll == nil || !filled(st.Poll.Path, settings) {
 			continue // réglage facultatif vide (appareil suivi…) : rien à lire
 		}
 		polled = true
-		body, err := p.request(ctx, "GET", st.Poll.Path, "", nil, nil)
+		a, done := seen[st.Poll.Path]
+		if !done {
+			a.body, a.err = p.request(ctx, "GET", st.Poll.Path, "", nil, nil)
+			seen[st.Poll.Path] = a
+		}
+		body, err := a.body, a.err
 		if err != nil {
 			if firstErr == nil {
 				firstErr = err
@@ -251,10 +262,12 @@ func (p *httpPlugin) request(ctx context.Context, method, path, body string, hea
 		vals[k] = v
 	}
 	p.mu.Unlock()
+	// L'adresse vient des réglages seuls : un paramètre d'action du même nom ne
+	// doit pas pouvoir envoyer le jeton ailleurs.
+	base := strings.TrimRight(fill(p.m.HTTP.Base, vals, nil), "/")
 	for k, v := range params {
 		vals[k] = v
 	}
-	base := strings.TrimRight(fill(p.m.HTTP.Base, vals, nil), "/")
 	bu, err := url.Parse(base)
 	if err != nil || (bu.Scheme != "http" && bu.Scheme != "https") || bu.Host == "" {
 		return nil, fmt.Errorf(T("adresse à compléter dans les réglages (%s)"), base)
@@ -543,6 +556,18 @@ func parsePluginFile(b []byte) (*PluginManifest, error) {
 	return m, nil
 }
 
+// checkPluginFile : avant d'installer, vérifie aussi les états des widgets.
+func checkPluginFile(b []byte) (*PluginManifest, error) {
+	m, err := parsePluginFile(b)
+	if err == nil {
+		err = checkWidgetStates(m)
+	}
+	if err != nil {
+		return nil, err
+	}
+	return m, nil
+}
+
 func parseManifest(b []byte) (*PluginManifest, error) {
 	var m PluginManifest
 	if err := json.Unmarshal(b, &m); err != nil {
@@ -592,12 +617,8 @@ func parseManifest(b []byte) (*PluginManifest, error) {
 			return nil, fmt.Errorf(T("extension du mini-lanceur « %s » : mode answer ou list"), l.ID)
 		}
 	}
-	for _, w := range m.Widgets {
-		switch w.Kind {
-		case "value", "toggle", "buttons":
-		default:
-			return nil, fmt.Errorf(T("widget « %s » : type value, toggle ou buttons"), w.ID)
-		}
+	if err := checkWidgets(&m); err != nil {
+		return nil, err
 	}
 	for _, f := range m.Settings {
 		if f.Key == "" {
@@ -663,7 +684,7 @@ func loadInstalledPlugins() []pluginImpl {
 
 // installPlugin enregistre un .declicplugin et l'ajoute aux connexions.
 func installPlugin(b []byte) (*PluginManifest, error) {
-	m, err := parsePluginFile(b)
+	m, err := checkPluginFile(b)
 	if err != nil {
 		return nil, err
 	}

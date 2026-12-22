@@ -25,7 +25,7 @@ func (e *Engine) execCore(a Action, def *ActionDef, rc *runCtx) (string, error) 
 	boolp := func(k string) bool { return boolParam(a.Params, def, k) }
 
 	switch a.Type {
-	case "else", "endif", "endrepeat", "menu_case", "endmenu", "comment":
+	case "else", "endif", "endrepeat", "menu_case", "endmenu", "catch", "endtry", "comment":
 		return "", nil
 
 	// ---------------------------------------------------------------- logique
@@ -37,7 +37,7 @@ func (e *Engine) execCore(a Action, def *ActionDef, rc *runCtx) (string, error) 
 	case "set_var", "append_var":
 		name := foldName(raw("name"))
 		if name == "" {
-			return "", errors.New("donne un nom à la variable")
+			return "", errors.New("donner un nom à la variable")
 		}
 		if _, reserved := builtinAliases[name]; reserved {
 			return "", fmt.Errorf("« %s » est un nom réservé", raw("name"))
@@ -52,7 +52,7 @@ func (e *Engine) execCore(a Action, def *ActionDef, rc *runCtx) (string, error) 
 			v = prev + "\n" + v
 		}
 		rc.vars[name] = v
-		if keep {
+		if keep && !rc.dry {
 			globals.Set(name, v)
 		}
 		return "", nil
@@ -131,13 +131,13 @@ func (e *Engine) execCore(a Action, def *ActionDef, rc *runCtx) (string, error) 
 			rc.result = val("text") // renvoyé au téléphone
 			return "", nil
 		}
-		return "", plat.Alert(val("title"), val("text"))
+		return "", plat.Alert(rc.ctx, val("title"), val("text"))
 	case "speak":
 		t := strings.TrimSpace(val("text"))
 		if t == "" {
 			return "", nil
 		}
-		return "", plat.Speak(t)
+		return "", plat.Speak(rc.ctx, t)
 
 	// ---------------------------------------------------------------- fichiers
 	case "file_copy":
@@ -180,7 +180,7 @@ func (e *Engine) execCore(a Action, def *ActionDef, rc *runCtx) (string, error) 
 	case "unzip":
 		return unzipTo(cleanPath(val("path")), cleanPath(val("dest")))
 	case "choose_file":
-		paths, ok, err := plat.ChooseFile(val("prompt"), raw("mode"), raw("filter"))
+		paths, ok, err := plat.ChooseFile(rc.ctx, val("prompt"), raw("mode"), raw("filter"))
 		if err != nil {
 			return "", err
 		}

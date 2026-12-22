@@ -73,6 +73,37 @@ function trashCard() {
     h("div", {}, h("button", { class: "btn", onclick: () => openTrash() }, "Ouvrir la corbeille", count)));
 }
 
+// Copies de sécurité : une par jour, faites avant la première modification.
+function copiesCard() {
+  const list = h("div", {}, h("p", { class: "help" }, "Chargement…"));
+  const row = (c) => {
+    const when = new Date(c.at).toLocaleString("fr-FR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+    const back = h("button", { class: "btn small", onclick: async () => {
+      if (!confirm(t("Revenir aux raccourcis, pages et abréviations de cette copie ? L'état actuel est copié juste avant, et les raccourcis ajoutés depuis vont à la corbeille."))) return;
+      back.disabled = true;
+      try {
+        await flushSave();
+        const r = await api("POST", `/api/copies/${c.id}/restore`);
+        S.data = await api("GET", "/api/state");
+        if (!S.data.shortcuts.some((s) => s.id === S.selected)) S.selected = S.data.shortcuts[0]?.id || null;
+        render();
+        toast(t("Copie remise en place.") + (r.trashed ? " " + t("Raccourcis mis à la corbeille : ") + r.trashed : ""));
+      } catch (e) { toast(e.message, true); back.disabled = false; }
+    } }, "Revenir à cette copie");
+    return h("tr", {}, h("td", { style: { fontWeight: 600 }, translate: "no" }, when),
+      h("td", {}, `Raccourcis : ${c.shortcuts} · Pages : ${c.pages}`),
+      h("td", { style: { textAlign: "right" } }, back));
+  };
+  api("GET", "/api/copies").then((copies) => list.replaceChildren(copies.length
+    ? h("table", { class: "runs" }, copies.map(row))
+    : h("p", { class: "help" }, "Aucune copie pour l'instant : la première se fait à la prochaine modification.")))
+    .catch((e) => list.replaceChildren(h("p", { class: "help" }, e.message)));
+  return h("div", { class: "card panel", id: "set-copies" },
+    h("h2", {}, "Copies de sécurité"),
+    h("p", { class: "help" }, "Avant la première modification de chaque jour, Declic garde une copie des raccourcis et des réglages (les 14 dernières, sur ce PC). Un fichier abîmé est repris tout seul depuis la plus récente."),
+    list);
+}
+
 function aboutCard() {
   const open = (url) => api("POST", "/api/open-url", { url }).catch((err) => toast(err.message, true));
   const repo = S.data.updateRepo;
@@ -109,8 +140,8 @@ const SETTINGS_CATS = [
     cards: (cfg) => [langCard(cfg), startupCard(cfg), notifCard(cfg)] },
   { id: "keyboard", icon: "", title: "Clavier et clic droit", desc: "Menu du texte sélectionné, entrées Declic du clic droit",
     cards: (cfg) => [selectionCard(cfg), S.data.store ? null : explorerCard(), linkCard("Recherche et abréviations", "Le raccourci de la recherche et la touche Windows sont dans la page Recherche ; les abréviations ont leur propre page.", [["Recherche", "search"], ["Abréviations", "abbrevs"]])] },
-  { id: "backup", icon: "", title: "Sauvegarde et partage", desc: "Exporter, importer, dossier des données, corbeille",
-    cards: () => [shareCard(), trashCard(), dataCard(), versionsCard()] },
+  { id: "backup", icon: "", title: "Sauvegarde et partage", desc: "Exporter, importer, copies de sécurité, corbeille",
+    cards: () => [shareCard(), trashCard(), copiesCard(), dataCard(), versionsCard()] },
   { id: "updates", icon: "", title: "Mises à jour", desc: "Version installée, versions bêta",
     cards: () => [S.data.store ? storeUpdateCard() : S.data.updateRepo ? updateCard() : noUpdateCard()] },
   { id: "diagnostic", icon: "", title: "Diagnostic", desc: "Dernières exécutions, automatismes actifs, signaler un problème",
@@ -138,6 +169,7 @@ const SETTINGS_INDEX = [
   ["keyboard", "set-explorer", "Clic droit dans l'Explorateur", "clic droit explorateur menu complet windows 10 afficher plus d'options right-click explorer full menu"],
   ["backup", "set-share", "Partager et sauvegarder", "exporter importer .declic partager sauvegarde export import share backup"],
   ["backup", "set-trash", "Corbeille des raccourcis", "corbeille supprime restaurer bin trash restore deleted"],
+  ["backup", "set-copies", "Copies de sécurité", "copies securite automatique revenir en arriere restaurer ancien etat backup restore previous history undo"],
   ["backup", "set-data", "Données", "donnees dossier sauvegarde journal data folder log"],
   ["updates", "set-update", "Mises à jour", "mise a jour version beta installer update"],
   ["diagnostic", "set-runs", "Dernières exécutions", "historique executions erreurs history runs errors"],

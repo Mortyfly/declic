@@ -172,7 +172,7 @@ func (e *Engine) execDocs(a Action, def *ActionDef, rc *runCtx) (string, error) 
 		if f := first("from"); f != "" {
 			def = stem(f)
 		}
-		v, ok, err := plat.Ask(val("prompt"), def)
+		v, ok, err := plat.Ask(rc.ctx, val("prompt"), def)
 		if err != nil {
 			return "", err
 		}

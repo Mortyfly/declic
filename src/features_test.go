@@ -410,3 +410,23 @@ func TestSortMigration(t *testing.T) {
 		t.Fatal("une liste vidée ne doit pas revenir")
 	}
 }
+
+func TestCatchUpRuns(t *testing.T) {
+	app, _ := setup(t)
+	app.auto = NewAutomations(app)
+	app.auto.missed.delay = 0
+	sc := &Shortcut{ID: "s", Name: "Sauvegarde", Triggers: []Trigger{{Type: "time", Time: "03:00", CatchUp: true}, {Type: "time", Time: "04:00", CatchUp: true}}, Actions: []Action{act("text", "text", "x")}}
+	if err := app.store.Put(sc); err != nil {
+		t.Fatal(err)
+	}
+	day := time.Now().AddDate(0, 0, 2)
+	at := time.Date(day.Year(), day.Month(), day.Day(), 9, 0, 0, 0, time.Local)
+	app.auto.catchUp(at.Add(-24 * time.Hour))
+	app.auto.catchUp(at)
+	app.auto.catchUp(at.Add(10 * time.Second))
+	waitFor(t, func() bool { return runsOf(app, "Sauvegarde") == 1 })
+	time.Sleep(60 * time.Millisecond)
+	if n := runsOf(app, "Sauvegarde"); n != 1 {
+		t.Fatalf("%d lancements", n)
+	}
+}

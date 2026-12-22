@@ -30,8 +30,18 @@ const TRIGGER_TYPES = [
   ["offline", "Quand Internet est perdu"],
   ["media_change", "Quand le morceau change"],
   ["battery_full", "Quand la batterie est chargée à…"],
+  ["notification", "Quand une notification arrive"],
+  ["sun", "Au lever ou au coucher du soleil"],
+  ["gamepad", "Quand une combinaison de manette est maintenue"],
+  ["corner", "Quand la souris va dans un coin de l'écran"],
+  ["web_page", "Quand une page web change"],
 ];
 const TRIGGER_HELP = {
+  notification: "Le titre et le texte de la notification sont dans {{entrée}}. Les deux filtres sont facultatifs ; plusieurs mots possibles, séparés par des virgules. Tout reste sur ce PC.",
+  sun: "L'heure est calculée sur ce PC ; la ville est cherchée une seule fois (Open-Meteo). Un nombre négatif lance le raccourci avant.",
+  gamepad: "Manettes Xbox et compatibles (XInput). Les touches sont à tenir ensemble un quart de seconde : choisir une combinaison que les jeux n'utilisent pas, comme Back + A.",
+  corner: "La souris est à laisser un court instant dans le coin. Rien ne se passe pendant un jeu, une vidéo en plein écran ou un glisser-déposer.",
+  web_page: "La page est lue sans compte ni connexion : une page qui demande de s'identifier ne marche pas. Avec un texte, seules les lignes qui le contiennent sont suivies (un prix, une disponibilité).",
   startup: "Avec le démarrage automatique (Réglages), cela revient à « à l'ouverture de session ».",
   usb: "La lettre du lecteur (ex. E:\\) est transmise dans {{entrée}}.",
   iphone_file: "Le chemin du fichier reçu est transmis dans {{entrée}}.",
@@ -111,6 +121,74 @@ function triggersSection(sc) {
   return box;
 }
 
+const PAD_NAMES = { a: "A", b: "B", x: "X", y: "Y", lb: "LB", rb: "RB", lt: "LT", rt: "RT", ls: "L3", rs: "R3", start: "Start", back: "Back", up: "↑", down: "↓", left: "←", right: "→" };
+const padLabel = (m) => String(m || "").split("+").filter(Boolean).map((b) => PAD_NAMES[b] || b).join(" + ");
+
+function opSelect(t, label, options, done) {
+  return h("select", { "aria-label": label, onchange: (e) => { t.op = e.target.value; done(); } },
+    options.map(([v, l]) => h("option", { value: v, selected: v === (t.op || options[0][0]) }, l)));
+}
+
+// La combinaison la plus longue tenue pendant l'écoute.
+async function listenPad(btn, done) {
+  btn.disabled = true;
+  btn.textContent = window.t("Tenir les touches…");
+  let best = "", still = 0;
+  for (let i = 0; i < 80 && still < 5; i++) {
+    let v = "";
+    try { v = (await api("POST", "/api/triggers/probe", { type: "gamepad" })).value; } catch (_) { break; }
+    if (v.split("+").length > best.split("+").length || (v && !best)) { best = v; still = 0; } else if (best) still++;
+    await new Promise((r) => setTimeout(r, 120));
+  }
+  if (best) done(best);
+  else { btn.disabled = false; btn.textContent = window.t("Détecter"); toast("Aucune touche reçue : la manette est-elle allumée ?", true); }
+}
+
+// Réglages propres aux déclencheurs « autour du PC ».
+const WORLD_FIELDS = {
+  notification: (t, textIn) => {
+    const id = "toast-apps-" + Math.random().toString(36).slice(2);
+    const dl = h("datalist", { id });
+    const app = textIn("match", "Appli (vide = toutes)", "Appli");
+    app.setAttribute("list", id);
+    app.addEventListener("focus", async () => {
+      if (dl.children.length) return;
+      try { dl.append(...(await api("POST", "/api/triggers/probe", { type: "notification" })).apps.map((a) => h("option", { value: a }))); } catch (e) { toast(e.message, true); }
+    });
+    return [app, dl, textIn("text", "Mots attendus (facultatif)", "Mots attendus")];
+  },
+  sun: (t, textIn, done) => {
+    const out = h("span", { class: "help" });
+    const show = async () => {
+      if (!(t.match || "").trim()) { out.textContent = ""; return; }
+      try { out.textContent = window.t("Aujourd'hui :") + " " + (await api("POST", "/api/triggers/probe", t)).value; } catch (e) { out.textContent = e.message; }
+    };
+    const city = textIn("match", "Ville", "Ville", t.match ? "" : "missing");
+    city.addEventListener("change", show);
+    show();
+    return [opSelect(t, "Lever ou coucher", [["set", "coucher du soleil"], ["rise", "lever du soleil"]], () => { done(); show(); }), city,
+      h("span", { class: "unit-in" }, h("input", { type: "number", min: "-180", max: "180", value: t.level || 0, "aria-label": "Décalage en minutes", style: { width: "70px" },
+        oninput: (e) => { t.level = parseInt(e.target.value, 10) || 0; done(); }, onchange: show }), "minutes après"), out];
+  },
+  gamepad: (t, textIn, done, redraw) => [
+    h("span", { class: "combo" + (t.match ? "" : " missing"), translate: "no" }, padLabel(t.match) || "—"),
+    h("button", { class: "btn small", onclick: (e) => listenPad(e.currentTarget, (v) => { t.match = v; done(); redraw(); }) }, "Détecter")],
+  corner: (t, textIn, done) => [opSelect(t, "Coin", [["top_left", "en haut à gauche"], ["top_right", "en haut à droite"], ["bottom_left", "en bas à gauche"], ["bottom_right", "en bas à droite"]], done)],
+  web_page: (t, textIn, done, redraw) => {
+    const out = h("p", { class: "help", style: { flexBasis: "100%", margin: 0 } });
+    return [textIn("match", "https://…", "Adresse de la page", t.match ? "" : "missing"),
+      opSelect(t, "Quand", [["", "quand la page change"], ["appears", "quand le texte apparaît"], ["gone", "quand le texte disparaît"]], () => { done(); redraw(); }),
+      textIn("text", t.op ? "Texte cherché" : "Seulement les lignes avec… (facultatif)", "Texte suivi", t.op && !t.text ? "missing" : ""),
+      h("span", { class: "unit-in" }, "toutes les", h("input", { type: "number", min: "5", value: t.level || 60, "aria-label": "Fréquence en minutes", style: { width: "70px" },
+        oninput: (e) => { t.level = Math.max(5, parseInt(e.target.value, 10) || 60); done(); } }), "minutes"),
+      h("button", { class: "btn small", onclick: async (e) => {
+        const b = e.currentTarget; b.disabled = true;
+        try { const r = await api("POST", "/api/triggers/probe", t); out.textContent = r.value ? window.t("Texte suivi :") + " " + r.value : window.t("Rien à suivre : ce texte n'est pas sur la page."); } catch (er) { out.textContent = er.message; }
+        b.disabled = false;
+      } }, "Vérifier"), out];
+  },
+};
+
 function triggerRow(sc, t, i, redraw) {
   const row = h("div", { class: "trigger" + (t.disabled ? " off" : "") });
   if (t.disabled) row.append(h("div", { class: "trigger-paused" },
@@ -121,6 +199,9 @@ function triggerRow(sc, t, i, redraw) {
     if (t.type === "time" && !t.time) t.time = "08:00";
     if (t.type === "folder_file" && !t.folder) t.folder = "{{téléchargements}}";
     if (t.type === "clipboard" && !t.op) t.op = "link";
+    if (t.type === "sun") { t.op = "set"; t.level = 0; }
+    if (t.type === "corner") t.op = "top_left";
+    if (t.type === "web_page") { t.op = ""; t.level = 60; }
     if (t.type === "webhook" && !(t.match && t.match.length >= 16)) t.match = [...crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, "0")).join("");
     changed(sc); redraw();
   } }, triggerOptions(t));
@@ -142,7 +223,8 @@ function triggerRow(sc, t, i, redraw) {
           changed(sc);
         } }, d);
       }));
-    row.append(time, days);
+    row.append(time, days, h("label", { class: "help", style: { display: "inline-flex", gap: "6px", alignItems: "center" }, title: "PC éteint, en veille ou Declic fermé à l'heure prévue : le raccourci se lance une fois, au retour. À éviter pour un raccourci qui éteint le PC." },
+      h("input", { type: "checkbox", checked: !!t.catchUp, onchange: (e) => { t.catchUp = e.target.checked; changed(sc); } }), "Rattraper si le PC était éteint"));
   }
   if (t.type === "app_start" || t.type === "app_stop" || t.type === "app_focus") {
     const id = "procs-" + sc.id + "-" + i;
@@ -172,6 +254,7 @@ function triggerRow(sc, t, i, redraw) {
   if (t.type === "interval") row.append(numIn("30", "Intervalle", "minutes", 30));
   if (t.type === "battery_full") row.append(numIn("100", "Niveau de batterie", "%", 100));
   if (t.type === "media_change") row.append(textIn("match", "Filtre (facultatif) : Spotify, un artiste…", "Filtre"));
+  if (WORLD_FIELDS[t.type]) row.append(...WORLD_FIELDS[t.type](t, textIn, () => changed(sc), redraw));
   if (t.type === "folder_file") {
     row.append(textIn("folder", "{{téléchargements}}", "Dossier surveillé", t.folder ? "" : "missing"), textIn("match", "*.pdf (facultatif)", "Motif de fichier"));
   }
@@ -301,19 +384,26 @@ function runsCard() {
     h("table", { class: "runs", id: "runs" }, h("tr", {}, h("td", { class: "help" }, "Chargement…"))));
 }
 
-const SOURCE_LABELS = { "éditeur": "Éditeur", "recherche": "Recherche", "lanceur": "Accueil", "icône": "Icône", "menu": "Menu", "raccourci clavier": "Clavier", "iPhone": "Téléphone", "automatisation": "Automatique" };
+const SOURCE_LABELS = { "éditeur": "Éditeur", "recherche": "Recherche", "recherche (texte)": "Recherche", "lanceur": "Accueil", "icône": "Icône", "menu": "Menu", "raccourci clavier": "Clavier", "iPhone": "Téléphone", "automatisation": "Automatique", "bac": "Bac à ingrédients" };
 
 async function loadRuns() {
   const t = $("#runs");
   try {
-    const hist = await api("GET", "/api/history");
+    const [hist, active, undos] = await Promise.all([api("GET", "/api/history"), api("GET", "/api/runs"), api("GET", "/api/undo")]);
     if (!t) return;
+    const undoable = new Set(undos.map((u) => u.runId));
     const runs = Array.isArray(hist && hist.runs) ? hist.runs : [];
-    t.replaceChildren(...(runs.length ? runs.slice(0, 20).map((r) => h("tr", {},
+    const now = active.map((r) => h("tr", {},
+      h("td", { style: { whiteSpace: "nowrap", color: "var(--muted)" } }, new Date(r.startedAt).toLocaleTimeString("fr-FR")),
+      h("td", { style: { fontWeight: 600 }, translate: "no" }, r.name),
+      h("td", {}, SOURCE_LABELS[r.source] || r.source),
+      h("td", {}, "En cours ", h("button", { class: "btn small", onclick: async () => { await stopRun(r.shortcutId); setTimeout(loadRuns, 300); } }, "Arrêter"))));
+    t.replaceChildren(...now, ...(runs.length || now.length ? runs.slice(0, 20).map((r) => h("tr", {},
       h("td", { style: { whiteSpace: "nowrap", color: "var(--muted)" } }, new Date(r.startedAt).toLocaleTimeString("fr-FR")),
       h("td", { style: { fontWeight: 600 } }, r.name),
       h("td", {}, SOURCE_LABELS[r.source] || r.source),
-      h("td", { class: r.ok ? "" : "err" }, r.ok ? (r.stopped ? "Arrêté par une condition" : `OK (${r.durationMs} ms)`) : (r.error || "Échec")))) : [h("tr", {}, h("td", { class: "help" }, "Aucune exécution depuis le démarrage de Declic."))]));
+      h("td", { class: r.ok ? "" : "err" }, r.ok ? (runOutcome(r) || `OK (${r.durationMs} ms)`) : (r.error || "Échec"), " ",
+        undoable.has(r.runId) ? undoButton(r, loadRuns) : null))) : [h("tr", {}, h("td", { class: "help" }, "Aucune exécution depuis le démarrage de Declic."))]));
   } catch (e) {
     if (t) t.replaceChildren(h("tr", {}, h("td", { class: "help" }, "Impossible de lire l'historique : " + e.message)));
   }

@@ -2,7 +2,6 @@ package main
 
 import (
 	"encoding/json"
-	"os"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -32,9 +31,7 @@ const clipMaxChars = 100_000
 
 func NewClipHistory(app *App) *ClipHistory {
 	h := &ClipHistory{app: app, path: filepath.Join(app.store.dir, "clipboard.json")}
-	if b, err := os.ReadFile(h.path); err == nil {
-		_ = json.Unmarshal(b, &h.entries)
-	}
+	_ = loadJSON(h.path, &h.entries)
 	return h
 }
 

@@ -51,7 +51,9 @@ func copyFile(src, dst string) error {
 		os.Remove(dst)
 		return err
 	}
+	_ = out.Sync() // l'original est parfois supprimé juste après
 	if err := out.Close(); err != nil {
+		os.Remove(dst)
 		return err
 	}
 	_ = os.Chtimes(dst, time.Now(), st.ModTime())

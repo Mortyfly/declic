@@ -36,6 +36,7 @@ const (
 	menuSort        = 4
 	menuPalette     = 5
 	menuCancelPower = 6
+	menuStopRuns    = 8
 	menuShare       = 7
 	menuFirstS      = 100
 
@@ -133,6 +134,13 @@ func showMenu(hwnd uintptr) {
 		add(mfString, menuCancelPower, fmt.Sprintf("%s (%d s)", label, int(left.Seconds()+0.5)))
 		add(mfSeparator, 0, "")
 	}
+	if runs := trayApp.engine.Running(); len(runs) == 1 {
+		add(mfString, menuStopRuns, fmt.Sprintf(T("Arrêter « %s »"), strings.ReplaceAll(runs[0].Name, "&", "&&")))
+		add(mfSeparator, 0, "")
+	} else if len(runs) > 1 {
+		add(mfString, menuStopRuns, fmt.Sprintf(T("Arrêter les %d raccourcis en cours"), len(runs)))
+		add(mfSeparator, 0, "")
+	}
 	add(mfString, menuOpen, T("Ouvrir Declic"))
 	pSetMenuDefaultItem.Call(m, menuOpen, 0)
 	if pk := trayApp.store.Config().PaletteHotkey(); pk != "" {
@@ -208,6 +216,8 @@ func showMenu(hwnd uintptr) {
 		if cancelPower() {
 			plat.Notify(appName, T("Arrêt annulé."))
 		}
+	case menuStopRuns:
+		trayApp.engine.StopRuns("", 0)
 	case menuQuit:
 		removeTrayIcon()
 		logf("arrêt demandé depuis le menu")

@@ -80,7 +80,7 @@ une `request` par action et un `poll` par état. Declic envoie les requêtes
 décrites, et seulement à l'adresse des réglages. Elles s'installent par
 glisser-déposer ou « Importer une connexion », se testent en mode
 développeur (Réglages › Avancé), et peuvent déclarer des **widgets**
-(`value`, `toggle`, `buttons`) que Declic dessine sur l'Accueil et le
+(`value`, `stats`, `toggle`, `buttons`, avec jauges et alertes) que Declic dessine sur l'Accueil et le
 téléphone, et des **extensions du mini-lanceur** (section `launcher` : un
 mot-clé comme « ia » envoie la suite de la saisie à une action, la réponse
 s'affiche dans la recherche ; code dans `src/launcher_ext.go`).

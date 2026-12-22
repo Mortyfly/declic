@@ -75,10 +75,13 @@ type LauncherList struct {
 type PluginWidget struct {
 	ID    string `json:"id"`
 	Name  string `json:"name"`
-	Kind  string `json:"kind"`            // value (une valeur), toggle (oui / non), buttons
+	Kind  string `json:"kind"`            // value (une valeur), stats (plusieurs), toggle (oui / non), buttons
 	State string `json:"state,omitempty"` // value, toggle : l'état affiché
 	Unit  string `json:"unit,omitempty"`
 	Glyph string `json:"glyph,omitempty"`
+	PluginLevel
+	// stats : les mesures affichées ensemble.
+	Values []PluginValue `json:"values,omitempty"`
 	// buttons : chaque bouton appelle une action de la connexion.
 	Buttons []PluginButton `json:"buttons,omitempty"`
 }
@@ -219,11 +222,8 @@ var plugins *Plugins
 
 func NewPlugins(dir string, impls []pluginImpl) *Plugins {
 	ps := &Plugins{path: filepath.Join(dir, "connexions.json"), conf: map[string]*pluginConf{}, entries: map[string]*pluginEntry{}}
-	if b, err := os.ReadFile(ps.path); err == nil {
-		if err := json.Unmarshal(b, &ps.conf); err != nil {
-			logf("connexions.json illisible : %v", err)
-			ps.conf = map[string]*pluginConf{}
-		}
+	if loadJSON(ps.path, &ps.conf) != nil || ps.conf == nil {
+		ps.conf = map[string]*pluginConf{}
 	}
 	for _, p := range impls {
 		id := p.Manifest().ID
@@ -628,7 +628,7 @@ func (a *App) pluginRoutes(api *http.ServeMux) {
 			writeErr(w, 400, T("fichier illisible"))
 			return
 		}
-		m, err := parsePluginFile([]byte(body.Data))
+		m, err := checkPluginFile([]byte(body.Data))
 		if err != nil {
 			writeErr(w, 400, err.Error())
 			return
@@ -808,8 +808,9 @@ func (ps *Plugins) Add(p pluginImpl) {
 	id := p.Manifest().ID
 	ps.mu.Lock()
 	old := ps.entries[id]
+	running := old != nil && old.running
 	ps.mu.Unlock()
-	if old != nil && old.running {
+	if running {
 		old.impl.Stop()
 	}
 	ps.mu.Lock()

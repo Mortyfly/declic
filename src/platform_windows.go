@@ -111,7 +111,12 @@ func (p *winPlatform) ClipboardGet() (string, error) {
 	return string(utf16.Decode(buf)), nil
 }
 
-func (p *winPlatform) ClipboardSet(text string) error {
+func (p *winPlatform) ClipboardSet(text string) error { return setClipboardText(text, false) }
+
+// ClipboardSetSecret : ni l'historique de Windows ni celui de Declic ne garderont ce texte.
+func (p *winPlatform) ClipboardSetSecret(text string) error { return setClipboardText(text, true) }
+
+func setClipboardText(text string, secret bool) error {
 	u := utf16.Encode([]rune(strings.ReplaceAll(strings.ReplaceAll(text, "\r\n", "\n"), "\n", "\r\n")))
 	u = append(u, 0)
 	closeCb, err := openClipboard()
@@ -134,6 +139,16 @@ func (p *winPlatform) ClipboardSet(text string) error {
 	if r, _, _ := pSetClipboardData.Call(cfUnicodeText, h); r == 0 {
 		pGlobalFree.Call(h)
 		return errors.New("impossible d'écrire dans le presse-papier")
+	}
+	if secret {
+		clipFormats()
+		for _, f := range []uintptr{fmtExclude, fmtNoHistory} { // un DWORD à 0 (GMEM_ZEROINIT) : ne pas garder
+			if m, _, _ := pGlobalAlloc.Call(gmemMoveable|0x40, 4); f != 0 && m != 0 {
+				if r, _, _ := pSetClipboardData.Call(f, m); r == 0 {
+					pGlobalFree.Call(m)
+				}
+			}
+		}
 	}
 	return nil
 }
@@ -367,6 +382,13 @@ func (p *winPlatform) Command(ctx context.Context, shell, script string, visible
 		// il cacherait aussi les fenêtres ouvertes par le script (boîte « Demander un texte »).
 		cmd.SysProcAttr.CreationFlags = createNoWindow
 	}
+	// Délai dépassé ou raccourci arrêté : les programmes lancés par le script
+	// s'arrêtent avec lui, pas seulement PowerShell ou l'Invite de commandes.
+	cmd.Cancel = func() error {
+		stopChildren(uint32(cmd.Process.Pid))
+		return cmd.Process.Kill()
+	}
+	cmd.WaitDelay = commandGrace
 	return cmd
 }
 
@@ -395,7 +417,12 @@ func psCommand(ctx context.Context, script string, visible bool, extra ...string
 // runPS : scripts internes de Declic (cmdlets et .NET intégrés à Windows), qui
 // n'ont pas besoin de contourner la stratégie d'exécution.
 func (p *winPlatform) runPS(script string, timeout time.Duration) (string, error) {
-	ctx, cancel := context.WithTimeout(context.Background(), timeout)
+	return p.runPSContext(context.Background(), script, timeout)
+}
+
+// runPSContext : pareil, et le script s'arrête (sa fenêtre se ferme) avec ctx.
+func (p *winPlatform) runPSContext(ctx context.Context, script string, timeout time.Duration) (string, error) {
+	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	cmd := psCommand(ctx, script, false)
 	var out, errb bytes.Buffer
@@ -430,9 +457,9 @@ $f.Add_Shown({ $f.Activate(); $t.SelectAll(); $t.Focus() })
 if ($f.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) { [Console]::Out.Write('OK:' + $t.Text) } else { [Console]::Out.Write('CANCEL') }
 `
 
-func (p *winPlatform) Ask(prompt, def string) (string, bool, error) {
+func (p *winPlatform) Ask(ctx context.Context, prompt, def string) (string, bool, error) {
 	script := "$prompt = " + psQuote(prompt) + "\n$def = " + psQuote(def) + "\n" + askScript
-	out, err := p.runPS(script, 30*time.Minute)
+	out, err := p.runPSContext(ctx, script, 30*time.Minute)
 	if err != nil {
 		return "", false, err
 	}

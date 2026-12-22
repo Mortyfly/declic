@@ -33,6 +33,7 @@ func (s *Store) Reset(keep bool) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.config = fresh.config
+	s.configRev++
 	s.config.Onboarded = false // l'assistant revient, même si des raccourcis sont gardés
 	if !keep {
 		s.shortcuts = fresh.shortcuts

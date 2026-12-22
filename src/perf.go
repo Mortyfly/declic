@@ -38,8 +38,16 @@ func widgetRoutes(api *http.ServeMux) {
 		if err != nil && m.Error == "" {
 			m.Error = err.Error()
 		}
+		m.Music = m.isMusic()
 		m.App = prettyAppID(m.App)
 		writeJSON(w, 200, m)
+	})
+	api.HandleFunc("POST /api/media/repair", func(w http.ResponseWriter, r *http.Request) {
+		if err := plat.MediaRepair(); err != nil {
+			writeErr(w, 500, err.Error())
+			return
+		}
+		writeJSON(w, 200, map[string]bool{"ok": true})
 	})
 	api.HandleFunc("GET /api/media/art", func(w http.ResponseWriter, r *http.Request) {
 		b, err := os.ReadFile(mediaArtPath())

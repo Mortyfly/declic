@@ -322,6 +322,7 @@ func main() {
 	app.bridge.Apply()
 	app.startPeers()
 	app.applyAbbrevs()
+	app.applyBasket()
 	app.clips.Start()
 	app.sorter.Start()
 	app.auto.Start()

@@ -38,7 +38,7 @@
   ],
   "widgets": [
     { "id": "lamp", "name": "Strip", "kind": "toggle", "state": "on" },
-    { "id": "brightness", "name": "Brightness", "kind": "value", "state": "bri", "unit": "/ 255" },
+    { "id": "brightness", "name": "Brightness", "kind": "value", "state": "bri", "unit": "/ 255", "max": 255 },
     { "id": "moods", "name": "Moods", "kind": "buttons",
       "buttons": [ { "label": "Reading", "action": "preset", "params": { "ps": "1" } },
                    { "label": "Movie", "action": "preset", "params": { "ps": "2" } } ] }

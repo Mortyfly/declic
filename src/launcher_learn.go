@@ -167,9 +167,9 @@ func (l *Launcher) useBoost(id string) float64 {
 	return useScore(u, l.current())
 }
 
-// Suggestions : la rangée du haut de la recherche vide. Les applis et
-// raccourcis lancés le plus récemment, le plus récent à gauche : un ordre
-// qu'on peut prévoir. (Le classement intelligent, selon l'appli active et
+// Suggestions : la rangée du haut de la recherche vide. Les applis lancées le
+// plus récemment, la plus récente à gauche : un ordre qu'on peut prévoir. Pas
+// les raccourcis Declic : ils ont leurs pages juste en dessous. (Le classement intelligent, selon l'appli active et
 // l'heure, sert aux résultats tapés.)
 func (l *Launcher) Suggestions(n int) []*LItem {
 	type cand struct {
@@ -179,7 +179,7 @@ func (l *Launcher) Suggestions(n int) []*LItem {
 	last := map[string]int64{}
 	l.mu.Lock()
 	for id, u := range l.use {
-		if strings.HasPrefix(id, "app:") || strings.HasPrefix(id, "sc:") {
+		if strings.HasPrefix(id, "app:") {
 			last[id] = u.At
 		}
 	}
@@ -228,13 +228,6 @@ func (l *Launcher) Suggestions(n int) []*LItem {
 		out = append(out, it)
 	}
 	for _, cd := range cands {
-		if strings.HasPrefix(cd.id, "sc:") {
-			if sc, ok := l.app.store.Get(strings.TrimPrefix(cd.id, "sc:")); ok {
-				add(&LItem{ID: cd.id, Kind: "shortcut", Title: sc.Name, Sub: T("Raccourci Declic"), Glyph: sc.Glyph, Color: sc.Color, target: sc.ID,
-					Actions: []LAction{{ID: "open", Label: T("Lancer"), Glyph: "play", Keys: "Entrée"}, {ID: "edit", Label: T("Modifier dans Declic"), Glyph: "edit"}}})
-			}
-			continue
-		}
 		if a, ok := byTarget[cd.id]; ok {
 			add(appItem(a))
 		}

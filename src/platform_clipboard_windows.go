@@ -3,6 +3,7 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"os"
@@ -303,7 +304,7 @@ $lines = @($result.Lines | ForEach-Object { $_.Text })
 `
 
 func (p *winPlatform) OCR(path string) (string, error) {
-	out, err := p.runPS("$path = "+psQuote(path)+"\n"+ocrScript, 90*time.Second)
+	out, err := p.runPS("$path = "+psQuote(filepath.FromSlash(path))+"\n"+ocrScript, 90*time.Second)
 	if err != nil {
 		return "", fmt.Errorf("reconnaissance de texte impossible : %v", err)
 	}
@@ -339,13 +340,13 @@ $f.Add_Shown({ $f.Activate(); $lb.Focus() })
 if ($f.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK -and $lb.SelectedItem -ne $null) { [Console]::Out.Write('OK:' + $lb.SelectedItem) } else { [Console]::Out.Write('CANCEL') }
 `
 
-func (p *winPlatform) Choose(prompt string, items []string) (string, bool, error) {
+func (p *winPlatform) Choose(ctx context.Context, prompt string, items []string) (string, bool, error) {
 	q := make([]string, len(items))
 	for i, it := range items {
 		q[i] = psQuote(it)
 	}
 	script := "$prompt = " + psQuote(prompt) + "\n$items = @(" + strings.Join(q, ", ") + ")\n" + chooseScript
-	out, err := p.runPS(script, 30*time.Minute)
+	out, err := p.runPSContext(ctx, script, 30*time.Minute)
 	if err != nil {
 		return "", false, err
 	}

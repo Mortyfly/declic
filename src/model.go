@@ -60,7 +60,9 @@ type Trigger struct {
 	Folder   string `json:"folder,omitempty"`  // dossier surveillé
 	Level    int    `json:"level,omitempty"`   // % de batterie, minutes d'inactivité
 	Op       string `json:"op,omitempty"`      // variante (presse-papier : link, text, contains, image, files)
+	Text     string `json:"text,omitempty"`    // mots attendus (notification, page web)
 	Disabled bool   `json:"disabled,omitempty"`
+	CatchUp  bool   `json:"catchUp,omitempty"` // heure fixe : lancer au retour si le PC était éteint ou en veille
 }
 
 // IOSLink : un raccourci iPhone partagé par lien iCloud.
@@ -100,6 +102,7 @@ type Config struct {
 	LocalOK bool   `json:"localOk,omitempty"`
 	// Boutons Éteindre / Redémarrer / Veille sur la télécommande (actifs par défaut).
 	NoPowerButtons bool   `json:"noPowerButtons,omitempty"`
+	PhonePad       bool   `json:"phonePad,omitempty"`    // pavé tactile et clavier depuis le téléphone
 	BetaUpdates    bool   `json:"betaUpdates,omitempty"` // proposer aussi les versions bêta
 	NtfyServer     string `json:"ntfyServer"`
 	NtfyTopic      string `json:"ntfyTopic"`
@@ -127,13 +130,18 @@ type Config struct {
 	AbbrevOff bool     `json:"abbrevOff,omitempty"` // tout couper d'un coup
 	// Mini-lanceur : recherche de fichiers (dossiers indexés, vide = dossiers
 	// de l'utilisateur) et touche Windows seule qui l'ouvre.
-	LauncherNoFiles   bool     `json:"launcherNoFiles,omitempty"`
-	LauncherFolders   []string `json:"launcherFolders,omitempty"` // en plus des dossiers de l'utilisateur
-	LauncherDrives    []string `json:"launcherDrives,omitempty"`  // disques entiers (« D:\\ »)
-	LauncherExclude   []string `json:"launcherExclude,omitempty"` // dossiers à ne pas parcourir
-	LauncherWinKey    bool     `json:"launcherWinKey,omitempty"`
-	LauncherKeepAwake bool     `json:"launcherKeepAwake,omitempty"` // ne pas endormir le mini-lanceur caché
-	LauncherNoRecents bool     `json:"launcherNoRecents,omitempty"` // pas d'applis récentes dans la recherche
+	LauncherNoFiles   bool         `json:"launcherNoFiles,omitempty"`
+	LauncherFolders   []string     `json:"launcherFolders,omitempty"` // en plus des dossiers de l'utilisateur
+	LauncherDrives    []string     `json:"launcherDrives,omitempty"`  // disques entiers (« D:\\ »)
+	LauncherExclude   []string     `json:"launcherExclude,omitempty"` // dossiers à ne pas parcourir
+	Basket            bool         `json:"basket,omitempty"`          // bac à ingrédients (languette au bord de l'écran)
+	BasketSide        string       `json:"basketSide,omitempty"`      // emplacement : left, top-right… (basketSpots) ; vide = à droite
+	BasketShow        string       `json:"basketShow,omitempty"`      // hover (cachée, sort au survol), open (le survol ouvre le bac) ; vide = toujours là
+	BasketScreen      string       `json:"basketScreen,omitempty"`    // mouse (l'écran où est la souris) ; vide = écran principal
+	WebKeywords       []WebKeyword `json:"webKeywords,omitempty"`     // « lbc perceuse » : recherche sur un site choisi
+	LauncherWinKey    bool         `json:"launcherWinKey,omitempty"`
+	LauncherKeepAwake bool         `json:"launcherKeepAwake,omitempty"` // ne pas endormir le mini-lanceur caché
+	LauncherNoRecents bool         `json:"launcherNoRecents,omitempty"` // pas d'applis récentes dans la recherche
 	// Thèmes (id d'un .declictheme ; "" = Windows). LauncherTheme "" = comme
 	// l'appli, "default" = Windows.
 	Theme         string `json:"theme,omitempty"`
@@ -237,7 +245,7 @@ type LauncherPage struct {
 	// Disposition propre aux appareils (sinon, la même que sur le PC) : celle
 	// des appareils qui n'ont pas encore la leur.
 	PhoneOwn   bool              `json:"phoneOwn,omitempty"`
-	PhoneItems []string          `json:"phoneItems,omitempty"`
+	PhoneItems []string          `json:"phoneItems,omitzero"`
 	PhoneSizes map[string]string `json:"phoneSizes,omitempty"` // tailles des widgets sur les appareils
 	// Réglages propres à chaque appareil (téléphone, tablette), par id.
 	Devices map[string]*DeviceLayout `json:"devices,omitempty"`
@@ -339,7 +347,7 @@ func keyCount(items []string) int {
 }
 
 // Widgets qu'une page peut contenir.
-var widgetKinds = []string{"media", "perf", "apps", "volume", "mixer", "obs", "var", "timer", "weather", "clip", "net", "clock", "date", "batteries"}
+var widgetKinds = []string{"media", "perf", "apps", "volume", "mixer", "obs", "var", "timer", "weather", "clip", "net", "clock", "date", "batteries", "game"}
 
 func isWidgetItem(id string) bool {
 	k, ok := strings.CutPrefix(id, "w:")
@@ -466,6 +474,8 @@ type Store struct {
 	dir       string
 	shortcuts map[string]*Shortcut
 	config    Config
+	configRev uint64   // change à chaque modification des réglages
+	copyDay   string   // jour de la dernière copie de sécurité (backups.go)
 	Warnings  []string // problèmes rencontrés au chargement, signalés au démarrage
 	OnChange  func()   // appelé après chaque enregistrement des raccourcis
 }
@@ -518,7 +528,12 @@ func OpenStore(dir string) (*Store, error) {
 			bak := "config.corrompu-" + time.Now().Format("20060102-150405") + ".json"
 			_ = os.Rename(filepath.Join(dir, "config.json"), filepath.Join(dir, bak))
 			logf("config.json illisible (%v) : mis de côté dans %s", err, bak)
-			s.Warnings = append(s.Warnings, "Les réglages étaient abîmés : Declic est reparti des réglages par défaut. L'ancien fichier est gardé dans le dossier de données ("+bak+").")
+			if c, ok := s.lastGoodCopy(); ok {
+				_ = json.Unmarshal(c.Config, &s.config)
+				s.Warnings = append(s.Warnings, fmt.Sprintf(T("Les réglages étaient abîmés : Declic a repris ceux de la copie de sécurité du %s."), c.day()))
+			} else {
+				s.Warnings = append(s.Warnings, "Les réglages étaient abîmés : Declic est reparti des réglages par défaut. L'ancien fichier est gardé dans le dossier de données ("+bak+").")
+			}
 		}
 	} else if !errors.Is(err, os.ErrNotExist) {
 		return nil, fmt.Errorf("config.json : %v", err)
@@ -565,7 +580,15 @@ func OpenStore(dir string) (*Store, error) {
 			bak := "shortcuts.corrompu-" + time.Now().Format("20060102-150405") + ".json"
 			_ = os.Rename(filepath.Join(dir, "shortcuts.json"), filepath.Join(dir, bak))
 			logf("shortcuts.json illisible (%v) : mis de côté dans %s", err, bak)
-			s.Warnings = append(s.Warnings, "Le fichier des raccourcis était abîmé : il est gardé dans le dossier de données ("+bak+").")
+			if c, ok := s.lastGoodCopy(); ok {
+				old, _, _ := c.decode()
+				for _, sc := range old {
+					s.shortcuts[sc.ID] = sc
+				}
+				s.Warnings = append(s.Warnings, fmt.Sprintf(T("Le fichier des raccourcis était abîmé : Declic a repris ceux de la copie de sécurité du %s."), c.day()))
+			} else {
+				s.Warnings = append(s.Warnings, "Le fichier des raccourcis était abîmé : il est gardé dans le dossier de données ("+bak+").")
+			}
 		} else {
 			for _, sc := range list {
 				if sc == nil {
@@ -714,22 +737,51 @@ func normalize(sc *Shortcut) {
 	}
 }
 
+// writeFileAtomic remplace un fichier d'un coup : l'ancien reste entier tant que
+// le nouveau n'est pas vraiment sur le disque (Sync), sinon une coupure de
+// courant juste après laisserait un fichier rempli de zéros.
 func writeFileAtomic(path string, data []byte) error {
 	tmp := path + ".tmp"
-	if err := os.WriteFile(tmp, data, 0o600); err != nil {
+	f, err := os.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o600)
+	if err != nil {
 		return err
 	}
-	return os.Rename(tmp, path)
+	_, err = f.Write(data)
+	if err == nil {
+		err = f.Sync()
+	}
+	if cerr := f.Close(); err == nil {
+		err = cerr
+	}
+	if err != nil {
+		_ = os.Remove(tmp)
+		return err
+	}
+	// Antivirus ou synchronisation qui lit le fichier à cet instant : réessayer.
+	for i := 1; ; i++ {
+		if err = os.Rename(tmp, path); err == nil || i >= 6 {
+			return err
+		}
+		time.Sleep(time.Duration(i) * 30 * time.Millisecond)
+	}
 }
 
 func (s *Store) saveConfigLocked() error {
-	b, _ := json.MarshalIndent(s.config, "", "  ")
+	b, err := json.MarshalIndent(s.config, "", "  ")
+	if err != nil {
+		return err
+	}
+	s.dailyCopyLocked()
 	return writeFileAtomic(filepath.Join(s.dir, "config.json"), b)
 }
 
 func (s *Store) saveShortcutsLocked() error {
-	b, _ := json.MarshalIndent(s.listLocked(), "", "  ")
-	err := writeFileAtomic(filepath.Join(s.dir, "shortcuts.json"), b)
+	b, err := json.MarshalIndent(s.listLocked(), "", "  ")
+	if err != nil {
+		return err
+	}
+	s.dailyCopyLocked()
+	err = writeFileAtomic(filepath.Join(s.dir, "shortcuts.json"), b)
 	if s.OnChange != nil {
 		s.OnChange() // ne doit pas reprendre le verrou tout de suite
 	}
@@ -750,11 +802,16 @@ func (s *Store) listLocked() []*Shortcut {
 	return list
 }
 
-func clone(sc *Shortcut) *Shortcut {
-	b, _ := json.Marshal(sc)
-	var c Shortcut
-	_ = json.Unmarshal(b, &c)
-	return &c
+func clone(sc *Shortcut) *Shortcut { return deepCopy(sc) }
+
+// ownConfigLocked : à appeler avant de modifier s.config sur place. Config()
+// donne des copies qui partagent listes et tables avec s.config : les modifier
+// pendant qu'une autre requête les lit arrêterait Declic net (« concurrent map
+// read and map write »). On travaille donc sur une copie, les anciennes restent
+// intactes.
+func (s *Store) ownConfigLocked() {
+	s.config = deepCopy(s.config)
+	s.configRev++
 }
 
 // List renvoie une copie triée des raccourcis.
@@ -809,6 +866,7 @@ func (s *Store) Put(sc *Shortcut) error {
 	s.shortcuts[sc.ID] = clone(sc)
 	// Un nouveau raccourci arrive dans les Favoris tant qu'il y a de la place.
 	if !existed && len(s.config.LauncherPages) > 0 && keyCount(s.config.LauncherPages[0].Items) < 12 {
+		s.ownConfigLocked()
 		s.config.LauncherPages[0].Items = append(slices.Clone(s.config.LauncherPages[0].Items), sc.ID)
 		_ = s.saveConfigLocked()
 	}
@@ -834,6 +892,7 @@ func (s *Store) Delete(id string) (*Shortcut, error) {
 		return nil, errors.New("raccourci introuvable")
 	}
 	delete(s.shortcuts, id)
+	s.ownConfigLocked()
 	var pages []string
 	for i := range s.config.LauncherPages {
 		if slices.Contains(s.config.LauncherPages[i].Items, id) {
@@ -866,9 +925,32 @@ func (s *Store) Config() Config {
 	return s.config
 }
 
+// ConfigRev : les réglages et leur numéro de révision, pour SetConfigAt.
+func (s *Store) ConfigRev() (Config, uint64) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return s.config, s.configRev
+}
+
 func (s *Store) SetConfig(c Config) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	return s.setConfigLocked(c)
+}
+
+// SetConfigAt enregistre des réglages préparés à partir de la révision rev.
+// false : ils ont changé entre-temps (téléphone, autre page), rien n'est écrit
+// et il faut repartir des réglages actuels.
+func (s *Store) SetConfigAt(rev uint64, c Config) (bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if rev != s.configRev {
+		return false, nil
+	}
+	return true, s.setConfigLocked(c)
+}
+
+func (s *Store) setConfigLocked(c Config) error {
 	if c.Token == "" {
 		c.Token = s.config.Token
 	}
@@ -876,6 +958,7 @@ func (s *Store) SetConfig(c Config) error {
 		c.PCID = s.config.PCID
 	}
 	s.config = c
+	s.configRev++
 	if c.Onboarded {
 		_ = os.WriteFile(filepath.Join(s.dir, "onboarded.ok"), []byte("ok"), 0o600)
 		_ = os.Remove(filepath.Join(s.dir, "onboarding.todo"))
@@ -887,8 +970,18 @@ func (s *Store) SetConfig(c Config) error {
 func (s *Store) UpdateConfig(f func(*Config)) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	s.ownConfigLocked()
 	f(&s.config)
 	return s.saveConfigLocked()
+}
+
+// SetOnboarded : assistant de démarrage terminé.
+func (s *Store) SetOnboarded() error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	c := s.config
+	c.Onboarded = true
+	return s.setConfigLocked(c)
 }
 
 func exampleShortcuts() []*Shortcut {

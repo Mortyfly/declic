@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"sync"
@@ -45,6 +46,7 @@ type mediaWatcher struct {
 	lastErr  string
 	lastWhy  string
 	starting bool
+	restart  bool // arrêté exprès (MediaRepair) : pas un échec
 	noArt    bool // la lecture de la pochette a fait tomber le processus : on s'en passe
 	artTry   bool
 	seq      int
@@ -67,10 +69,24 @@ func (p *winPlatform) MediaPlaying() (bool, error) {
 func (p *winPlatform) MediaNow() (MediaInfo, error) {
 	m, err := p.mediaNowSMTC()
 	if err != nil {
-		// Service de lecture de Windows muet ou en panne : le son suffit.
+		// Service de lecture de Windows muet ou en panne : Cider répond en
+		// direct, sinon le son suffit.
+		c, cider := MediaInfo{}, false
+		if m.Stuck {
+			if c, cider = ciderNow(); cider && c.Playing {
+				c.Stuck = true
+				return c, nil
+			}
+		}
 		if g, ok := p.mediaFromAudio(); ok {
 			markGuessShown(true)
-			return g, nil
+			if g.Stuck = m.Stuck; g.Playing || !cider {
+				return g, nil
+			}
+		}
+		if cider {
+			c.Stuck = true
+			return c, nil
 		}
 		return m, err
 	}
@@ -134,6 +150,10 @@ func (p *winPlatform) mediaNowSMTC() (MediaInfo, error) {
 func (p *winPlatform) MediaControl(op string) bool {
 	w := &mediaW
 	before, _ := p.MediaNow() // démarre le processus au besoin
+	if before.Stuck && before.App == "Cider" && ciderControl(op) {
+		mediaLog(op, "télécommande de Cider")
+		return true
+	}
 	if before.Guess {
 		// Lecteur non déclaré à Windows : la touche Espace (lecture/pause des
 		// lecteurs vidéo) part directement dans sa fenêtre, sans la montrer.
@@ -353,7 +373,8 @@ func (w *mediaWatcher) start() {
 		ch <- false
 		delete(w.acks, id)
 	}
-	idle := time.Since(w.asked) > time.Minute
+	idle := time.Since(w.asked) > time.Minute || w.restart
+	w.restart = false
 	switch {
 	case w.artTry && !w.noArt:
 		// Tombé en lisant la pochette : relancé sans elle, sans compter d'échec.
@@ -403,10 +424,16 @@ func MediaWatch(noArt bool) int {
 		art = nil
 	}
 	ticks := 0
+	// Un seul gestionnaire pour toute la vie du processus : en redemander un
+	// chaque seconde finissait par étouffer le service de Windows (des
+	// centaines de fils d'exécution ouverts, plus aucune réponse).
+	runtime.LockOSThread()
+	pCoInitializeEx.Call(0, 0)
+	mediaKeep.on = true
 	for {
 		m, err := mediaInfoWinRT(art, func() { emit(map[string]bool{"artTry": true}) })
 		if err != nil {
-			m = MediaInfo{Error: err.Error()}
+			m = MediaInfo{Error: err.Error(), Stuck: errors.Is(err, errAsyncTimeout)}
 		}
 		if !emit(m) {
 			return 0
@@ -443,42 +470,106 @@ const (
 	mediaWatchMaxMemory  = 80 << 20 // au démarrage : ~55 Mo
 )
 
+// mediaKeep (processus de lecture seulement) : le gestionnaire gardé d'un relevé
+// à l'autre, ou la demande restée sans réponse. Tant qu'elle attend, aucune
+// autre ne part : chaque demande bloque un fil de plus chez Windows.
+var mediaKeep struct {
+	on    bool
+	mgr   uintptr
+	op    uintptr
+	since time.Time
+}
+
+const mediaAskAgain = 2 * time.Minute
+
+func dropMediaManager() {
+	if mediaKeep.on && mediaKeep.mgr != 0 {
+		comRelease(mediaKeep.mgr)
+		mediaKeep.mgr = 0
+	}
+}
+
+func mediaManager() (uintptr, error) {
+	k := &mediaKeep
+	if k.mgr != 0 {
+		return k.mgr, nil
+	}
+	op := k.op
+	if op != 0 {
+		if err := asyncState(op); err != nil {
+			if errors.Is(err, errAsyncTimeout) && time.Since(k.since) < mediaAskAgain {
+				return 0, err
+			}
+			comRelease(op)
+			k.op, op = 0, 0
+		}
+	}
+	if op == 0 {
+		var err error
+		if op, err = requestMediaManager(); err != nil {
+			return 0, err
+		}
+		if err = awaitAsync(op); err != nil {
+			if k.on && errors.Is(err, errAsyncTimeout) {
+				k.op, k.since = op, time.Now()
+			} else {
+				comRelease(op)
+			}
+			return 0, err
+		}
+	}
+	k.op = 0
+	defer comRelease(op)
+	var mgr uintptr
+	if r, _, _ := syscall.SyscallN(vtbl(op, 8), op, uintptr(unsafe.Pointer(&mgr))); r != 0 || mgr == 0 { // GetResults
+		return 0, errors.New("GetResults")
+	}
+	if k.on {
+		k.mgr = mgr
+	}
+	return mgr, nil
+}
+
+func requestMediaManager() (uintptr, error) {
+	if pRoGetActivationFactory.Find() != nil {
+		return 0, errors.New("WinRT absent")
+	}
+	u := syscall.StringToUTF16("Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager")
+	var hs uintptr
+	if r, _, _ := syscall.SyscallN(pWindowsCreateString.Addr(), uintptr(unsafe.Pointer(&u[0])), uintptr(len(u)-1), uintptr(unsafe.Pointer(&hs))); r != 0 {
+		return 0, errors.New("HSTRING")
+	}
+	defer pWindowsDeleteString.Call(hs)
+	var statics uintptr
+	if r, _, _ := syscall.SyscallN(pRoGetActivationFactory.Addr(), hs, uintptr(unsafe.Pointer(&iidMediaManagerStatics)), uintptr(unsafe.Pointer(&statics))); r != 0 || statics == 0 {
+		return 0, fmt.Errorf("fabrique 0x%X", uint32(r))
+	}
+	defer comRelease(statics)
+	var op uintptr
+	if r, _, _ := syscall.SyscallN(vtbl(statics, 6), statics, uintptr(unsafe.Pointer(&op))); r != 0 || op == 0 { // RequestAsync
+		return 0, fmt.Errorf("RequestAsync 0x%X", uint32(r))
+	}
+	return op, nil
+}
+
 // withMediaSession ouvre le gestionnaire de Windows et choisit la session :
 // celle qui joue vraiment passe avant celle que Windows considère comme
 // « courante » (souvent un lecteur en pause pendant qu'une vidéo joue
 // ailleurs). f n'est pas appelée si rien n'est ouvert.
 func withMediaSession(f func(sess uintptr, status int32) error) error {
 	return onCOMThread(func() error {
-		if pRoGetActivationFactory.Find() != nil {
-			return errors.New("WinRT absent")
-		}
-		name := "Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager"
-		u := syscall.StringToUTF16(name)
-		var hs uintptr
-		if r, _, _ := syscall.SyscallN(pWindowsCreateString.Addr(), uintptr(unsafe.Pointer(&u[0])), uintptr(len(u)-1), uintptr(unsafe.Pointer(&hs))); r != 0 {
-			return errors.New("HSTRING")
-		}
-		defer pWindowsDeleteString.Call(hs)
-		var statics uintptr
-		if r, _, _ := syscall.SyscallN(pRoGetActivationFactory.Addr(), hs, uintptr(unsafe.Pointer(&iidMediaManagerStatics)), uintptr(unsafe.Pointer(&statics))); r != 0 || statics == 0 {
-			return fmt.Errorf("fabrique 0x%X", uint32(r))
-		}
-		defer comRelease(statics)
-		var op uintptr
-		if r, _, _ := syscall.SyscallN(vtbl(statics, 6), statics, uintptr(unsafe.Pointer(&op))); r != 0 || op == 0 { // RequestAsync
-			return fmt.Errorf("RequestAsync 0x%X", uint32(r))
-		}
-		defer comRelease(op)
-		if err := awaitAsync(op); err != nil {
+		mgr, err := mediaManager()
+		if err != nil {
 			return err
 		}
-		var mgr uintptr
-		if r, _, _ := syscall.SyscallN(vtbl(op, 8), op, uintptr(unsafe.Pointer(&mgr))); r != 0 || mgr == 0 { // GetResults
-			return errors.New("GetResults")
+		if !mediaKeep.on {
+			defer comRelease(mgr)
 		}
-		defer comRelease(mgr)
 		var cur uintptr
-		syscall.SyscallN(vtbl(mgr, 6), mgr, uintptr(unsafe.Pointer(&cur))) // GetCurrentSession
+		if r, _, _ := syscall.SyscallN(vtbl(mgr, 6), mgr, uintptr(unsafe.Pointer(&cur))); int32(r) < 0 { // GetCurrentSession
+			dropMediaManager() // service arrêté ou relancé : on en redemande un
+			return fmt.Errorf("GetCurrentSession 0x%X", uint32(r))
+		}
 		if cur != 0 {
 			defer comRelease(cur)
 		}

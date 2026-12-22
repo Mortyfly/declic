@@ -384,11 +384,11 @@ func (a *App) stageShare(r *http.Request) (*shareJob, error) {
 		if part.FileName() == "" {
 			continue
 		}
-		p := uniquePath(dir, dropName(part.FileName()))
-		f, err := os.OpenFile(p, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
+		f, err := createUnique(dir, dropName(part.FileName()), 0o600)
 		if err != nil {
 			return fail(err)
 		}
+		p := f.Name()
 		n, err := io.Copy(f, io.LimitReader(part, maxUpload+1))
 		cerr := f.Close()
 		if err == nil && n > maxUpload {

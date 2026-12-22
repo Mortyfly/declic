@@ -18,6 +18,10 @@ function autoDetail(tr) {
   if (tr.type === "interval") return (tr.level || 0) + " min";
   if (tr.type === "idle") return (tr.level || 0) + " min";
   if (tr.type === "battery_low" || tr.type === "battery_full") return (tr.level || 0) + " %";
+  if (tr.type === "gamepad") return padLabel(tr.match);
+  if (tr.type === "sun") return [t(tr.op === "rise" ? "lever du soleil" : "coucher du soleil"), tr.match, tr.level ? (tr.level > 0 ? "+" : "−") + Math.abs(tr.level) + " min" : ""].filter(Boolean).join(" · ");
+  if (tr.type === "corner") return t({ top_right: "en haut à droite", bottom_left: "en bas à gauche", bottom_right: "en bas à droite" }[tr.op] || "en haut à gauche");
+  if (tr.type === "notification" || tr.type === "web_page") return [tr.match, tr.text].filter(Boolean).join(" · ");
   if (tr.type === "webhook") return "";
   if (tr.folder) return pretty(tr.folder) + (tr.match ? " · " + tr.match : "");
   return tr.process || tr.match || "";
@@ -29,6 +33,14 @@ function autoLast(last) {
   if (last.ok) return h("span", { class: "auto-last ok" }, h("span", { class: "ico", "aria-hidden": "true" }, ""), h("span", {}, "Lancée"), " ", when);
   return h("span", { class: "auto-last err", title: last.error || "" }, h("span", { class: "ico", "aria-hidden": "true" }, ""), h("span", {}, "Échec"), " ", when,
     last.error ? h("span", { class: "auto-err", translate: "no" }, " — " + last.error) : null);
+}
+
+// Heure prévue passée sans le PC.
+function autoMissed(it) {
+  const when = new Date(it.missed).toLocaleString(undefined, { weekday: "long", hour: "2-digit", minute: "2-digit" });
+  return h("span", { class: "auto-last err" }, h("span", { class: "ico", "aria-hidden": "true" }, "\uE7BA"),
+    h("span", {}, "Manquée, PC éteint ou en veille :"), " ", h("span", { translate: "no" }, when), " ",
+    h("button", { class: "btn small", onclick: async () => { await runShortcut(it.shortcutId); loadAutomations(); } }, "Lancer maintenant"));
 }
 
 // Appareil : ce que Windows voit, pour vérifier le nom choisi sans deviner.
@@ -65,7 +77,7 @@ function autoRow(it) {
     h("div", { class: "auto-main" },
       h("div", { class: "auto-name" }, h("strong", { translate: "no" }, it.name)),
       h("div", { class: "auto-when" }, triggerLabel(it.trigger), detail ? h("span", { class: "auto-detail", translate: "no" }, detail) : null),
-      off ? h("span", { class: "auto-last" }, "En pause") : autoLast(it.last),
+      off ? h("span", { class: "auto-last" }, "En pause") : it.missed ? autoMissed(it) : autoLast(it.last),
       autoSeen(it)),
     h("div", { class: "auto-acts" },
       h("button", { class: "btn small ghost", title: "Lancer le raccourci maintenant, pour vérifier ce qu'il fait", onclick: async () => { await runShortcut(it.shortcutId); loadAutomations(); } }, "Tester"),
@@ -105,7 +117,7 @@ function autoRunsCard(runs) {
     runs.length ? h("table", { class: "runs" }, runs.map((r) => h("tr", {},
       h("td", { style: { whiteSpace: "nowrap", color: "var(--muted)" } }, ago(r.startedAt)),
       h("td", { style: { fontWeight: 600 }, translate: "no" }, r.name),
-      h("td", { class: r.ok ? "" : "err" }, r.ok ? (r.stopped ? "Arrêté par une condition" : `OK (${r.durationMs} ms)`) : h("span", { translate: "no" }, r.error || t("Échec"))))))
+      h("td", { class: r.ok ? "" : "err" }, r.ok ? (runOutcome(r) || `OK (${r.durationMs} ms)`) : h("span", { translate: "no" }, r.error || t("Échec"))))))
       : h("p", { class: "help" }, "Aucun lancement automatique depuis le démarrage de Declic."));
 }
 

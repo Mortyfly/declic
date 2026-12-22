@@ -103,9 +103,7 @@ func (p *pushStore) load() error {
 	if p.key != nil {
 		return nil
 	}
-	if b, err := os.ReadFile(p.path); err == nil {
-		_ = json.Unmarshal(b, &p.st)
-	}
+	_ = loadJSON(p.path, &p.st)
 	if der, err := base64.StdEncoding.DecodeString(p.st.Key); err == nil && len(der) > 0 {
 		if k, err := x509.ParseECPrivateKey(der); err == nil && k.Curve == elliptic.P256() {
 			p.key = k

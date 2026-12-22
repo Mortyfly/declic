@@ -38,7 +38,7 @@
   ],
   "widgets": [
     { "id": "lampe", "name": "Ruban", "kind": "toggle", "state": "on" },
-    { "id": "luminosite", "name": "Luminosité", "kind": "value", "state": "bri", "unit": "/ 255" },
+    { "id": "luminosite", "name": "Luminosité", "kind": "value", "state": "bri", "unit": "/ 255", "max": 255 },
     { "id": "ambiances", "name": "Ambiances", "kind": "buttons",
       "buttons": [ { "label": "Lecture", "action": "preset", "params": { "ps": "1" } },
                    { "label": "Film", "action": "preset", "params": { "ps": "2" } } ] }

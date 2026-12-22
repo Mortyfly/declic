@@ -57,6 +57,8 @@ type shareFile struct {
 	Images    map[string][]byte `json:"images,omitempty"` // images des touches (base64)
 	// Une page de l'Accueil : ses éléments « #2 » renvoient au 3e raccourci du fichier.
 	Page *LauncherPage `json:"page,omitempty"`
+	// Les connexions installées dont le contenu a besoin (fichiers .declicplugin).
+	Plugins []json.RawMessage `json:"plugins,omitempty"`
 }
 
 func exportable(sc *Shortcut) *Shortcut {
@@ -74,6 +76,7 @@ func (a *App) exportTo(list []*Shortcut, name string, page ...*LauncherPage) (st
 		f.Shortcuts = append(f.Shortcuts, exportable(sc))
 	}
 	f.Images = shortcutImages(list)
+	f.Plugins = pluginsToShare(list, f.Page)
 	b, _ := json.MarshalIndent(f, "", "  ")
 	dir := plat.KnownFolder("downloads")
 	if dir == "" {
@@ -132,6 +135,8 @@ var riskLabels = map[string]string{
 	"sort_downloads": "copier ou déplacer des fichiers",
 	"type_text":      "taper du texte",
 	"mouse":          "contrôler la souris",
+	"click_button":   "contrôler la souris",
+	"screen_record":  "filmer l'écran",
 	"ntfy":           "envoyer des messages sur Internet",
 	"webhook":        "contacter des sites web",
 	"wallpaper":      "changer le fond d'écran",
@@ -173,20 +178,16 @@ func parseShareOnly(data []byte) ([]*Shortcut, error) {
 		}
 		return nil, errors.New("ce fichier n'est pas un raccourci Declic")
 	}
-	if len(f.Shortcuts) == 0 {
+	if len(f.Shortcuts) == 0 && f.Page == nil { // une page peut n'avoir que des widgets
 		return nil, errors.New("le fichier ne contient aucun raccourci")
 	}
 	if len(f.Shortcuts) > 500 {
 		return nil, errors.New("trop de raccourcis dans le fichier")
 	}
-	saveSharedImages(f.Images)
-	for _, sc := range f.Shortcuts {
-		for _, act := range sc.Actions {
-			if _, ok := defFor(act.Type); !ok {
-				return nil, fmt.Errorf("« %s » utilise une action inconnue (%s) : une mise à jour de Declic est nécessaire", sc.Name, act.Type)
-			}
-		}
+	if err := checkShareActions(&f); err != nil {
+		return nil, err
 	}
+	saveSharedImages(f.Images)
 	return f.Shortcuts, nil
 }
 
@@ -247,12 +248,12 @@ func (a *App) hImportPreview(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 400, "fichier illisible")
 		return
 	}
-	list, err := parseShare([]byte(body.Data))
+	list, page, pl, err := readShare([]byte(body.Data))
 	if err != nil {
 		writeErr(w, 400, err.Error())
 		return
 	}
-	writeJSON(w, 200, previewImport(list))
+	writeJSON(w, 200, describeShare(list, page, pl))
 }
 
 func (a *App) hImport(w http.ResponseWriter, r *http.Request) {
@@ -264,9 +265,14 @@ func (a *App) hImport(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 400, "fichier illisible")
 		return
 	}
-	list, page, err := parseShareFull([]byte(body.Data))
+	list, page, pl, err := readShare([]byte(body.Data))
 	if err != nil {
 		writeErr(w, 400, err.Error())
+		return
+	}
+	// Les connexions d'abord : la page ne garde que les widgets connus.
+	if err := installShared(pl); err != nil {
+		writeErr(w, 500, err.Error())
 		return
 	}
 	added, err := a.importShortcuts(list, body.EnableTriggers)
@@ -274,10 +280,14 @@ func (a *App) hImport(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 500, err.Error())
 		return
 	}
-	if page != nil {
-		a.importPage(page, added)
+	if added == nil {
+		added = []*Shortcut{}
 	}
-	writeJSON(w, 200, added)
+	out := map[string]any{"added": added}
+	if page != nil {
+		out["page"] = a.importPage(page, added)
+	}
+	writeJSON(w, 200, out)
 }
 
 func (a *App) hImportPending(w http.ResponseWriter, r *http.Request) {
@@ -493,6 +503,7 @@ func (b *Bridge) hSetup(w http.ResponseWriter, r *http.Request) {
 		"links":   []any{},
 		"wol":     wolInfo(),
 		"power":   !cfg.NoPowerButtons,
+		"pad":     cfg.PhonePad,
 	})
 }
 
@@ -600,7 +611,7 @@ func (a *App) exportPage(id string) (string, error) {
 		}
 		return out
 	}
-	page := &LauncherPage{Name: pg.Name, Items: add(pg.Items), Cols: pg.Cols, PhoneCols: pg.PhoneCols, Sizes: pg.Sizes, WOpts: pg.WOpts, PhoneOwn: pg.PhoneOwn}
+	page := &LauncherPage{Name: pg.Name, Items: add(pg.Items), Cols: pg.Cols, PhoneCols: pg.PhoneCols, Sizes: pg.Sizes, WOpts: pg.WOpts, PhoneOwn: pg.PhoneOwn, Apps: pg.Apps, AppsMode: pg.AppsMode}
 	if pg.PhoneOwn {
 		page.PhoneItems = add(pg.PhoneItems)
 	}
@@ -610,8 +621,9 @@ func (a *App) exportPage(id string) (string, error) {
 	return a.exportTo(list, T("Page")+" "+pg.Name, page)
 }
 
-// importPage ajoute la page d'un fichier, reliée aux raccourcis importés.
-func (a *App) importPage(p *LauncherPage, added []*Shortcut) {
+// importPage ajoute la page d'un fichier, reliée aux raccourcis importés, et
+// donne son identifiant.
+func (a *App) importPage(p *LauncherPage, added []*Shortcut) string {
 	mapIDs := func(items []string) []string {
 		out := []string{}
 		for _, it := range items {
@@ -627,7 +639,7 @@ func (a *App) importPage(p *LauncherPage, added []*Shortcut) {
 		}
 		return out
 	}
-	np := LauncherPage{ID: newID(), Name: strings.TrimSpace(p.Name), Items: mapIDs(p.Items), Cols: p.Cols, PhoneCols: p.PhoneCols, Sizes: p.Sizes, WOpts: p.WOpts, PhoneOwn: p.PhoneOwn}
+	np := LauncherPage{ID: newID(), Name: strings.TrimSpace(p.Name), Items: mapIDs(p.Items), Cols: p.Cols, PhoneCols: p.PhoneCols, Sizes: p.Sizes, WOpts: p.WOpts, PhoneOwn: p.PhoneOwn, Apps: p.Apps, AppsMode: p.AppsMode}
 	if np.Name == "" {
 		np.Name = T("Page importée")
 	}
@@ -650,4 +662,5 @@ func (a *App) importPage(p *LauncherPage, added []*Shortcut) {
 		c.LauncherPages = cleanPages(append(c.LauncherPages, np), func(id string) bool { return known[id] })
 	})
 	logf("page importée : %s (%d éléments)", np.Name, len(np.Items))
+	return np.ID
 }

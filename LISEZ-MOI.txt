@@ -64,7 +64,9 @@ remplacer Declic.exe au même endroit, le relancer.
   Tab (ou →) montre toutes les actions, le clic droit affiche le vrai
   menu de Windows. « f mot » ne cherche que les fichiers, « cb mot » dans
   le presse-papier, « yt mot » sur YouTube. Autres disques (D:, disque
-  externe) : page Recherche › Disques entiers.
+  externe) : page Recherche › Disques entiers. « 45 usd » convertit au
+  taux du jour (Banque centrale européenne, lu sur frankfurter.dev),
+  « minuteur 12 pâtes » lance un minuteur.
 - RACCOURCIS : chaque raccourci enchaîne des étapes de haut en bas. Le
   résultat d'une étape passe à la suivante avec {{résultat}}.
 - GALERIE : des modèles prêts à l'emploi, à ajouter en un clic puis à
@@ -98,12 +100,35 @@ remplacer Declic.exe au même endroit, le relancer.
   appli ouverte, appareil Bluetooth ou USB branché, Wi-Fi, secteur ou
   batterie, verrouillage, lien copié, fichier arrivé dans un dossier,
   adresse web appelée…).
+  Une heure manquée (PC éteint ou en veille) est signalée dans la page
+  Automatisations, et rattrapée au retour si la case est cochée.
+  Aussi : notification reçue, lever ou coucher du soleil, combinaison de
+  manette, souris dans un coin de l'écran, page web qui change.
+- ENREGISTRER MES GESTES : sous les étapes d'un raccourci, faire la suite
+  d'actions une fois à la main ; les clics, les touches et les applis
+  deviennent des étapes. Une pastille rouge reste visible pendant
+  l'enregistrement, et les mots de passe ne sont jamais retenus.
+- ESSAYER À BLANC, ANNULER : « Essayer à blanc » montre ce que ferait un
+  raccourci sans rien toucher. « Annuler ce lancement » remet les
+  fichiers, le presse-papier, le son et les fenêtres comme avant.
+- SCÈNES DE BUREAU : l'étape « Scène de bureau » retient les applis, leur
+  place, le son et l'écran, puis les remet d'un appui.
+- BAC À INGRÉDIENTS : une languette au bord de l'écran où déposer
+  fichiers, textes et images, à traiter ensuite d'un seul raccourci.
+  À activer dans Réglages › Fonctionnalités : douze emplacements, et la
+  languette peut se cacher et sortir (ou ouvrir le bac) quand la souris
+  touche ce coin de l'écran.
 - ABRÉVIATIONS : « ;adr » tapé n'importe où devient l'adresse complète.
   Onglet Abréviations : les abréviations personnelles, et des idées en un
   clic.
 - TEXTE SÉLECTIONNÉ : sélectionner un texte, puis Ctrl+Alt+X :
   majuscules, nettoyer, traduire, chercher, envoyer au téléphone…
 - CORBEILLE : un raccourci supprimé se récupère pendant 30 jours.
+- COPIES DE SÉCURITÉ : une copie des raccourcis et des réglages est
+  gardée chaque jour où ils changent (les 14 dernières). Réglages ›
+  Sauvegarde et partage › Copies de sécurité pour y revenir.
+- ARRÊTER UN RACCOURCI : une touche encore en cours s'arrête d'un
+  second appui, sur le PC comme sur le téléphone.
 - CLIC, LA MASCOTTE : de temps en temps, Clic se balade sur les touches
   et les cartes, grimpe, fait des tractions, fait la sieste quand rien
   ne bouge et réagit aux raccourcis lancés. Il s'écarte de ce qui se
@@ -111,7 +136,11 @@ remplacer Declic.exe au même endroit, le relancer.
   balades, sa place à côté du nom de l'appli reste vide. Réglages ›
   Apparence › Clic, la mascotte : Jamais, Parfois, Souvent ou Toujours
   (il reste alors en permanence et passe d'un bloc à l'autre), ou
-  immobile. Sur le téléphone : Réglages › Clic, la mascotte (option
+  immobile. Il court sur la touche d'un raccourci qui dure, se couche
+  après 23 h, fête le 100ᵉ lancement, change de tenue selon la saison et
+  aime les caresses. Quand le widget Média joue de la musique (Spotify,
+  Deezer, Apple Music, YouTube Music, Cider…), il monte dessus et danse.
+  Sur le téléphone : Réglages › Clic, la mascotte (option
   « Ne dort jamais » pour qu'il bouge sans arrêt). Dans le mini-lanceur,
   il se perche au bout de la barre de recherche (réglage à part :
   Jamais, Discret ou Vivant).

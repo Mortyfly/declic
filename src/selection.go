@@ -32,13 +32,14 @@ func (c Config) SelectionHotkey() string {
 
 // clipSnapshot garde le presse-papier de l'utilisateur pour le lui rendre.
 type clipSnapshot struct {
-	text  string
-	files []string
-	img   []byte
+	text   string
+	files  []string
+	img    []byte
+	secret bool // venait d'un gestionnaire de mots de passe : à rendre tel quel
 }
 
 func takeClip() clipSnapshot {
-	var s clipSnapshot
+	s := clipSnapshot{secret: plat.ClipboardSensitive()}
 	s.text, _ = plat.ClipboardGet()
 	if s.text == "" {
 		if s.files, _ = plat.ClipboardFiles(); len(s.files) == 0 {
@@ -54,9 +55,69 @@ func (s clipSnapshot) restore() {
 		_ = plat.ClipboardSetFiles(s.files)
 	case s.img != nil:
 		_ = plat.ClipboardSetImagePNG(s.img)
+	case s.secret:
+		_ = plat.ClipboardSetSecret(s.text)
 	default:
 		_ = plat.ClipboardSet(s.text)
 	}
+}
+
+// pasting : le collage en cours. Des collages rapprochés gardent le même
+// presse-papier d'origine ; sinon le second prendrait le texte du premier pour
+// celui de l'utilisateur.
+var pasting struct {
+	mu   sync.Mutex
+	snap *clipSnapshot
+	text string
+	seq  uint32
+	gen  int
+}
+
+// ours : le presse-papier contient encore le texte collé par Declic.
+func pastingOurs(pl Platform) bool {
+	if pl.ClipboardSeq() == pasting.seq {
+		return true
+	}
+	t, err := pl.ClipboardGet()
+	return err == nil && t == pasting.text
+}
+
+// pasteOver colle un texte dans l'appli active. Avec restore, l'ancien contenu
+// du presse-papier revient peu après, sauf si autre chose a été copié entre-temps.
+func pasteOver(text string, restore bool) error {
+	pl := plat
+	pasting.mu.Lock()
+	defer pasting.mu.Unlock()
+	if pasting.snap == nil || !pastingOurs(pl) {
+		s := takeClip()
+		pasting.snap = &s
+	}
+	pasting.gen++
+	gen := pasting.gen
+	if err := pl.ClipboardSet(text); err != nil {
+		pasting.snap = nil
+		return err
+	}
+	pasting.text, pasting.seq = text, pl.ClipboardSeq()
+	time.Sleep(80 * time.Millisecond)
+	err := pl.SendKeys("ctrl+v")
+	if !restore {
+		pasting.snap = nil
+		return err
+	}
+	time.AfterFunc(600*time.Millisecond, func() { // l'appli a le temps de lire
+		pasting.mu.Lock()
+		defer pasting.mu.Unlock()
+		if pasting.gen != gen || pasting.snap == nil {
+			return // un autre collage a pris le relais
+		}
+		snap := *pasting.snap
+		pasting.snap = nil
+		if pastingOurs(pl) {
+			snap.restore()
+		}
+	})
+	return err
 }
 
 type selection struct {
@@ -232,13 +293,7 @@ func (a *App) runSelection(id, action string) (string, error) {
 			time.Sleep(150 * time.Millisecond) // le menu se ferme
 			plat.FocusWindow(sel.Window)
 			time.Sleep(120 * time.Millisecond)
-			snap := takeClip()
-			if plat.ClipboardSet(out) == nil {
-				time.Sleep(60 * time.Millisecond)
-				_ = plat.SendKeys("ctrl+v")
-				time.Sleep(500 * time.Millisecond)
-				snap.restore()
-			}
+			_ = pasteOver(out, true)
 		}()
 		return "", nil
 	}

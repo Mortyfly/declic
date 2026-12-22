@@ -325,6 +325,13 @@ func (l *Launcher) Search(raw string) []*LItem {
 		for _, it := range l.searchShortcuts(lq) {
 			add(it)
 		}
+		for _, it := range l.searchShortcutText(lq) {
+			add(it)
+		}
+		if it := timerItem(lq.q); it != nil {
+			out = append(out, it)
+		}
+		out = append(out, searchEmojis(lq.q)...)
 		for _, it := range searchApps(apps, lq) {
 			add(it)
 		}
@@ -336,7 +343,11 @@ func (l *Launcher) Search(raw string) []*LItem {
 		}
 	}
 	if lq.only == "" || lq.only == "calc" {
-		if it := calcItem(lq.q); it != nil {
+		it := calcItem(lq.q)
+		if it == nil {
+			it = answerItem(lq.q)
+		}
+		if it != nil {
 			add(it)
 		}
 	}
@@ -395,7 +406,9 @@ func (l *Launcher) Search(raw string) []*LItem {
 	} else if len(out) > 40 {
 		out = out[:40]
 	}
-	if lq.only == "" || lq.only == "web" {
+	if it := webKeywordItem(lq.q, l.app.store.Config().WebKeywords); it != nil && (lq.only == "" || lq.only == "web") {
+		out = append([]*LItem{it}, out...)
+	} else if _, emoji := emojiQuery(lq.q); (lq.only == "" || lq.only == "web") && !(emoji && len(out) > 0) {
 		web := webItems(lq.q)
 		// Rien de vraiment pertinent : la recherche web passe en premier.
 		if len(out) == 0 || out[0].score < 25 {
@@ -636,9 +649,14 @@ var launcherCmds = []launcherCmd{
 	{"shutdown", "Éteindre le PC", "shutdown arreter eteindre", "power", "", true},
 	{"restart", "Redémarrer le PC", "restart reboot redemarrer", "refresh", "", true},
 	{"logoff", "Se déconnecter", "logoff logout sign out deconnexion fermer session", "people", "", true},
+	{"undorun", "Annuler le dernier raccourci", "undo annuler defaire revenir arriere raccourci", "refresh", "", false},
+	{"savescene", "Enregistrer la scène de bureau", "scene bureau fenetres disposition layout workspace enregistrer", "home", "", false},
+	{"gestures", "Enregistrer mes gestes", "enregistrer gestes macro record clics touches automatiser", "record", "", false},
+	{"basket", "Mettre la copie dans le bac", "bac ingredients panier ajouter copie basket shelf", "paste", "", false},
 	{"emptytrash", "Vider la Corbeille", "corbeille recycle bin empty trash", "delete", "", true},
 	{"declic", "Ouvrir Declic", "declic editeur editor", "bolt", "", false},
 	{"clip", "Historique du presse-papier", "clipboard historique presse papier", "paste", "", false},
+	{"stopruns", "Arrêter les raccourcis en cours", "stop arreter annuler raccourci cancel shortcut", "delete", "", false},
 }
 
 var launcherSettings = []launcherCmd{
@@ -746,6 +764,13 @@ type unitDef struct {
 var units = map[string]unitDef{
 	"mm": {"len", 0.001}, "cm": {"len", 0.01}, "m": {"len", 1}, "km": {"len", 1000},
 	"in": {"len", 0.0254}, "pouce": {"len", 0.0254}, "pouces": {"len", 0.0254}, "ft": {"len", 0.3048}, "pied": {"len", 0.3048}, "pieds": {"len", 0.3048},
+	"µm": {"len", 1e-6}, "dm": {"len", 0.1}, "mètre": {"len", 1}, "mètres": {"len", 1}, "inch": {"len", 0.0254}, "inches": {"len", 0.0254}, "feet": {"len", 0.3048},
+	"m²": {"area", 1}, "m2": {"area", 1}, "km²": {"area", 1e6}, "km2": {"area", 1e6}, "cm²": {"area", 1e-4}, "cm2": {"area", 1e-4}, "ha": {"area", 1e4}, "hectare": {"area", 1e4}, "hectares": {"area", 1e4}, "are": {"area", 100}, "acre": {"area", 4046.8564224}, "acres": {"area", 4046.8564224}, "ft²": {"area", 0.09290304}, "ft2": {"area", 0.09290304},
+	"dl": {"vol", 0.1}, "m³": {"vol", 1000}, "m3": {"vol", 1000}, "cup": {"vol", 0.2365882365}, "cups": {"vol", 0.2365882365}, "floz": {"vol", 0.0295735295625}, "tasse": {"vol", 0.25}, "tasses": {"vol", 0.25},
+	"bar": {"pres", 1e5}, "psi": {"pres", 6894.757293168}, "hpa": {"pres", 100}, "atm": {"pres", 101325}, "pa": {"pres", 1},
+	"kj": {"energy", 1000}, "cal": {"energy", 4.184}, "kcal": {"energy", 4184}, "wh": {"energy", 3600}, "kwh": {"energy", 3.6e6},
+	"w": {"power", 1}, "kw": {"power", 1000}, "ch": {"power", 735.49875}, "cv": {"power", 735.49875}, "hp": {"power", 745.699872},
+	"kio": {"data", 1024}, "mio": {"data", 1 << 20}, "gio": {"data", 1 << 30}, "tio": {"data", 1 << 40}, "kib": {"data", 1024}, "mib": {"data", 1 << 20}, "gib": {"data", 1 << 30}, "tib": {"data", 1 << 40},
 	"yd": {"len", 0.9144}, "mi": {"len", 1609.344}, "mile": {"len", 1609.344}, "miles": {"len", 1609.344},
 	"mg": {"mass", 0.001}, "g": {"mass", 1}, "kg": {"mass", 1000}, "t": {"mass", 1e6}, "oz": {"mass", 28.349523125}, "lb": {"mass", 453.59237}, "lbs": {"mass", 453.59237},
 	"ml": {"vol", 0.001}, "cl": {"vol", 0.01}, "l": {"vol", 1}, "gal": {"vol", 3.785411784},
@@ -756,7 +781,7 @@ var units = map[string]unitDef{
 	"c": {"temp", 0}, "°c": {"temp", 0}, "f": {"temp", 0}, "°f": {"temp", 0}, "k": {"temp", 0},
 }
 
-var convertRe = regexp.MustCompile(`^(-?[\d.,]+)\s*([a-zA-Z°/]+)\s+(?:en|in|to|vers|->|→)\s+([a-zA-Z°/]+)$`)
+var convertRe = regexp.MustCompile(`^(-?[\d.,]+)\s*([\pL°/]+[²³23]?)\s+(?:en|in|to|vers|->|→)\s+([\pL°/]+[²³23]?)$`)
 
 func convertItem(q string) *LItem {
 	m := convertRe.FindStringSubmatch(strings.TrimSpace(q))
@@ -872,8 +897,14 @@ func (l *Launcher) Run(id, action string) (string, error) {
 			plat.OpenEditorWindow(l.app.editorURL() + "#shortcuts/" + sc.ID)
 			return "", nil
 		}
+		if it.extra != "" { // texte tapé après son nom
+			go l.app.engine.Run(sc, it.extra, "recherche (texte)")
+			return "", nil
+		}
 		go l.app.engine.Run(sc, "", "recherche")
 		return "", nil
+	case "timer":
+		return l.startTimer(it.target)
 	case "app":
 		if action == "open" || action == "admin" {
 			l.recents.note(RecentApp{Name: it.Title, Target: it.target, Exe: it.extra, Icon: firstOr(it.alts), Store: strings.HasPrefix(strings.ToLower(it.target), "shell:")})
@@ -909,7 +940,7 @@ func (l *Launcher) Run(id, action string) (string, error) {
 		return "", plat.Open(it.target, "")
 	case "cmd":
 		return l.runCmd(it.target)
-	case "clip", "abbrev":
+	case "clip", "abbrev", "emoji":
 		text := it.target
 		if it.Kind == "abbrev" {
 			text = l.app.expandAbbrev(text)
@@ -926,13 +957,7 @@ func (l *Launcher) Run(id, action string) (string, error) {
 // pasteText colle un texte dans l'appli revenue au premier plan.
 func pasteText(text string) {
 	time.Sleep(200 * time.Millisecond) // le lanceur se cache
-	snap := takeClip()
-	if plat.ClipboardSet(text) == nil {
-		time.Sleep(60 * time.Millisecond)
-		_ = plat.SendKeys("ctrl+v")
-		time.Sleep(500 * time.Millisecond)
-		snap.restore()
-	}
+	_ = pasteOver(text, true)
 }
 
 // isAppFile : ce fichier (raccourci, exe) lance une appli déjà dans les résultats.
@@ -1038,6 +1063,36 @@ func (l *Launcher) runCmd(id string) (string, error) {
 	case "clip":
 		plat.OpenEditorWindow(l.app.editorURL() + "#clipboard")
 		return "", nil
+	case "stopruns":
+		n := l.app.engine.StopRuns("", 0)
+		if n == 0 {
+			return T("Aucun raccourci en cours."), nil
+		}
+		return plural(n, T("raccourci arrêté"), T("raccourcis arrêtés")), nil
+	case "gestures":
+		return "", l.app.startGestures("")
+	case "basket":
+		if _, err := l.app.basketFromClipboard(); err != nil {
+			return "", err
+		}
+		plat.ShowPopup(l.app.editorURL() + "basket")
+		return "", nil
+	case "savescene":
+		sc, err := l.app.newSceneShortcut("")
+		if err != nil {
+			return "", err
+		}
+		msg := strings.Replace(T("« {} » est dans les raccourcis : le lancer remet ce bureau en place."), "{}", sc.Name, 1)
+		plat.Notify(T("Scène de bureau enregistrée"), msg)
+		return msg, nil
+	case "undorun":
+		name, n, err := l.app.engine.Undo(0)
+		if n == 0 && err != nil {
+			return "", err
+		}
+		msg := strings.NewReplacer("{1}", name, "{2}", strconv.Itoa(n)).Replace(T("« {1} » annulé : {2} changement(s)."))
+		plat.Notify(T("Raccourci annulé"), msg)
+		return msg, nil
 	case "emptytrash":
 		return "", plat.EmptyTrash()
 	}
@@ -1198,7 +1253,7 @@ func (l *Launcher) routes(api *http.ServeMux) {
 		writeJSON(w, 200, map[string]any{"files": l.files.Status(), "apps": n, "defaultRoots": defaultIndexRoots(), "drives": plat.Drives()})
 	})
 	api.HandleFunc("POST /api/launcher/pickfolder", func(w http.ResponseWriter, r *http.Request) {
-		paths, ok, err := plat.ChooseFile(T("Choisir un dossier à ajouter à la recherche"), "folder", "")
+		paths, ok, err := plat.ChooseFile(r.Context(), T("Choisir un dossier à ajouter à la recherche"), "folder", "")
 		if err != nil {
 			writeErr(w, 500, err.Error())
 			return
@@ -1216,7 +1271,7 @@ func (l *Launcher) routes(api *http.ServeMux) {
 		if body.Folder {
 			mode, prompt = "folder", T("Choisir un dossier")
 		}
-		paths, ok, err := plat.ChooseFile(prompt, mode, "")
+		paths, ok, err := plat.ChooseFile(r.Context(), prompt, mode, "")
 		if err != nil {
 			writeErr(w, 500, err.Error())
 			return

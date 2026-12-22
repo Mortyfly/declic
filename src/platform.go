@@ -6,6 +6,11 @@ import (
 	"time"
 )
 
+// commandGrace : une fois une commande finie ou arrêtée, temps laissé à ce
+// qu'elle a lancé pour refermer sa sortie. Sans limite, l'étape attendrait sans
+// fin un programme ouvert par le script.
+const commandGrace = 2 * time.Second
+
 // Platform isole tout ce qui dépend du système d'exploitation.
 // L'implémentation Windows se trouve dans platform_windows.go ;
 // platform_other.go fournit une version de test (Linux/macOS).
@@ -18,7 +23,7 @@ type Platform interface {
 	Media(key string, repeat int) error
 	System(command string) error
 	PowerPlan(plan string) error
-	Ask(prompt, def string) (string, bool, error)
+	Ask(ctx context.Context, prompt, def string) (string, bool, error)
 	// Command prépare une commande shell ("powershell" ou "cmd").
 	Command(ctx context.Context, shell, script string, visible bool) *exec.Cmd
 	KillProcess(name string) error
@@ -29,7 +34,7 @@ type Platform interface {
 	SetAutostart(enabled bool) error
 	OpenEditorWindow(url string)
 	OpenFolder(path string)
-	RevealFile(path string)  // ouvre le dossier, le fichier sélectionné
+	RevealFile(path string) // ouvre le dossier, le fichier sélectionné
 	RemoveAppShortcut()     // retire l'entrée « Declic » du menu Démarrer
 	// HotkeysChanged demande la réinscription des raccourcis clavier.
 	HotkeysChanged()
@@ -39,12 +44,13 @@ type Platform interface {
 	// Ajouts 0.2
 	ProcessNames() (map[string]bool, error) // noms en minuscules, avec .exe
 	ClipboardSeq() uint32
-	ClipboardSensitive() bool           // contenu marqué « ne pas garder » (gestionnaires de mots de passe)
-	ClipboardImagePNG() ([]byte, error) // nil si le presse-papier ne contient pas d'image
-	LaunchScreenClip() error            // outil de sélection de zone de Windows
-	CaptureScreenPNG() ([]byte, error)  // tout l'écran (tous les moniteurs)
+	ClipboardSetSecret(text string) error // texte marqué « ne pas garder »
+	ClipboardSensitive() bool             // contenu marqué « ne pas garder » (gestionnaires de mots de passe)
+	ClipboardImagePNG() ([]byte, error)   // nil si le presse-papier ne contient pas d'image
+	LaunchScreenClip() error              // outil de sélection de zone de Windows
+	CaptureScreenPNG() ([]byte, error)    // tout l'écran (tous les moniteurs)
 	OCR(pngPath string) (string, error)
-	Choose(prompt string, items []string) (string, bool, error)
+	Choose(ctx context.Context, prompt string, items []string) (string, bool, error)
 	KnownFolder(key string) string // documents, pictures, downloads, desktop
 
 	// Ajouts 0.3
@@ -93,9 +99,9 @@ type Platform interface {
 	// Ajouts 0.4
 	OpenAdmin(target, args string) error
 	Trash(paths []string) error
-	ChooseFile(prompt, mode, filter string) ([]string, bool, error)
-	Alert(title, text string) error
-	Speak(text string) error
+	ChooseFile(ctx context.Context, prompt, mode, filter string) ([]string, bool, error)
+	Alert(ctx context.Context, title, text string) error
+	Speak(ctx context.Context, text string) error
 	SetVolume(mode string, level int) error
 	SetTheme(mode string) error
 	SetWallpaper(path string) error
@@ -131,6 +137,7 @@ type Platform interface {
 	SetAudioMuted(capture, mute bool) error
 	MediaPlaying() (bool, error)
 	MediaNow() (MediaInfo, error) // ce qui joue : titre, artiste, appli
+	MediaRepair() error           // relance le service de lecture de Windows
 	MediaControl(op string) bool  // playpause, next, prev, stop sur la session affichée
 	Perf() PerfInfo               // processeur, carte graphique, mémoire…
 	ThemeLight() (bool, error)
@@ -159,6 +166,37 @@ type Platform interface {
 	Mouse(op string, x, y, n int) (string, error)
 	TypeText(text string, delayMs int) error          // frappe touche par touche
 	PixelColor(x, y int, cursor bool) (string, error) // « #RRGGBB »
+
+	// Ajouts 0.36 : étapes de l'écran (actions_screen.go)
+	OCRWords(path string) ([]OCRWord, error)
+	ClickNamed(process, name string) (string, error) // renvoie le nom complet du bouton
+	LockThread() func()                              // un seul fil pour la capture et l'encodeur
+	ScreenGrabber(x, y, w, h int) (ScreenGrabber, error)
+	VideoWriter(path string, w, h, fps int) (VideoWriter, error)
+	WindowStates() []WindowState // place et état des fenêtres ouvertes
+	SetWindowState(h uintptr, s WindowState) error
+	Wallpaper() string // fond d'écran actuel
+	Notifications() ([]ToastInfo, error)
+	PadButtons() []string                             // touches de manette enfoncées
+	BasketTab(on bool, look BasketLook, d BasketDrop) // languette du bac au bord de l'écran
+	BasketCount(n int)
+	Pointer(ev PointerEvent) error // pavé tactile du téléphone
+	FullscreenApp() FullscreenInfo // appli en plein écran au premier plan
+	MouseCorner() string           // coin de l'écran où est la souris
+	WatchGestures(emit func(Gesture), finish func()) (stop func(), err error)
+}
+
+// WindowState : une fenêtre, sa place (coordonnées de Windows) et ce qui la lance.
+type WindowState struct {
+	Handle  uintptr `json:"-"`
+	Process string  `json:"process"`
+	Target  string  `json:"target"` // programme, ou shell:AppsFolder\… (Store)
+	Title   string  `json:"title,omitempty"`
+	X       int     `json:"x"`
+	Y       int     `json:"y"`
+	W       int     `json:"w"`
+	H       int     `json:"h"`
+	Show    string  `json:"show"` // normal, max, min
 }
 
 // mouseHere : « à la position actuelle de la souris ».
@@ -228,6 +266,10 @@ type MediaInfo struct {
 	// Guess : lecteur non déclaré à Windows, reconnu au son qui sort de
 	// l'appli (titre = celui de sa fenêtre ; les touches peuvent ne pas agir).
 	Guess bool `json:"guess,omitempty"`
+	// Music : de la musique (et pas une vidéo), voir isMusic.
+	Music bool `json:"music,omitempty"`
+	// Stuck : le service de lecture de Windows ne répond plus (à relancer).
+	Stuck bool `json:"stuck,omitempty"`
 }
 
 // AudioSession : une appli du mélangeur de volume.

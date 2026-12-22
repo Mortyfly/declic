@@ -78,7 +78,8 @@ jamais réaffiché). Chaque réglage s'utilise ensuite comme `{{host}}`,
 
 - `base` : seule adresse contactée (http ou https). Une requête ne peut pas
   sortir de cette adresse.
-- `every` : relecture des états, en secondes. `check` : chemin lu pour
+- `every` : relecture des états, en secondes (1 au minimum ; à 1 ou 2, les
+  widgets de la connexion s'actualisent au même rythme). `check` : chemin lu pour
   savoir si l'appli répond quand la connexion n'a pas d'état.
 - `insecure: true` : accepte un certificat auto-signé (appareil du réseau
   local).
@@ -133,6 +134,10 @@ Declic dessine les widgets (aucun code d'affichage) :
 "widgets": [
   { "id": "lampe", "name": "Salon", "kind": "toggle", "state": "on" },
   { "id": "temp", "name": "Température", "kind": "value", "state": "temp", "unit": "°C" },
+  { "id": "pc", "name": "Performances", "kind": "stats", "values": [
+    { "label": "GPU", "state": "gpu", "unit": "%", "max": 100, "alertAbove": 95 },
+    { "label": "FPS", "state": "fps", "alertBelow": 30 },
+    { "label": "VRAM", "state": "vram", "unit": "Go", "level": "vram_pct", "max": 100, "alertAbove": 95 } ] },
   { "id": "scenes", "name": "Ambiances", "kind": "buttons",
     "buttons": [ { "label": "Film", "action": "scene", "params": { "scene": "film" } } ] }
 ]
@@ -140,6 +145,13 @@ Declic dessine les widgets (aucun code d'affichage) :
 
 - `toggle` : un état `bool` et ses `setOn` / `setOff`.
 - `value` : la valeur d'un état.
+- `stats` : plusieurs mesures dans un seul widget (24 au plus). Seul sur sa page,
+  il remplit l'écran du téléphone ou de la tablette. À préférer à un widget par
+  mesure.
+- Pour `value` et chaque mesure de `stats`, au choix : `max` ajoute une jauge
+  (remplie à `max`) ; `alertAbove` / `alertBelow` passent la mesure en couleur
+  d'alerte. Si l'état affiché est un texte (« 9,2 / 10,6 »), `level` désigne
+  l'état chiffré à utiliser pour la jauge et l'alerte.
 - `buttons` : chaque bouton appelle une action avec ses paramètres.
 
 Les widgets s'ajoutent dans Accueil › Modifier la page › Ajouter un widget,
@@ -173,6 +185,31 @@ s'affiche dans le mini-lanceur, prête à copier ou à coller :
 
 La connexion « Assistant IA » (`ia`) fournie avec Declic en est un exemple
 complet : OpenAI, Mistral ou Ollama (à installer soi-même), avec l'adresse et la clé en réglages.
+
+## Partager une page entière (`.declic`)
+
+« Exporter la page » (Accueil › Modifier la page) crée **un seul fichier** avec
+la page, ses raccourcis, leurs automatisations, les applis liées et les
+connexions installées qu'elle utilise (sans réglages ni jetons). À l'import,
+Declic ajoute d'abord les connexions, puis la page ; une connexion déjà
+installée n'est mise à jour que si la version du fichier (`version`) est plus
+récente et l'adresse (`base`) identique. À la main, c'est le champ `plugins` : la liste
+des manifestes complets, à côté de `shortcuts` et `page`.
+
+## L'appli n'a pas d'API HTTP
+
+Une connexion ne lance aucun programme. Pour lire un journal, un capteur ou un
+jeu, un petit script peut servir les valeurs en JSON sur `127.0.0.1` :
+
+1. Écrire un script PowerShell qui répond à `GET /stats`, en écoutant
+   **seulement** sur `127.0.0.1`, et qui s'arrête quand l'appli est fermée.
+2. Créer un raccourci avec l'étape « Exécuter une commande » (« Attendre la
+   fin » décoché) et le déclencheur « à l'ouverture d'une appli ». Le script
+   tient dans l'étape : aucun fichier à garder à côté.
+3. Déclarer la connexion avec `"base": "http://127.0.0.1:8797"`. Plusieurs états
+   lus au même chemin ne coûtent qu'une requête.
+4. Exporter la page : tout part dans un seul fichier. À l'import, Declic
+   prévient que le raccourci peut exécuter des commandes.
 
 ## Bonnes pratiques
 

@@ -160,9 +160,7 @@ const sortMinAge = 20 * time.Second
 
 func NewSorter(app *App) *Sorter {
 	s := &Sorter{app: app, path: filepath.Join(app.store.dir, "rangement.json"), running: map[string]bool{}, daily: map[string]string{}}
-	if b, err := os.ReadFile(s.path); err == nil {
-		_ = json.Unmarshal(b, &s.journal)
-	}
+	_ = loadJSON(s.path, &s.journal)
 	for i := range s.journal {
 		if s.journal[i].Folder == "" {
 			s.journal[i].Folder = "downloads" // journal d'avant les dossiers multiples

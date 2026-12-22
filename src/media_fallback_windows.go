@@ -58,7 +58,7 @@ func guessKey(vk uintptr) bool {
 	}
 	scan, _, _ := pMapVirtualKeyW.Call(vk, 0)
 	r, _, _ := pPostMessageW.Call(h, 0x0100, vk, 1|scan<<16) // WM_KEYDOWN
-	pPostMessageW.Call(h, 0x0101, vk, 1|scan<<16|0xC0000000)   // WM_KEYUP
+	pPostMessageW.Call(h, 0x0101, vk, 1|scan<<16|0xC0000000) // WM_KEYUP
 	return r != 0
 }
 
@@ -150,8 +150,18 @@ func (p *winPlatform) mediaFromAudio() (MediaInfo, bool) {
 			delete(mediaGuess.heard, n)
 		}
 	}
-	// Celle qui joue en ce moment d'abord.
-	sort.SliceStable(active, func(i, j int) bool { return mediaGuess.heard[active[i]].After(mediaGuess.heard[active[j]]) })
+	// Celle qui joue en ce moment d'abord ; à égalité, un lecteur de musique
+	// passe avant un navigateur (dont un onglet peut garder le son ouvert).
+	sort.SliceStable(active, func(i, j int) bool {
+		a, b := active[i], active[j]
+		if la, lb := mediaGuess.live[a], mediaGuess.live[b]; la != lb {
+			return la
+		}
+		if ma, mb := isMusicApp(a), isMusicApp(b); ma != mb {
+			return ma
+		}
+		return mediaGuess.heard[a].After(mediaGuess.heard[b])
+	})
 	if len(active) == 0 {
 		return MediaInfo{}, false
 	}
@@ -183,41 +193,96 @@ func (p *winPlatform) mediaFromAudio() (MediaInfo, bool) {
 	return MediaInfo{}, false
 }
 
+const ciderAPI = "http://127.0.0.1:10767/api/v1/playback/"
+
+var ciderHTTP = http.Client{Timeout: 400 * time.Millisecond}
+
 var ciderCache struct {
 	sync.Mutex
-	at       time.Time
-	pos, dur int64
-	ok       bool
+	at    time.Time
+	info  MediaInfo
+	ok    bool
+	asked bool // ouvert : « joue-t-il ? » demandé aussi
+}
+
+// ciderRead relit la télécommande locale de Cider, toutes les deux secondes au plus.
+func ciderRead(state bool) (MediaInfo, time.Duration, bool) {
+	c := &ciderCache
+	c.Lock()
+	defer c.Unlock()
+	if time.Since(c.at) > 2*time.Second || (state && !c.asked) {
+		c.at, c.ok, c.asked = time.Now(), false, state
+		var v struct {
+			Info struct {
+				Name   string  `json:"name"`
+				Artist string  `json:"artistName"`
+				Album  string  `json:"albumName"`
+				Cur    float64 `json:"currentPlaybackTime"`
+				Dur    int64   `json:"durationInMillis"`
+			} `json:"info"`
+		}
+		if ciderGet("now-playing", &v) && (v.Info.Dur > 0 || v.Info.Name != "") {
+			c.ok = true
+			c.info = MediaInfo{Title: v.Info.Name, Artist: v.Info.Artist, Album: v.Info.Album, App: "Cider", Status: 5,
+				PositionMs: int64(v.Info.Cur * 1000), DurationMs: v.Info.Dur}
+			if state {
+				var p struct {
+					On bool `json:"is_playing"`
+				}
+				if c.info.Playing = ciderGet("is-playing", &p) && p.On; c.info.Playing {
+					c.info.Status = 4
+				}
+			}
+		}
+	}
+	return c.info, time.Since(c.at), c.ok
+}
+
+func ciderGet(path string, v any) bool {
+	r, err := ciderHTTP.Get(ciderAPI + path)
+	if err != nil {
+		return false
+	}
+	defer r.Body.Close()
+	return r.StatusCode == 200 && json.NewDecoder(http.MaxBytesReader(nil, r.Body, 1<<20)).Decode(v) == nil
+}
+
+// ciderNow : le morceau lu directement dans Cider, quand Windows ne répond plus.
+func ciderNow() (MediaInfo, bool) {
+	m, age, ok := ciderRead(true)
+	if ok && m.Playing && m.DurationMs > 0 {
+		m.PositionMs = min(m.DurationMs, m.PositionMs+age.Milliseconds())
+	}
+	return m, ok
+}
+
+// ciderControl : la commande directement à Cider.
+func ciderControl(op string) bool {
+	path := map[string]string{"playpause": "playpause", "play": "play", "pause": "pause", "stop": "stop", "next": "next", "prev": "previous"}[op]
+	if path == "" {
+		return false
+	}
+	r, err := ciderHTTP.Post(ciderAPI+path, "application/json", nil)
+	if err != nil {
+		return false
+	}
+	r.Body.Close()
+	ciderCache.Lock()
+	ciderCache.at = time.Time{}
+	ciderCache.Unlock()
+	return r.StatusCode == 200
 }
 
 // ciderTimeline : position et durée lues sur la télécommande locale de Cider
 // (sans jeton : si Cider en exige un, on fait sans barre, comme avant).
 func ciderTimeline(playing bool) (pos, dur int64, ok bool) {
-	c := &ciderCache
-	c.Lock()
-	defer c.Unlock()
-	if time.Since(c.at) > 2*time.Second {
-		c.at, c.ok = time.Now(), false
-		cl := http.Client{Timeout: 400 * time.Millisecond}
-		if r, err := cl.Get("http://127.0.0.1:10767/api/v1/playback/now-playing"); err == nil {
-			var v struct {
-				Info struct {
-					Cur float64 `json:"currentPlaybackTime"`
-					Dur int64   `json:"durationInMillis"`
-				} `json:"info"`
-			}
-			if r.StatusCode == 200 && json.NewDecoder(http.MaxBytesReader(nil, r.Body, 1<<20)).Decode(&v) == nil && v.Info.Dur > 0 {
-				c.pos, c.dur, c.ok = int64(v.Info.Cur*1000), v.Info.Dur, true
-			}
-			r.Body.Close()
-		}
-	}
-	if !c.ok {
+	m, age, ok := ciderRead(false)
+	if !ok || m.DurationMs == 0 {
 		return 0, 0, false
 	}
-	pos = c.pos
+	pos = m.PositionMs
 	if playing {
-		pos += time.Since(c.at).Milliseconds()
+		pos += age.Milliseconds()
 	}
-	return min(pos, c.dur), c.dur, true
+	return min(pos, m.DurationMs), m.DurationMs, true
 }

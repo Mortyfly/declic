@@ -896,3 +896,16 @@ i.colon { font-style: normal; position: relative; top: -.1em; }
 .hw-gauge { container-type: inline-size; }
 .hw-gauge .lbl-s { display: none; }
 @container (max-width: 92px) { .hw-gauge .lbl:not(.lbl-s) { display: none; } .hw-gauge .lbl-s { display: block; } }
+
+/* Mesures d'une connexion : jauge fine, et widget « stats » (plusieurs mesures). */
+.w-stat-bar { display: block; height: 3px; border-radius: 2px; overflow: hidden; background: color-mix(in srgb, currentColor 14%, transparent); }
+.w-stat-bar[hidden], .w-stats[hidden] { display: none; }
+.w-stat-bar i { display: block; height: 100%; width: 0; border-radius: 2px; background: var(--lcd-ink); transition: width .4s; }
+.w-stat-bar.hot i { background: var(--lcd-hot); }
+.w-screen-val.hot, .w-stat.hot b { color: var(--lcd-hot); }
+.w-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px 14px; min-height: 0; overflow-y: auto; align-content: start; }
+.w-stat { display: grid; gap: 4px; align-content: start; min-width: 0; }
+.w-stat .lbl { font: 600 10.5px var(--font-label); text-transform: uppercase; letter-spacing: .12em; color: var(--lcd-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.w-stat b { font: 700 21px/1.05 var(--font-lcd); font-variant-numeric: tabular-nums; color: var(--lcd-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.w-stat.long b { font-size: 14px; line-height: 1.57; }
+.w-stat b small { font: 600 11px var(--font-label); margin-left: 3px; color: var(--lcd-dim); }

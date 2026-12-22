@@ -207,6 +207,13 @@ function renderBridge() {
   inner.append(conn);
   if ((cfg.devices || []).length) inner.append(devicesCard(cfg));
 
+  // Pavé tactile : sa propre carte, juste sous les échanges.
+  inner.append(h("div", { class: "card panel", id: "phone-pad" },
+    h("h2", {}, "Pavé tactile"),
+    toggle("Autoriser la souris et le clavier du PC depuis le téléphone", !!cfg.phonePad, async (v) => { await saveConfig({ phonePad: v }); renderBridge(); }),
+    h("p", { class: "help" }, cfg.phonePad ? "Sur le téléphone : Accueil › Pavé tactile, ou le bouton souris en haut de la page Raccourcis." : "Une fois autorisé, il s'ouvre sur le téléphone depuis Accueil › Pavé tactile."),
+    h("p", { class: "help" }, "À n'autoriser que si tous les téléphones reliés sont de confiance : avec le pavé, on fait tout ce qu'on peut faire devant le PC.")));
+
   // Alimentation à distance
   const w = S.data.wol || {};
   inner.append(h("div", { class: "card panel" },
@@ -789,9 +796,12 @@ function startRoam() {
     bars: () => (home() ? all("#view-launcher .home-bar") : []),
     courier: () => $("#navDrop"),
     toast: () => $("#toast"),
-    music: () => (home() ? document.querySelector("#view-launcher .hw-media.playing") : null),
+    music: () => (home() ? document.querySelector("#view-launcher .hw-media.music") : null),
     live: () => (home() ? document.querySelector('#view-launcher [data-mascot="live"].on') : null),
     cell: (el) => el.closest(".launch-cell") || el,
+    status: () => api("GET", "/api/clic"),
+    celebrated: (n) => api("POST", "/api/clic/seen", { n }).catch(() => {}),
+    text: (n) => t("{} lancements !").replace("{}", n.toLocaleString(document.documentElement.lang || "fr")),
   });
   if (brandMascot) MascotRoam.watch(brandMascot);
 }

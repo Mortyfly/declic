@@ -579,15 +579,15 @@ func (a *App) themeRoutes(mux, api *http.ServeMux) {
 			writeErr(w, 400, err.Error())
 			return
 		}
-		c := a.store.Config()
-		if c.Theme == id || c.LauncherTheme == id {
-			if c.Theme == id {
-				c.Theme = ""
-			}
-			if c.LauncherTheme == id {
-				c.LauncherTheme = ""
-			}
-			_ = a.store.SetConfig(c)
+		if c := a.store.Config(); c.Theme == id || c.LauncherTheme == id {
+			_ = a.store.UpdateConfig(func(c *Config) {
+				if c.Theme == id {
+					c.Theme = ""
+				}
+				if c.LauncherTheme == id {
+					c.LauncherTheme = ""
+				}
+			})
 		}
 		a.themeChanged(id)
 		writeJSON(w, 200, map[string]bool{"ok": true})

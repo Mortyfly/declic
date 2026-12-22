@@ -142,12 +142,34 @@ function pluginWidgetList() {
   return out;
 }
 
+// Jauge fine sous une mesure (rien si la connexion n'en demande pas).
+function statBar() { return h("span", { class: "w-stat-bar", hidden: true }, h("i", {})); }
+function setStatBar(bar, pct, hot) {
+  bar.hidden = !(pct >= 0);
+  bar.classList.toggle("hot", !!hot);
+  bar.firstChild.style.width = Math.max(0, pct || 0) + "%";
+}
+function drawStats(box, values) {
+  while (box.children.length > values.length) box.lastChild.remove();
+  while (box.children.length < values.length) box.append(h("div", { class: "w-stat" }, h("span", { class: "lbl", translate: "no" }), h("b", { translate: "no" }), statBar()));
+  values.forEach((v, i) => {
+    const [lbl, b, bar] = box.children[i].children;
+    lbl.textContent = lbl.title = v.label;
+    b.replaceChildren(v.value || "—", v.unit && v.value && v.value !== "—" ? h("small", {}, v.unit) : "");
+    box.children[i].classList.toggle("hot", !!v.hot);
+    box.children[i].classList.toggle("long", (v.value || "").length > 7);
+    setStatBar(bar, v.pct, v.hot);
+  });
+}
+
 function makePluginWidget(full, icon) {
   // Comme une petite console de la connexion : son titre, une ligne d'écran
   // pour une valeur, et des touches à voyant (allumé = actif, rouge = alerte).
   const title = h("span", { translate: "no" }, "…");
   const val = h("b", { class: "w-screen-val", translate: "no" }, "");
+  const bar = statBar();
   const screen = h("div", { class: "w-screen", hidden: true }, val);
+  const stats = h("div", { class: "w-stats", hidden: true });
   const body = h("div", { class: "w-keys" });
   // Fondu en bas tant qu'il reste des sons plus bas dans la liste.
   const fade = () => body.classList.toggle("more", body.classList.contains("w-pads") && body.scrollTop + body.clientHeight < body.scrollHeight - 4);
@@ -157,20 +179,24 @@ function makePluginWidget(full, icon) {
   const filter = h("input", { type: "search", class: "w-filter", placeholder: t("Filtrer…"), hidden: true, "aria-label": t("Filtrer"),
     oninput: () => { const q = filter.value.trim().toLowerCase(); [...body.children].forEach((b) => { b.hidden = !!q && !(b.title || "").toLowerCase().includes(q); }); fade(); } });
   const pinned = h("div", { class: "w-keys w-pinned", hidden: true });
-  const card = h("div", { class: "card hw hw-plugin" }, h("div", { class: "w-title" }, h("span", { class: "ico", "aria-hidden": "true" }, icon || ""), title), screen, filter, body, pinned, note);
-  let sig = null, kind = "";
+  const card = h("div", { class: "card hw hw-plugin" }, h("div", { class: "w-title" }, h("span", { class: "ico", "aria-hidden": "true" }, icon || ""), title), screen, bar, stats, filter, body, pinned, note);
+  let sig = null, kind = "", next = 0;
   const run = async (b) => {
     try { await api("POST", "/api/pwidget", b); setTimeout(tick, 300); } catch (e) { toast(e.message, true); }
   };
   const tick = async () => {
     try {
       const d = await api("GET", "/api/pwidget?id=" + encodeURIComponent(full));
+      clearTimeout(next); // connexion relue très souvent : suivre son rythme
+      if (d.every && d.every < 2.5) next = setTimeout(() => { if (card.isConnected && !document.hidden) tick(); }, d.every * 1000);
       title.textContent = d.name;
       note.textContent = d.off ? t("Connexion désactivée : page Connexions.") : "";
       const s = d.kind + "|" + (d.buttons || []).join("|");
       if (s !== sig) {
         sig = s; kind = d.kind;
-        screen.hidden = d.kind === "buttons";
+        screen.hidden = d.kind === "buttons" || d.kind === "stats";
+        stats.hidden = d.kind !== "stats";
+        card.classList.toggle("hw-stats", d.kind === "stats");
         if (d.kind === "buttons") {
           const list = d.buttons || [];
           const many = list.length > 6;
@@ -189,7 +215,8 @@ function makePluginWidget(full, icon) {
       }
       if (kind === "buttons") [...body.children, ...pinned.children].forEach((b) => { const i = +b.dataset.i; b.classList.toggle("on", !!(d.active || [])[i]); b.classList.toggle("alert", !!(d.alert || [])[i]); });
       if (kind === "toggle") { val.textContent = d.on ? t("Allumé") : t("Éteint"); card.classList.toggle("on", !!d.on); body.firstChild && body.firstChild.classList.toggle("on", !!d.on); }
-      else if (kind === "value") val.textContent = (d.value || "—") + (d.unit ? " " + d.unit : "");
+      else if (kind === "value") { val.textContent = (d.value || "—") + (d.unit ? " " + d.unit : ""); val.classList.toggle("hot", !!d.hot); setStatBar(bar, d.pct, d.hot); }
+      else if (kind === "stats") drawStats(stats, d.values || []);
     } catch (_) {}
   };
   return { card, tick };

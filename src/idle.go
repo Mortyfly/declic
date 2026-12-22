@@ -63,7 +63,7 @@ func startIdleTrim() {
 			expireSounds(10 * time.Minute)
 			last := lastActivity.Load()
 			due, first := idleTrimDue(time.Now(), last, trimmedFor, trimmedAt)
-			if !due {
+			if !due || soundsPlaying() { // jamais pendant un son : il grésillerait
 				continue
 			}
 			trimmedFor, trimmedAt = last, time.Now()

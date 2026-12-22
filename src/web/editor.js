@@ -27,10 +27,10 @@ const VAR_EN = { "résultat": "result", "entrée": "input", "presse-papier": "cl
 const varName = (n) => (window.I18N && I18N.lang !== "fr" && VAR_EN[n]) || n;
 const BUILTIN_VARS = [["Résultat", "résultat"], ["Entrée du raccourci", "entrée"], ["Presse-papier", "presse-papier"], ["Date", "date"], ["Date (aaaa-mm-jj)", "date-iso"], ["Heure", "heure"], ["Jour", "jour"], ["Appli active", "appli-active"], ["Titre de la fenêtre", "titre-fenêtre"], ["Wi-Fi", "wifi"], ["Batterie", "batterie"], ["Musique en cours", "musique"], ["Utilisateur", "utilisateur"]].map(([l, n]) => [l, varName(n)]);
 const LOOP_VARS = [["Élément", "élément"], ["Indice", "indice"]].map(([l, n]) => [l, varName(n)]);
-const BLOCK_START = { if: "endif", repeat: "endrepeat", repeat_each: "endrepeat", repeat_while: "endrepeat", menu: "endmenu", state_switch: "endstate" };
-const BLOCK_END = new Set(["endif", "endrepeat", "endmenu", "endstate"]);
-const BLOCK_MID = new Set(["else", "menu_case", "state_case"]);
-const MARKER_LABEL = { else: "Sinon", endif: "Fin si", endrepeat: "Fin de la répétition", endmenu: "Fin du menu", endstate: "Fin de « Selon l'état »" };
+const BLOCK_START = { if: "endif", repeat: "endrepeat", repeat_each: "endrepeat", repeat_while: "endrepeat", menu: "endmenu", state_switch: "endstate", try: "endtry" };
+const BLOCK_END = new Set(["endif", "endrepeat", "endmenu", "endstate", "endtry"]);
+const BLOCK_MID = new Set(["else", "menu_case", "state_case", "catch"]);
+const MARKER_LABEL = { else: "Sinon", endif: "Fin si", endrepeat: "Fin de la répétition", endmenu: "Fin du menu", endstate: "Fin de « Selon l'état »", catch: "En cas d'échec", endtry: "Fin de l'essai" };
 
 // Profondeur d'imbrication de chaque étape (pour l'indentation).
 function stepDepths(actions) {
@@ -341,7 +341,8 @@ function renderEditor() {
   const installed = (sc.installed || []).length > 0;
   inner.append(h("div", { class: "head" }, bigKey, h("div", { class: "head-main" }, title,
     h("div", { class: "head-actions" },
-      h("button", { class: "btn primary", onclick: () => runShortcut(sc.id) }, h("span", { class: "ico" }, ""), "Exécuter"),
+      runButton(sc.id),
+      sc.actions.length ? h("button", { class: "btn", title: "Dérouler le raccourci sans rien faire pour de vrai", onclick: () => dryRun(sc.id) }, "Essayer à blanc") : null,
       h("button", { class: "btn", onclick: () => openInstall(sc) }, h("span", { class: "ico" }, ""), installed ? "Icône Windows créée" : "Créer l'icône Windows"),
       h("button", { class: "btn", onclick: () => duplicate(sc) }, "Dupliquer"),
       h("button", { class: "btn", title: "Créer un fichier .declic à partager", onclick: async () => {
@@ -373,16 +374,17 @@ function renderEditor() {
   const depths = stepDepths(sc.actions);
   let n = 0;
   sc.actions.forEach((a, i) => {
-    const marker = BLOCK_END.has(a.type) || a.type === "else" || a.type === "menu_case" || a.type === "state_case";
+    const marker = BLOCK_END.has(a.type) || BLOCK_MID.has(a.type);
     ol.append(stepCard(sc, a, i, depths[i], marker ? null : ++n));
   });
   inner.append(ol);
   if (!sc.actions.length) inner.append(h("p", { class: "help", style: { margin: "0 0 12px 48px" } }, "Aucune étape pour l'instant. Un raccourci enchaîne ses étapes de haut en bas, chacune pouvant utiliser le résultat de la précédente."));
-  inner.append(h("button", { class: "btn add-step", onclick: () => openCatalog(sc, sc.actions.length) }, h("span", { class: "ico" }, "\uE710"), "Ajouter une étape"));
+  inner.append(h("button", { class: "btn add-step", onclick: () => openCatalog(sc, sc.actions.length) }, h("span", { class: "ico" }, "\uE710"), "Ajouter une étape"),
+    h("button", { class: "btn ghost add-step", title: "Faire une fois à la main : les clics, les touches et les applis deviennent des étapes", onclick: () => recordGestures(sc) }, h("span", { class: "ico" }, "\uE7C8"), "Enregistrer mes gestes"));
 
   // Dernière exécution
   const rep = S.lastReport[sc.id];
-  if (rep) inner.append(reportCard(rep));
+  if (rep) inner.append(runReport(rep));
   pane.append(inner);
 }
 
@@ -466,7 +468,7 @@ function hotkeyInput(value, requireModifier, onchange) {
 function stepCard(sc, a, i, depth = 0, number = null) {
   const d = def(a.type);
   const isEnd = BLOCK_END.has(a.type);
-  const isMid = a.type === "else" || a.type === "menu_case" || a.type === "state_case";
+  const isMid = BLOCK_MID.has(a.type);
   const isStart = !!BLOCK_START[a.type];
   const li = h("li", { class: "step" + (a.disabled ? " disabled" : "") + (a._collapsed ? " collapsed" : "") + (isEnd || isMid ? " marker" : "") + (isStart ? " block" : ""), style: { "--depth": depth } });
   li.append(h("span", { class: "num", "aria-hidden": "true" }, number === null ? "" : number));
@@ -477,8 +479,9 @@ function stepCard(sc, a, i, depth = 0, number = null) {
       h("div", { class: "step-tools" }, h("button", { class: "icon-btn danger", title: "Supprimer", onclick: remove }, "")))));
     return li;
   }
-  if (isEnd || a.type === "else") {
-    const tools = h("div", { class: "step-tools" }, a.type === "else" ? h("button", { class: "icon-btn danger", title: "Retirer « Sinon » et ses étapes", "aria-label": "Retirer Sinon", onclick: remove }, "") : null, plus);
+  if (isEnd || a.type === "else" || a.type === "catch") {
+    const other = a.type === "else" ? "Retirer « Sinon » et ses étapes" : "Retirer « En cas d'échec » et ses étapes";
+    const tools = h("div", { class: "step-tools" }, isMid ? h("button", { class: "icon-btn danger", title: other, "aria-label": other, onclick: remove }, "") : null, plus);
     li.append(h("div", { class: "marker-row" }, h("span", { class: "marker-label" }, MARKER_LABEL[a.type]), tools));
     return li;
   }
@@ -572,7 +575,7 @@ function removeStep(sc, i) {
   const a = acts[i];
   let e = i;
   if (BLOCK_START[a.type]) e = blockEnd(acts, i);
-  else if (a.type === "else" || a.type === "menu_case" || a.type === "state_case") e = branchEnd(acts, i);
+  else if (BLOCK_MID.has(a.type)) e = branchEnd(acts, i);
   if (a.type === "menu_case") {
     const start = enclosingStart(acts, i);
     const end = start >= 0 ? blockEnd(acts, start) : i;
@@ -595,6 +598,7 @@ function pagesInput(sc) {
   const draw = () => chips.replaceChildren(...(S.data.config.launcherPages || []).map((p) => {
     const on = p.items.includes(sc.id);
     return h("button", { "aria-pressed": String(on), title: on ? `Retirer de « ${p.name} »` : `Ajouter à « ${p.name} »`, onclick: async () => {
+      await refreshPages(); // une page a pu être créée sur le téléphone entre-temps
       const list = (S.data.config.launcherPages || []).map((x) => (x.id === p.id ? { ...x, items: on ? x.items.filter((i) => i !== sc.id) : [...x.items, sc.id] } : x));
       if (await saveConfig({ launcherPages: list })) draw();
     } }, (on ? "✓ " : "+ ") + p.name);
@@ -665,6 +669,8 @@ function fieldEl(sc, a, f, refresh) {
         h("option", { value: "" }, "Choisir…"),
         S.data.shortcuts.filter((s) => s.id !== sc.id).map((s) => h("option", { value: s.id, selected: s.id === value }, s.name)));
       break;
+    case "scene":
+      return sceneField(sc, a, f, value, set);
     case "textarea":
       control = h("textarea", { placeholder: f.placeholder || "", class: a.type === "run" ? "" : "prose", oninput: (e) => set(e.target.value) });
       control.value = value;
@@ -732,6 +738,30 @@ function fieldEl(sc, a, f, refresh) {
   return h("label", { class: "field" }, h("span", {}, f.label), control, sugg, f.help ? h("p", { class: "help" }, f.help) : null);
 }
 
+// Nom d'une scène de bureau, ce qu'elle contient, et la photo à prendre.
+function sceneField(sc, a, f, value, set) {
+  const id = "scenes-" + Math.random().toString(36).slice(2);
+  const dl = h("datalist", { id }), info = h("p", { class: "help" });
+  const input = h("input", { type: "text", value, list: id, placeholder: f.placeholder || "", oninput: (e) => { set(e.target.value); show(); } });
+  let scenes = [];
+  const show = () => {
+    const s = scenes.find((x) => x.name.trim().toLowerCase() === input.value.trim().toLowerCase());
+    info.replaceChildren(s ? h("span", {}, h("span", {}, "Enregistrée le"), " ", new Date(s.at).toLocaleString(undefined, { dateStyle: "short", timeStyle: "short" }), " : ", h("span", { translate: "no" }, s.apps.join(", ") || "—"))
+      : h("span", {}, "Pas encore enregistrée : disposer les fenêtres, puis « Enregistrer le bureau »."));
+  };
+  const load = async () => { try { scenes = await api("GET", "/api/scenes"); dl.replaceChildren(...scenes.map((x) => h("option", { value: x.name }))); show(); } catch (e) { info.textContent = e.message; } };
+  load();
+  const snap = h("button", { type: "button", class: "btn small pick-btn", onclick: async (e) => {
+    e.preventDefault();
+    try {
+      await api("POST", "/api/scenes", { name: input.value });
+      toast("Bureau enregistré : applis, places et son.");
+      load();
+    } catch (er) { toast(er.message, true); }
+  } }, "Enregistrer le bureau");
+  return h("div", { class: "field" }, h("span", {}, f.label), h("div", { class: "pick-wrap" }, input, dl, a.params.op === "save" ? null : snap), info);
+}
+
 // -------------------------------------------------------------- variables
 
 function showVarbar(control, sc, action) {
@@ -769,31 +799,120 @@ function insertVar(name) {
 
 // -------------------------------------------------------------- exécution
 
+// Le bouton « Exécuter » devient « Arrêter » quand le raccourci dure.
+const longRuns = new Set();
+
+function runButton(id) {
+  const stop = longRuns.has(id);
+  return h("button", { class: "btn primary", "data-run": id, onclick: () => (longRuns.has(id) ? stopRun(id) : runShortcut(id)) },
+    h("span", { class: "ico" }, stop ? "\uE71A" : "\uE768"), stop ? "Arrêter" : "Exécuter");
+}
+
+function paintRunButton(id) {
+  const b = document.querySelector(`[data-run="${id}"]`);
+  if (b) b.replaceWith(runButton(id));
+}
+
+async function stopRun(id) {
+  try { await api("POST", `/api/shortcuts/${id}/stop`); } catch (e) { toast(e.message, true); }
+}
+
+// L'issue d'une exécution, en quelques mots.
+function runOutcome(r) {
+  if (!r.ok) return "Échec";
+  return r.cancelled ? "Arrêté" : r.stopped ? "Arrêté par une condition" : "";
+}
+
 async function runShortcut(id) {
+  if (longRuns.has(id)) return;
   await flushSave();
   const sc = S.data.shortcuts.find((s) => s.id === id);
   const key = document.querySelector(`.key[data-id="${id}"]`);
   key?.classList.add("pressed");
   setTimeout(() => key?.classList.remove("pressed"), 160);
   setSaveState("Exécution…");
+  const slow = setTimeout(() => { longRuns.add(id); paintRunButton(id); }, 700);
+  const over = () => { clearTimeout(slow); if (longRuns.delete(id)) paintRunButton(id); };
   try {
     const rep = await api("POST", `/api/shortcuts/${id}/run`, {});
+    over();
     S.lastReport[id] = rep;
-    setSaveState(rep.ok ? (rep.stopped ? "Arrêté par une condition" : `Terminé en ${rep.durationMs} ms`) : "Échec", !rep.ok);
+    setSaveState(runOutcome(rep) || `Terminé en ${rep.durationMs} ms`, !rep.ok);
     if (rep.ok && !rep.stopped) mascotPlay("click");
     if (!rep.ok) toast(`${sc?.name || "Raccourci"} : ${rep.error}`, true);
     if (id === S.selected) renderEditor();
-  } catch (e) { setSaveState(e.message, true); }
+  } catch (e) { over(); setSaveState(e.message, true); }
 }
 
-function reportCard(rep) {
+// Enregistrer les gestes : ils s'ajoutent à la fin du raccourci.
+async function recordGestures(sc) {
+  const go = await new Promise((done) => openDialog(h("div", { class: "dlg" }, h("h2", {}, "Enregistrer mes gestes"),
+    h("p", {}, "Faire la suite d'actions une fois, normalement. Une pastille en haut de l'écran rappelle que l'enregistrement tourne ; un clic dessus l'arrête."),
+    h("ul", { class: "help" },
+      h("li", {}, "Les boutons sont retenus par leur nom, les applis par leur programme : le raccourci marche même si les fenêtres ont bougé."),
+      h("li", {}, "Les mots de passe ne sont jamais enregistrés, ni ce qui est tapé dans un terminal ou un champ inconnu. Une note le signale."),
+      h("li", {}, "Rien n'est écouté en dehors de l'enregistrement, et rien ne quitte ce PC.")),
+    h("div", { class: "dlg-foot" }, h("button", { class: "btn", onclick: () => { closeDialog(); done(false); } }, "Annuler"),
+      h("button", { class: "btn primary", onclick: () => { closeDialog(); done(true); } }, "Commencer")))));
+  if (!go) return;
+  await flushSave();
+  try { await api("POST", "/api/gestures/start", { into: sc.id }); } catch (e) { toast(e.message, true); return; }
+  toast("Enregistrement en cours : tout arrêter avec la pastille en haut de l'écran.");
+  const before = sc.actions.length;
+  for (;;) {
+    await new Promise((r) => setTimeout(r, 700));
+    let st;
+    try { st = await api("GET", "/api/gestures"); } catch (_) { return; }
+    if (st.on) continue;
+    S.data = await api("GET", "/api/state");
+    render();
+    const now = S.data.shortcuts.find((x) => x.id === sc.id);
+    const n = now ? now.actions.length - before : 0;
+    toast(n > 0 ? t("Étapes ajoutées : {}. À relire avant de lancer.").replace("{}", n) : "Aucun geste à garder.");
+    return;
+  }
+}
+
+// Essai à blanc : le journal de ce que le raccourci ferait.
+async function dryRun(id) {
+  await flushSave();
+  try {
+    S.lastReport[id] = await api("POST", `/api/shortcuts/${id}/dryrun`, {});
+    if (id === S.selected) { renderEditor(); document.querySelector(".report")?.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+  } catch (e) { toast(e.message, true); }
+}
+
+// Annuler un lancement : fichiers, presse-papier, volume, fenêtres…
+async function undoRun(rep) {
+  try {
+    const r = await api("POST", "/api/undo", { runId: rep.runId });
+    rep.undo = 0;
+    toast(r.left ? t("Annulé en partie.") + " " + r.left : t("« {1} » annulé : {2} changement(s).").replace("{1}", r.name).replace("{2}", r.undone), !!r.left);
+    return true;
+  } catch (e) { toast(e.message, true); return false; }
+}
+
+function undoButton(rep, after) {
+  if (!rep.undo) return null;
+  return h("button", { class: "btn small", title: "Remettre les fichiers, le presse-papier, le son et les fenêtres comme avant", onclick: async () => { if (await undoRun(rep)) after(); } }, "Annuler ce lancement");
+}
+
+// Une ligne du journal (« 2. Attendre — erreur : … »), chaque partie traduite.
+function logLine(l) {
+  const [name, ...rest] = l.replace(/^\d+\.\s*/, "").split(" — ");
+  if (!rest.length) return t(name);
+  const m = /^(erreur|erreur ignorée) : ([\s\S]*)$/.exec(rest.join(" — "));
+  return t(name) + " " + (m ? t(`— ${m[1]} :`) + " " + t(m[2]) : t("— " + rest.join(" — ")));
+}
+
+function runReport(rep) {
   const when = new Date(rep.startedAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-  const state = rep.ok
-    ? h("span", { class: "state-ok" }, rep.stopped ? "Arrêté par une condition" : "Réussi")
-    : h("span", { class: "state-err" }, "Échec");
-  return h("div", { class: "card report" },
-    h("h3", {}, "Dernière exécution, ", when, " : ", state),
-    rep.log?.length ? h("ol", {}, rep.log.map((l) => h("li", {}, l.replace(/^\d+\.\s*/, "")))) : null,
+  const state = h("span", { class: rep.ok ? "state-ok" : "state-err" }, runOutcome(rep) || "Réussi");
+  return h("div", { class: "card report" + (rep.dry ? " dry" : "") },
+    rep.dry ? h("h3", {}, "Essai à blanc") : h("h3", {}, "Dernière exécution, ", when, " : ", state),
+    rep.dry ? h("p", { class: "help" }, "Rien n'a été fait : seules les étapes qui lisent ou calculent ont tourné. Aux questions, la première réponse possible est supposée.") : null,
+    rep.dry ? null : undoButton(rep, renderEditor),
+    rep.log?.length ? h("ol", {}, rep.log.map((l) => h("li", {}, logLine(l)))) : null,
     rep.error ? h("pre", {}, rep.error) : null,
     rep.result ? h("pre", { title: "Résultat" }, rep.result) : null);
 }
@@ -817,6 +936,7 @@ function openCatalog(sc, at = sc.actions.length) {
     const items = [{ type: d.type, params }];
     if (d.type === "if") items.push({ type: "else", params: {} }, { type: "endif", params: {} });
     if (d.type === "repeat" || d.type === "repeat_each" || d.type === "repeat_while") items.push({ type: "endrepeat", params: {} });
+    if (d.type === "try") items.push({ type: "catch", params: {} }, { type: "endtry", params: {} });
     if (d.type === "menu") items.push({ type: "menu_case", params: { label: "Choix 1" } }, { type: "menu_case", params: { label: "Choix 2" } }, { type: "endmenu", params: {} });
     if (d.type === "state_switch") items.push(...stateOptions(sc, false).map(([v]) => ({ type: "state_case", params: { label: v } })), { type: "endstate", params: {} });
     sc.actions.splice(at, 0, ...items);

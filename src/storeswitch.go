@@ -20,7 +20,7 @@ const storePackagePrefix = "MortyFly.Dclic_"
 
 // Fichiers et dossiers de données échangés (ni secret local, ni journaux, ni
 // caches de fenêtres).
-var dataFiles = []string{"config.json", "shortcuts.json", "clipboard.json", "rangement.json", "connexions.json", "corbeille.json", "applis-recentes.json", "onboarded.ok"}
+var dataFiles = []string{"config.json", "shortcuts.json", "clipboard.json", "rangement.json", "connexions.json", "corbeille.json", "applis-recentes.json", "automatisations.json", "onboarded.ok"}
 var dataDirs = []string{"themes", "plugins", "icons"}
 
 // storePackageDir : dossier du paquet Store installé ("" si absent).

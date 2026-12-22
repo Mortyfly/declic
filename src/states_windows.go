@@ -296,6 +296,26 @@ func (p *winPlatform) ThemeLight() (bool, error) {
 	return v == 1, nil
 }
 
+var errAsyncTimeout = errors.New("opération WinRT inachevée")
+
+// asyncState : où en est l'opération, sans attendre (nil : terminée).
+func asyncState(op uintptr) error {
+	var info uintptr
+	if r, _, _ := syscall.SyscallN(vtbl(op, 0), op, uintptr(unsafe.Pointer(&iidIAsyncInfo)), uintptr(unsafe.Pointer(&info))); r != 0 || info == 0 {
+		return errors.New("IAsyncInfo")
+	}
+	defer comRelease(info)
+	var st int32
+	syscall.SyscallN(vtbl(info, 7), info, uintptr(unsafe.Pointer(&st))) // get_Status
+	switch st {
+	case 0:
+		return errAsyncTimeout
+	case 1:
+		return nil
+	}
+	return errors.New("opération WinRT refusée")
+}
+
 // awaitAsync attend la fin d'une opération WinRT (3 secondes au plus).
 func awaitAsync(op uintptr) error {
 	var info uintptr
@@ -311,7 +331,10 @@ func awaitAsync(op uintptr) error {
 			return nil
 		}
 		if st != 0 || time.Now().After(deadline) {
-			return errors.New("opération WinRT inachevée")
+			if st == 0 {
+				return errAsyncTimeout
+			}
+			return errors.New("opération WinRT refusée")
 		}
 		pumpMessages()
 		time.Sleep(10 * time.Millisecond)
