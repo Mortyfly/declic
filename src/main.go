@@ -20,7 +20,7 @@ import (
 )
 
 const appName = "Declic"
-const version = "0.35.3"
+const version = "0.36.0"
 
 var (
 	logMu   sync.Mutex
