@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Declic",
+  "description": "__MSG_desc__",
+  "default_locale": "en",
+  "version": "1.0.1",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAizTBT43K5xUjfGYgK+pJRM/3wZThMWGiJovNixu2qCT1oZhka1roIXWkMq+T/SPt1syJJenWcfabZ5KPbrLWWBKw2tbcdwl2gHGKnDlwpYpMkgRbpezHOesZIwZ+cbyLSb5mSuAYt7e0V/HIG2/x7FPzSz/S4p1/sntu2QwmeKrZr7o3UXJrXLMkhj9hIYlxCpJjGA2Uq8XVy/MagTYtEktcSz4zKmpYN35XDNysh+ys8VYbPQqRLOPCxOkZrewzO+RbCuAUhNc4aRXEa2HYUIA4siBD7rZcj9vPbSfuYqb89bAExfgWaIDQLzvz6KM4uuwzVGgLvk9xZtnmiw/zrwIDAQAB",
+  "minimum_chrome_version": "116",
+  "permissions": ["scripting", "storage", "activeTab"],
+  "host_permissions": ["http://127.0.0.1/*"],
+  "optional_host_permissions": ["https://*/*"],
+  "background": { "service_worker": "sw.js" },
+  "action": { "default_popup": "popup.html", "default_icon": { "64": "icon-64.png", "180": "icon-180.png" } },
+  "icons": { "64": "icon-64.png", "180": "icon-180.png" }
+}

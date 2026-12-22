@@ -264,6 +264,7 @@ func (a *App) copyRoutes(api *http.ServeMux) {
 		plat.HotkeysChanged()
 		a.applyAbbrevs()
 		a.applyBasket()
+		a.applyWebExt()
 		logf("retour à la copie %s (%d raccourci(s) mis à la corbeille)", r.PathValue("id"), len(removed))
 		writeJSON(w, 200, map[string]int{"trashed": len(removed)})
 	})

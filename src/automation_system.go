@@ -183,7 +183,7 @@ func (a *Automations) checkMedia() {
 		s.mu.Unlock()
 		return
 	}
-	m, err := plat.MediaNow()
+	m, err := mediaNow()
 	if err != nil || !m.Playing || m.Title == "" {
 		return
 	}

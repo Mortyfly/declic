@@ -41,6 +41,7 @@ Everything is optional: you pick a profile (Essentials, Gamer/streamer, Office/s
 - The editor only listens on `127.0.0.1` and needs a local secret.
 - The phone bridge only answers on your local network, with a token you can change at any time. Only the shortcuts you mark as "available from the phone" can be run remotely.
 - Nothing leaves your PC except the notifications you choose to send. They are end-to-end encrypted.
+- The optional browser extension only reads the sites you allow and only talks to Declic on `127.0.0.1`, with its own key. Artwork is fetched from those sites' image servers.
 - Your data lives in `%APPDATA%\Declic`.
 
 Found a security problem? Please report it privately: see [SECURITY.md](.github/SECURITY.md).

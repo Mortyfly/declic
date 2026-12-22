@@ -1,0 +1,23 @@
+{
+ "desc": {
+  "message": "Donne à Declic la liste d'attente et la pochette nette de ce qui joue dans le navigateur. Tout reste sur ce PC."
+ },
+ "title": {
+  "message": "Lecteurs du navigateur"
+ },
+ "linked": {
+  "message": "Relié à Declic"
+ },
+ "closed": {
+  "message": "Declic est fermé, ou l'extension y est désactivée"
+ },
+ "all": {
+  "message": "Tout autoriser"
+ },
+ "here": {
+  "message": "Autoriser aussi $1"
+ },
+ "privacy": {
+  "message": "Seuls les sites autorisés ici sont lus : titre, pochette, position et liste d'attente. Rien ne quitte ce PC, aucune statistique."
+ }
+}

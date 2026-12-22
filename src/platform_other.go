@@ -644,3 +644,6 @@ func (p *otherPlatform) TypeText(text string, delayMs int) error {
 }
 
 func (p *otherPlatform) PixelColor(x, y int, cursor bool) (string, error) { return "#1E90FF", nil }
+
+// physicalPath : sans objet hors Windows.
+func physicalPath(p string) string { return p }

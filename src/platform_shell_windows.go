@@ -34,6 +34,7 @@ var (
 	pGetWindowTextW           = user32.NewProc("GetWindowTextW")
 	pGetWindowTextLengthW     = user32.NewProc("GetWindowTextLengthW")
 	pIsWindowVisible          = user32.NewProc("IsWindowVisible")
+	pEnumChildWindows         = user32.NewProc("EnumChildWindows")
 	pIsZoomed                 = user32.NewProc("IsZoomed")
 	pGetWindowLongPtrW        = user32.NewProc("GetWindowLongPtrW")
 	pSetWindowLongPtrW        = user32.NewProc("SetWindowLongPtrW")

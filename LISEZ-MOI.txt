@@ -95,6 +95,11 @@ remplacer Declic.exe au même endroit, le relancer.
   avec Sonar, Voicemeeter ou une carte son) ; celui du PC reste à côté.
   Aussi : performances et réseau sur 5 minutes, météo sur 7 jours,
   volumes, batteries, OBS, presse-papier, minuteur, horloge.
+- PAGE EN PLEIN : une page peut n'être qu'un seul widget (musique, météo,
+  performances, horloge…). Sur le PC : Modifier › Affichage. Sur le
+  téléphone ou la tablette : appui long, « Page… », « Un seul widget, en
+  plein » ; ce choix ne vaut que pour cet appareil. Les touches de la page
+  sont gardées et reviennent avec « Touches et widgets ».
 - DESSINER DEPUIS LA TABLETTE : Pavé tactile › Dessin. L'Apple Pencil,
   un autre stylet ou le doigt dessine dans l'appli ouverte sur le PC
   (Paint, Word, OneNote…), avec pression et inclinaison du stylet, sur
@@ -139,6 +144,11 @@ remplacer Declic.exe au même endroit, le relancer.
   À activer dans Réglages › Fonctionnalités : douze emplacements, et la
   languette peut se cacher et sortir (ou ouvrir le bac) quand la souris
   touche ce coin de l'écran.
+- EXTENSION DE NAVIGATEUR : le widget Média montre la liste d'attente et
+  une pochette nette pour YouTube, YouTube Music, Spotify, Deezer et
+  FlaviBot. À activer dans Réglages › Fonctionnalités, qui donne le mode
+  d'emploi (Chrome, Edge, Brave, Helium… ; pas Firefox). Seuls les sites
+  autorisés sont lus, et rien n'est envoyé ailleurs que sur ce PC.
 - ABRÉVIATIONS : « ;adr » tapé n'importe où devient l'adresse complète.
   Onglet Abréviations : les abréviations personnelles, et des idées en un
   clic.

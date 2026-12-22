@@ -1,0 +1,42 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Declic</title>
+<style>
+  :root { color-scheme: light dark; --bg: #dad7d0; --card: #f4f2ee; --ink: #1e1f1c; --mute: #5d5b55; --line: #c4c0b6; --acc: #ff6a13; --on: #1e1206; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #222320; --card: #32332f; --ink: #f0eee8; --mute: #a9a69d; --line: #464740; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; width: 330px; padding: 14px; background: var(--bg); color: var(--ink); font: 14px/1.4 "Segoe UI", system-ui, sans-serif; }
+  body.page { width: auto; max-width: 460px; margin: 6vh auto; }
+  header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  header img { width: 30px; height: 30px; }
+  h1 { margin: 0; font-size: 17px; line-height: 1.2; }
+  #state { color: var(--mute); font-size: 12.5px; }
+  #state.ok::before, #state.no::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: #2f9e44; }
+  #state.no::before { background: #d9480f; }
+  .list { display: grid; gap: 6px; }
+  .row { display: flex; align-items: center; gap: 10px; padding: 9px 11px; background: var(--card); border: 1px solid var(--line); border-radius: 9px; }
+  .row span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+  input[type=checkbox] { appearance: none; width: 36px; height: 20px; margin: 0; border-radius: 10px; background: var(--line); position: relative; cursor: pointer; flex: none; transition: background .15s; }
+  input::after { content: ""; position: absolute; inset: 3px auto auto 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .15s; }
+  input:checked { background: var(--acc); }
+  input:checked::after { transform: translateX(16px); }
+  button { width: 100%; margin-top: 8px; padding: 9px; border: 0; border-radius: 9px; background: var(--acc); color: var(--on); font: 600 14px "Segoe UI", system-ui, sans-serif; cursor: pointer; }
+  button.quiet { background: none; border: 1px solid var(--line); color: var(--ink); }
+  :focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+  p { margin: 10px 2px 0; color: var(--mute); font-size: 12.5px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header><img src="icon-64.png" alt=""><div><h1 data-t="title"></h1><div id="state" role="status"></div></div></header>
+<div class="list" id="sites"></div>
+<button id="all" data-t="all"></button>
+<button id="here" class="quiet" hidden></button>
+<p data-t="privacy"></p>
+<script src="sites.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

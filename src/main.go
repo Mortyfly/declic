@@ -323,6 +323,7 @@ func main() {
 	app.startPeers()
 	app.applyAbbrevs()
 	app.applyBasket()
+	app.applyWebExt()
 	app.clips.Start()
 	app.sorter.Start()
 	app.auto.Start()

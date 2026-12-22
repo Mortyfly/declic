@@ -791,13 +791,13 @@ function startRoam() {
     size: () => 34,
     blocked: () => !$("#onboarding").hidden || $("#dialog").open || document.body.classList.contains("dragging") ||
       !!document.querySelector(".launch-grid.editing, .drag-ghost, .wcell.resizing"),
-    ledges: () => (home() ? all("#view-launcher .launch-grid > .launch-cell") : all("#view-" + S.tab + " .card")),
+    ledges: () => (home() ? all("#view-launcher .launch-grid > .launch-cell, #view-launcher .wb-page .wb-art") : all("#view-" + S.tab + " .card")),
     walls: () => { const n = $(".nav"); return n ? [{ x: n.getBoundingClientRect().right, side: "L" }] : []; },
     floor: () => innerHeight - 2,
     bars: () => (home() ? all("#view-launcher .home-bar") : []),
     courier: () => $("#navDrop"),
     toast: () => $("#toast"),
-    music: () => (home() ? document.querySelector("#view-launcher .hw-media.music") : null),
+    music: () => (home() ? document.querySelector("#view-launcher .hw-media.music, #view-launcher .wb-page .wb-art.music") : null),
     tempo: async () => { // écoute de la sortie audio du PC, seulement pendant qu'il danse
       const r0 = performance.now();
       try { const a = await api("GET", "/api/audio/live"), r1 = performance.now(); Mascot.tempo(a.bpm ? { bpm: a.bpm, at: r1 - a.beatAgo - (r1 - r0) / 2 } : null); } catch (_) {}

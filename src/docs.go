@@ -103,7 +103,7 @@ func imageForPDF(p, tmp string) (string, error) {
 	img = resizeImage(img, 3000, 3000)
 	out := filepath.Join(tmp, newID()+".jpg")
 	target := "jpeg"
-	if format == "png" || format == "gif" {
+	if format == "png" || format == "gif" || format == "webp" {
 		out, target = filepath.Join(tmp, newID()+".png"), "png"
 	}
 	return out, saveImage(img, out, target, 88)

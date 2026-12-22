@@ -49,6 +49,8 @@ func musicSite(title string) bool {
 
 func (m MediaInfo) isMusic() bool {
 	switch {
+	case m.Site != "":
+		return m.Music
 	case isMusicApp(m.App):
 		return true
 	case !isBrowserApp(m.App):

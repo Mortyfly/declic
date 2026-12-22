@@ -46,7 +46,11 @@ var (
 	iidContextMenu3          = parseGUID("{BCFCE0A0-EC17-11D0-8D10-00A0C90F2719}")
 )
 
-// comCall appelle la méthode n° i de l'objet COM obj.
+// comCall appelle la méthode n° i de l'objet COM obj. Les adresses données en
+// arguments restent valables pendant l'appel (sans la directive, Go peut
+// déplacer la pile et Windows écrirait à côté).
+//
+//go:uintptrescapes
 func comCall(obj uintptr, i int, args ...uintptr) uintptr {
 	// obj pointe vers un objet dont le premier mot est la table des méthodes.
 	vtbl := **(***[1 << 10]uintptr)(unsafe.Pointer(&obj))

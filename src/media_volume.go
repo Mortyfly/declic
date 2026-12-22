@@ -88,7 +88,10 @@ func ciderVolume() (int, bool) {
 }
 
 func playerVolumeNow() (playerVolume, string) {
-	m, _ := plat.MediaNow()
+	m, _ := mediaNow()
+	if m.away {
+		return awayVolume(m), ""
+	}
 	list, _ := plat.AudioSessions()
 	name := playerSession(m.App, list)
 	out := playerVolume{}
@@ -123,6 +126,14 @@ func mediaVolumeRoutes(api *http.ServeMux) {
 		}
 		if err := readJSON(r, &body); err != nil {
 			writeErr(w, 400, T("données invalides"))
+			return
+		}
+		if m, _ := mediaNow(); m.away {
+			if err := setAwayVolume(m, body.Level, body.Muted); err != nil {
+				writeErr(w, 409, err.Error())
+				return
+			}
+			writeJSON(w, 200, map[string]bool{"ok": true})
 			return
 		}
 		v, name := playerVolumeNow()

@@ -1050,6 +1050,20 @@ const bigHost = {
   copy: async (c) => { await api("POST", `/api/clip/${c.id}/copy`); toast(t("Copié.")); },
   mascot: () => (S.data?.config?.mascotRoam || "some") !== "off",
 };
+// Une page entière pour un seul widget (« Affichage » dans la barre de la
+// page). Le minuteur garde son décompte quand on change de page.
+const FULL_WIDGETS = () => (window.WidgetBig ? Object.keys(WIDGETS).filter((k) => WidgetBig.has(k === "game" ? "perf" : k)) : []);
+const fullTimers = {};
+function pageFull(page) {
+  const k = moduleOn("widgets") && page && page.full ? page.full.slice(2) : "";
+  return FULL_WIDGETS().includes(k) ? k : "";
+}
+function fullWidget(page, kind) {
+  const opts = (page.wopts || {})["w:" + kind] || {}, slot = h("div", { class: "full-slot" });
+  const id = page.id + JSON.stringify(opts);
+  const timer = kind === "timer" ? (fullTimers[id] = fullTimers[id] || makeTimerWidget(opts).timer) : null;
+  return { slot, show: () => WidgetBig.mount(slot, { kind: kind === "game" ? "perf" : kind, title: WIDGETS[kind].name, opts, timer }, bigHost) };
+}
 // Une case de page qui contient un widget.
 function widgetCell(item, page, edit) {
   const kind = item.slice(2);

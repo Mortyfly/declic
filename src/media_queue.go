@@ -159,11 +159,6 @@ func ciderQueueOp(op, id string, at int) error {
 
 func apart(a, b int) int { return max(a-b, b-a) }
 
-func ciderShown() bool {
-	m, _ := plat.MediaNow()
-	return strings.Contains(strings.ToLower(m.App), "cider")
-}
-
 // ---------------------------------------------------------------- entendus
 
 type heardTrack struct {
@@ -235,12 +230,21 @@ func (k *queueKeeper) read(m MediaInfo, fetch func() ([]queueItem, error)) ([]qu
 func mediaQueueRoutes(api *http.ServeMux) {
 	api.HandleFunc("GET /api/media/queue", func(w http.ResponseWriter, r *http.Request) {
 		out := map[string]any{"heard": heard.all()}
-		m, _ := plat.MediaNow()
+		m, _ := mediaNow()
+		if m.web != "" {
+			if q, ops := web.queue(m.web); len(q) > 0 {
+				out["queue"], out["ops"] = q, ops
+			}
+			writeJSON(w, 200, out)
+			return
+		}
 		q, err := lastQueue.read(m, ciderQueue)
 		if len(q) > 0 {
 			out["queue"] = q
 		} else if err != nil && err != errNoQueue {
 			out["why"] = err.Error()
+		} else if m.Title != "" && isBrowserApp(m.App) && !webReady() {
+			out["why"] = T("Pour la liste d'attente d'un lecteur du navigateur : Réglages › Fonctionnalités › Extension de navigateur.")
 		}
 		writeJSON(w, 200, out)
 	})
@@ -254,7 +258,13 @@ func mediaQueueRoutes(api *http.ServeMux) {
 			writeErr(w, 400, T("données invalides"))
 			return
 		}
-		if err := ciderQueueOp(body.Op, body.ID, body.At); err != nil {
+		var err error
+		if m, _ := mediaNow(); m.web != "" {
+			err = webQueueOp(m, body.Op, body.ID)
+		} else {
+			err = ciderQueueOp(body.Op, body.ID, body.At)
+		}
+		if err != nil {
 			writeErr(w, 409, err.Error())
 			return
 		}
@@ -272,20 +282,31 @@ func mediaQueueRoutes(api *http.ServeMux) {
 			return
 		}
 		ok := true
+		m, _ := mediaNow()
 		if body.Seek != nil {
 			ms := max(0, *body.Seek)
 			// Cider ne sait pas avancer par Windows : sa télécommande d'abord.
-			if !ciderShown() || ciderPost("seek", map[string]float64{"position": float64(ms) / 1000}) != nil {
+			if done, k := webSet(m, webCmd{Op: "seek", Ms: ms}); done {
+				ok = k
+			} else if !isCider(m.App) || ciderPost("seek", map[string]float64{"position": float64(ms) / 1000}) != nil {
 				ok = plat.MediaControl("seek:" + strconv.FormatInt(ms, 10))
 			}
 		}
 		if body.Shuffle != nil {
-			ok = plat.MediaControl("shuffle:"+map[bool]string{true: "1", false: "0"}[*body.Shuffle]) && ok
+			if done, k := webSet(m, webCmd{Op: "shuffle", On: *body.Shuffle}); done {
+				ok = k && ok
+			} else {
+				ok = plat.MediaControl("shuffle:"+map[bool]string{true: "1", false: "0"}[*body.Shuffle]) && ok
+			}
 		}
 		if body.Repeat != nil {
 			switch *body.Repeat {
 			case "off", "one", "all":
-				ok = plat.MediaControl("repeat:"+*body.Repeat) && ok
+				if done, k := webSet(m, webCmd{Op: "repeat", Mode: *body.Repeat}); done {
+					ok = k && ok
+				} else {
+					ok = plat.MediaControl("repeat:"+*body.Repeat) && ok
+				}
 			default:
 				writeErr(w, 400, T("commande inconnue"))
 				return

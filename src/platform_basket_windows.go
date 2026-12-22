@@ -23,6 +23,8 @@ var (
 	pInvalidateRect             = user32.NewProc("InvalidateRect")
 	pSetTimerBasket             = user32.NewProc("SetTimer")
 	pKillTimerBasket            = user32.NewProc("KillTimer")
+	pGetGUIThreadInfoBasket     = user32.NewProc("GetGUIThreadInfo")
+	pGetClassNameBasket         = user32.NewProc("GetClassNameW")
 	pOleUninitialize            = ole32.NewProc("OleUninitialize")
 	iidUnknownBasket            = parseGUID("{00000000-0000-0000-C000-000000000046}")
 	iidDropTarget               = parseGUID("{00000122-0000-0000-C000-000000000046}")
@@ -33,9 +35,11 @@ type basketTab struct {
 	hwnd   uintptr
 	on     bool
 	look   BasketLook
-	hover  bool // un dépôt approche
-	out    bool // sortie (toujours vrai si elle ne se cache pas)
-	size   int  // part sortie, de 0 à 100
+	hover  bool       // un dépôt est au-dessus
+	drag   bool       // quelque chose se promène au bout de la souris
+	onOver func(bool) // fenêtre du bac : elle reçoit aussi les dépôts
+	out    bool       // sortie (toujours vrai si elle ne se cache pas)
+	size   int        // part sortie, de 0 à 100
 	since  time.Time
 	armed  bool      // la souris est repartie du bord : il peut rouvrir le bac
 	away   time.Time // dernier moment près de la languette
@@ -50,9 +54,10 @@ type basketTab struct {
 }
 
 var (
-	bt     basketTab
-	btOnce sync.Once
-	btProc uintptr
+	bt         basketTab
+	btOnce     sync.Once
+	btProcOnce sync.Once
+	btProc     uintptr
 )
 
 const (
@@ -127,7 +132,7 @@ func basketFull(look BasketLook, area box, big bool) box {
 
 func placeBasketTab(h uintptr) {
 	bt.mu.Lock()
-	look, hover, size := bt.look, bt.hover, bt.size
+	look, hover, size := bt.look, bt.hover || bt.drag, bt.size
 	hide := bt.hidden || size == 0
 	bt.mu.Unlock()
 	_, area := basketScreen(look)
@@ -203,6 +208,9 @@ func watchBasketEdge(h uintptr) {
 	touch := look.touched(all, tab, x, y)
 	held, _, _ := pGetAsyncKeyState.Call(1)
 	drag := held&0x8000 != 0
+	// Un fichier, une image ou un texte vient d'être attrapé, n'importe où : la
+	// languette sort d'elle-même, pour montrer où le poser.
+	carried := drag && shellDragging()
 	m := int(basketScale(36))
 	near := touch || (out && x >= tab.X0-m && x < tab.X1+m && y >= tab.Y0-m && y < tab.Y1+m)
 	if !near {
@@ -219,24 +227,55 @@ func watchBasketEdge(h uintptr) {
 	if settled && !drag && look.Show == "open" && armed && !out {
 		fire, armed = true, false
 	}
-	want := out
+	want := out || carried
 	if settled && (look.Show == "hover" || drag) {
 		want = true
 	}
 	bt.mu.Lock()
-	if near || hover {
+	if near || hover || carried {
 		bt.away = now
 	} else if out && now.Sub(bt.away) > 500*time.Millisecond {
 		want = false
 	}
 	bt.since, bt.armed, bt.out = since, armed, want
+	grow := bt.drag != carried
+	bt.drag = carried
 	bt.mu.Unlock()
+	if grow {
+		placeBasketTab(h)
+	}
 	if want != (size > 0) || (want && size < 100) {
 		pSetTimerBasket.Call(h, 3, 15, 0)
 	}
 	if fire && open != nil {
 		go open()
 	}
+}
+
+// shellDragging : un glisser-déposer est en cours, quelle que soit l'appli. Pour
+// suivre la souris, Windows la confie à une fenêtre à lui (celle d'OLE) ; l'image
+// de ce qui est glissé, elle, n'existe pas partout.
+func shellDragging() bool {
+	gi := dragThreadInfo{Size: uint32(unsafe.Sizeof(dragThreadInfo{}))}
+	if ok, _, _ := pGetGUIThreadInfoBasket.Call(0, uintptr(unsafe.Pointer(&gi))); ok != 0 && gi.Capture != 0 {
+		var name [32]uint16
+		pGetClassNameBasket.Call(gi.Capture, uintptr(unsafe.Pointer(&name[0])), uintptr(len(name)))
+		if syscall.UTF16ToString(name[:]) == "CLIPBRDWNDCLASS" {
+			return true
+		}
+	}
+	h, _, _ := pFindWindowW.Call(ptr(utf16p("SysDragImage")), 0)
+	if h == 0 {
+		return false
+	}
+	v, _, _ := pIsWindowVisible.Call(h)
+	return v != 0
+}
+
+type dragThreadInfo struct {
+	Size, Flags                                      uint32
+	Active, Focus, Capture, MenuOwner, MoveSize, Car uintptr
+	Caret                                            [4]int32
 }
 
 const basketDwell = 170 * time.Millisecond // un simple passage ne compte pas
@@ -257,15 +296,10 @@ func slideBasket(h uintptr) {
 	placeBasketTab(h)
 }
 
-func runBasketTab() {
-	runtime.LockOSThread()
-	defer runtime.UnlockOSThread()
-	pOleInitialize.Call(0)
-	defer pOleUninitialize.Call()
-	hinst, _, _ := pGetModuleHandleW.Call(0)
-	name := utf16p(basketName)
+// basketTarget : l'objet que Windows appelle quand quelque chose est glissé puis
+// posé (IDropTarget), un seul par processus.
+func basketTarget() uintptr {
 	btOnce.Do(func() {
-		btProc = syscall.NewCallback(basketProc)
 		bt.vtbl = [7]uintptr{
 			syscall.NewCallback(func(this uintptr, iid *guid, out *uintptr) uintptr {
 				if *iid != iidUnknownBasket && *iid != iidDropTarget {
@@ -294,6 +328,20 @@ func runBasketTab() {
 		bt.obj[0] = uintptr(unsafe.Pointer(&bt.vtbl))
 		reg := func(n string) uintptr { r, _, _ := pRegisterClipboardFormatW.Call(ptr(utf16p(n))); return r }
 		bt.fgd, bt.fc, bt.png = reg("FileGroupDescriptorW"), reg("FileContents"), reg("PNG")
+	})
+	return uintptr(unsafe.Pointer(&bt.obj))
+}
+
+func runBasketTab() {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	pOleInitialize.Call(0)
+	defer pOleUninitialize.Call()
+	hinst, _, _ := pGetModuleHandleW.Call(0)
+	name := utf16p(basketName)
+	target := basketTarget()
+	btProcOnce.Do(func() {
+		btProc = syscall.NewCallback(basketProc)
 		hand, _, _ := pLoadCursorW.Call(0, 32649)
 		wc := wndClassExW{lpfnWndProc: btProc, hInstance: hinst, hCursor: hand, lpszClassName: name}
 		wc.cbSize = uint32(unsafe.Sizeof(wc))
@@ -306,7 +354,7 @@ func runBasketTab() {
 		return
 	}
 	pSetLayeredWindowAttributes.Call(h, 0, 215, 2)
-	if hr, _, _ := pRegisterDragDrop.Call(h, uintptr(unsafe.Pointer(&bt.obj))); hr != 0 {
+	if hr, _, _ := pRegisterDragDrop.Call(h, target); hr != 0 {
 		logf("bac : dépôt impossible (0x%X)", uint32(hr))
 	}
 	bt.mu.Lock()
@@ -348,8 +396,14 @@ func setBasketHover(on bool) {
 	bt.mu.Lock()
 	h := bt.hwnd
 	bt.hover = on
+	over := bt.onOver
 	bt.mu.Unlock()
-	placeBasketTab(h)
+	if over != nil {
+		over(on)
+	}
+	if h != 0 {
+		placeBasketTab(h)
+	}
 }
 
 type formatEtc struct {

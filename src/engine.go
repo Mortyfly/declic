@@ -571,7 +571,7 @@ func (rc *runCtx) expand(s string) string {
 			case "wifi":
 				return plat.WifiSSID()
 			case "musique":
-				m, _ := plat.MediaNow()
+				m, _ := mediaNow()
 				if m.Artist != "" && m.Title != "" {
 					return m.Artist + " – " + m.Title
 				}
@@ -723,7 +723,7 @@ func (e *Engine) exec(a Action, def *ActionDef, rc *runCtx) (string, error) {
 	case "system":
 		return "", plat.System(raw("command"))
 	case "media":
-		return "", plat.Media(raw("key"), int(num("repeat", 1)))
+		return "", mediaKey(raw("key"), int(num("repeat", 1)))
 	case "keys":
 		return "", plat.SendKeys(raw("combo"))
 	case "wait":

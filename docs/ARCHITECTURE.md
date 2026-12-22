@@ -45,6 +45,7 @@ At the repository root: documentation, [`pages/`](../pages) (the [declic.run](ht
 | `remote_control.go` | Phone touchpad (off by default) and game dashboard |
 | `launcher*.go`, `fileindex.go`, `recent*.go` | Keyboard search (apps, files, settings, calculations) |
 | `buttons.go`, `widgets.go`, `glyphs.go` | Remote buttons with states, widgets |
+| `webmedia.go`, `extension/` | Browser extension (Chromium, off by default, embedded in the exe): queue, sharp artwork and controls for YouTube, Spotify, Deezer, FlaviBot; `page.js` holds one adapter per site; it only reaches `/ext/` on 127.0.0.1 with its own key |
 | `widgets_history.go`, `media_queue.go` | Data for full-size widgets: last 5 minutes, busiest apps, forecast; player queue (Cider) and tracks heard |
 | `audio_beat.go`, `audio_beat_windows.go` | Spectrum and tempo from the PC's own audio output (loopback, never the microphone), only while a widget asks for it; nothing is stored |
 | `media_wave.go`, `media_volume.go` | Waveform of the current track, noted while it plays (up to 10 minutes after the last widget poll, kept in memory only); volume of the player itself rather than the PC |
@@ -71,7 +72,7 @@ At the repository root: documentation, [`pages/`](../pages) (the [declic.run](ht
 | `palette.html`, `pair.html`, `qr.html`, `share.html`, `drop*.html`, `basket.html` | Small windows: search bar, tray, pairing, QR code, sharing, drop zone |
 | `console.css`, `console-mini.css`, `editor.css`, `themes/` | Styles and themes |
 | `mascot.js`, `mascot-roam.js` | Clic, the mascot, and its walks around the app |
-| `widget-big.js` | Full-size widgets, shared by the PC and the phone |
+| `widget-big.js` | Full-size widgets, shared by the PC and the phone; also single-widget pages (`mount`, page field `full`) |
 | `i18n.js`, `i18n/en.json` | Translations |
 | `connectors/` | Built-in connections (Home Assistant, Hue, WLED…) as `.declicplugin` files |
 | `dev/` | Connection guide and example, also shipped in the app |

@@ -1249,6 +1249,12 @@ html.fx .step .num { background: var(--flyout); }
 .basket-opts { display: grid; gap: 6px; margin-top: 6px; }
 .basket-opt { display: grid; grid-template-columns: 110px minmax(0, 1fr); align-items: center; gap: 10px; }
 .basket-opt select { min-width: 0; max-width: 380px; }
+.webext ol { margin: 6px 0; padding-left: 20px; display: grid; gap: 6px; font-weight: 400; }
+.webext li { font-size: 13px; color: var(--ink-2); }
+.feat-row .webext li > span { color: inherit; }
+.webext-note { margin: 6px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--muted); font-weight: 400; }
+.webext-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; }
+.webext-line code { overflow-wrap: anywhere; user-select: all; }
 .hw-stuck { margin-top: 6px; justify-self: start; min-width: 0; font-size: 12px; }
 .hw-stuck[hidden] { display: none; }
 .hw-media.guess .hw-ctl .hw-btn:not(.main) { visibility: hidden; }
@@ -1270,3 +1276,5 @@ html.fx .step .num { background: var(--flyout); }
 
 /* Fenêtre couverte par une autre : plus aucune animation. */
 .resting *, .resting *::before, .resting *::after { animation-play-state: paused !important; transition: none !important; }
+/* Page « un seul widget, en plein » : jusqu'au bas de la fenêtre. */
+.page.launcher:has(.wb-slot) { padding-bottom: 14px; }

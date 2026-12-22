@@ -44,12 +44,15 @@ func widgetRoutes(api *http.ServeMux) {
 		writeJSON(w, 200, map[string]any{"now": p, "past": perfPast.list(), "apps": topApps()})
 	})
 	api.HandleFunc("GET /api/media", func(w http.ResponseWriter, r *http.Request) {
-		m, err := plat.MediaNow()
+		m, err := mediaNow()
 		if err != nil && m.Error == "" {
 			m.Error = err.Error()
 		}
 		m.Music = m.isMusic()
 		m.App = prettyAppID(m.App)
+		if m.Site != "" {
+			m.App = m.Site
+		}
 		heard.note(m)
 		waves.see(m)
 		if isCider(m.App) && m.DurationMs > 0 {
@@ -65,7 +68,13 @@ func widgetRoutes(api *http.ServeMux) {
 		writeJSON(w, 200, map[string]bool{"ok": true})
 	})
 	api.HandleFunc("GET /api/media/art", func(w http.ResponseWriter, r *http.Request) {
-		b, err := os.ReadFile(mediaArtPath())
+		var b []byte
+		var err error
+		if v := r.URL.Query().Get("v"); strings.HasPrefix(v, "w") {
+			b = webArtBytes(v)
+		} else {
+			b, err = os.ReadFile(mediaArtPath())
+		}
 		if err != nil || len(b) == 0 {
 			http.Error(w, "", http.StatusNotFound)
 			return
@@ -86,7 +95,7 @@ func widgetRoutes(api *http.ServeMux) {
 			writeErr(w, 400, T("commande inconnue"))
 			return
 		}
-		if err := plat.Media(op, 1); err != nil {
+		if err := mediaKey(op, 1); err != nil {
 			writeErr(w, 500, err.Error())
 			return
 		}

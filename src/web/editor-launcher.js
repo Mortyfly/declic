@@ -89,7 +89,8 @@ function renderLauncherDom() {
   const note = h("p", { class: "help launch-note", hidden: true });
 
   const draw = () => {
-    const q = search.value.trim().toLowerCase();
+    const q = search.value.trim().toLowerCase(), full = q ? "" : pageFull(page);
+    if (!full && window.WidgetBig) WidgetBig.unmount();
     note.hidden = !q;
     if (q) {
       // La recherche porte toujours sur tous les raccourcis.
@@ -103,7 +104,12 @@ function renderLauncherDom() {
     // Colonnes choisies : jamais plus, mais moins si la fenêtre est trop étroite
     // pour des touches lisibles (92 px au moins) ; les widgets suivent.
     grid.style.gridTemplateColumns = page && page.cols ? `repeat(auto-fill, minmax(max(92px, calc((100% - ${page.cols - 1} * var(--gx, 16px)) / ${page.cols} - 0.5px)), 1fr))` : "";
-    if (page) {
+    if (full) {
+      S.widgetTicks = [];
+      const f = fullWidget(page, full);
+      grid.style.gridTemplateColumns = "";
+      grid.replaceChildren(f.slot); f.show();
+    } else if (page) {
       S.widgetTicks = [];
       const wOn = moduleOn("widgets");
       const cells = page.items.map((id, i) => {
@@ -169,9 +175,9 @@ function renderLauncherDom() {
             launcherPage = "";
             await savePages(pages().filter((p) => p.id !== page.id));
           } }, "Supprimer la page") : null,
-          moduleOn("widgets") ? h("button", { class: "btn", onclick: () => addWidgetMenu(page) }, h("span", { class: "ico" }, "\uE710"), "Ajouter un widget") : null,
+          moduleOn("widgets") && !pageFull(page) ? h("button", { class: "btn", onclick: () => addWidgetMenu(page) }, h("span", { class: "ico" }, "\uE710"), "Ajouter un widget") : null,
           h("button", { class: "btn", title: "Créer un fichier .declic avec cette page et ses raccourcis", onclick: () => exportPageUI(page) }, "Exporter la page"),
-          h("span", { class: "help" }, "Glisser les touches et les widgets pour les ranger (Échap annule, Alt + flèches au clavier), × pour les retirer de la page."),
+          h("span", { class: "help" }, pageFull(page) ? "Ce widget occupe toute la page. Ses touches et ses autres widgets sont gardés : ils reviennent avec « Touches et widgets »." : "Glisser les touches et les widgets pour les ranger (Échap annule, Alt + flèches au clavier), × pour les retirer de la page."),
           pageLayoutBar(page))
       : null;
   } else {
@@ -808,10 +814,16 @@ function pageLayoutBar(page) {
   if ((page.where || "").startsWith("dev:") && !whereOpts.some(([v]) => v === page.where)) whereOpts.push([page.where, "Un appareil oublié"]);
   const whereSel = h("select", { "aria-label": "Afficher la page sur", onchange: (e) => update({ where: e.target.value }) },
     whereOpts.map(([v, l]) => h("option", { value: v, selected: (page.where || "") === v, translate: v.startsWith("dev:") ? "no" : null }, l)));
+  const full = pageFull(page);
+  const fullSel = moduleOn("widgets") && FULL_WIDGETS().length ? h("select", { "aria-label": "Affichage de la page", onchange: (e) => update({ full: e.target.value }) },
+    h("option", { value: "", selected: !full }, "Touches et widgets"),
+    h("optgroup", { label: "Un seul widget, en plein" }, FULL_WIDGETS().map((k) => h("option", { value: "w:" + k, selected: full === k }, WIDGETS[k].name)))) : null;
   return h("div", { class: "page-layout" },
+    fullSel ? h("label", { class: "inline-field" }, h("span", {}, "Affichage"), fullSel) : null,
+    full && WIDGETS[full].opts ? h("button", { class: "btn", onclick: () => widgetOptsDialog(page, "w:" + full) }, "Régler le widget") : null,
     moduleOn("phone") ? h("label", { class: "inline-field" }, h("span", {}, "Afficher sur"), whereSel) : null,
-    h("label", { class: "inline-field" }, h("span", {}, "Colonnes"), colsSel),
-    moduleOn("phone") ? h("label", { class: "inline-field" }, h("span", {}, "Sur les appareils"), phoneSel) : null,
+    full ? null : h("label", { class: "inline-field" }, h("span", {}, "Colonnes"), colsSel),
+    moduleOn("phone") && !full ? h("label", { class: "inline-field" }, h("span", {}, "Sur les appareils"), phoneSel) : null,
     moduleOn("phone") && page.where !== "pc" ? pageAppsField(page, update) : null,
     moduleOn("phone") ? h("p", { class: "help" }, "Chaque téléphone ou tablette range ses pages à part (appui long sur une touche) : colonnes en portrait et en paysage, taille des widgets, pages à lui. Le PC ne bouge pas.") : null);
 }

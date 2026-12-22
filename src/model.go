@@ -138,6 +138,7 @@ type Config struct {
 	BasketSide        string       `json:"basketSide,omitempty"`      // emplacement : left, top-right… (basketSpots) ; vide = à droite
 	BasketShow        string       `json:"basketShow,omitempty"`      // hover (cachée, sort au survol), open (le survol ouvre le bac) ; vide = toujours là
 	BasketScreen      string       `json:"basketScreen,omitempty"`    // mouse (l'écran où est la souris) ; vide = écran principal
+	WebExt            bool         `json:"webExt,omitempty"`          // extension de navigateur (webmedia.go)
 	WebKeywords       []WebKeyword `json:"webKeywords,omitempty"`     // « lbc perceuse » : recherche sur un site choisi
 	LauncherWinKey    bool         `json:"launcherWinKey,omitempty"`
 	LauncherKeepAwake bool         `json:"launcherKeepAwake,omitempty"` // ne pas endormir le mini-lanceur caché
@@ -239,6 +240,9 @@ type LauncherPage struct {
 	Sizes     map[string]string `json:"sizes,omitempty"`
 	// Réglages des widgets (ville de la météo, nom de la variable…).
 	WOpts map[string]map[string]string `json:"wopts,omitempty"`
+	// Un seul widget qui prend toute la page (« w:media ») ; "" : la grille.
+	// Les éléments de la page sont gardés pour le retour à la grille.
+	Full string `json:"full,omitempty"`
 	// Où la page s'affiche : "" (PC et appareils), "pc", "phone" (tous les
 	// appareils, pas le PC) ou "dev:<id>" (un seul appareil).
 	Where string `json:"where,omitempty"`
@@ -266,6 +270,8 @@ type DeviceLayout struct {
 	ColsLand int               `json:"colsLand,omitempty"` // en paysage (0 = auto)
 	Sizes    map[string]string `json:"sizes,omitempty"`
 	Hidden   bool              `json:"hidden,omitempty"` // page masquée sur cet appareil
+	// Widget en plein sur cet appareil : nil = comme sur le PC, "" = la grille.
+	Full *string `json:"full,omitempty"`
 }
 
 // RemoteDevice : un téléphone ou une tablette qui a ouvert la télécommande.
@@ -349,6 +355,16 @@ func keyCount(items []string) int {
 // Widgets qu'une page peut contenir.
 var widgetKinds = []string{"media", "perf", "apps", "volume", "mixer", "obs", "var", "timer", "weather", "clip", "net", "clock", "date", "batteries", "game"}
 
+// Widgets qui peuvent prendre toute une page : ceux que widget-big.js montre en grand.
+var fullKinds = []string{"media", "perf", "game", "net", "weather", "mixer", "volume", "batteries", "obs", "clip", "timer", "clock", "date"}
+
+func cleanFull(id string) string {
+	if k, ok := strings.CutPrefix(id, "w:"); ok && slices.Contains(fullKinds, k) {
+		return id
+	}
+	return ""
+}
+
 func isWidgetItem(id string) bool {
 	k, ok := strings.CutPrefix(id, "w:")
 	if !ok {
@@ -407,6 +423,7 @@ func cleanPages(in []LauncherPage, exists func(string) bool) []LauncherPage {
 		if p.PhoneCols != 0 && (p.PhoneCols < 2 || p.PhoneCols > 4) {
 			p.PhoneCols = 0
 		}
+		p.Full = cleanFull(p.Full)
 		p.Apps = cleanPageApps(p.Apps)
 		if p.AppsMode != "open" || p.Apps == "" {
 			p.AppsMode = ""
@@ -420,6 +437,10 @@ func cleanPages(in []LauncherPage, exists func(string) bool) []LauncherPage {
 				continue
 			}
 			dd := *d
+			if dd.Full != nil {
+				f := cleanFull(*dd.Full)
+				dd.Full = &f
+			}
 			if dd.Own {
 				if dd.Items == nil {
 					dd.Items = slices.Clone(phoneItems(p))

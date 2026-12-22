@@ -45,6 +45,7 @@ func TestDevicesPages(t *testing.T) {
 		ColsLand int               `json:"colsLand"`
 		Sizes    map[string]string `json:"sizes"`
 		Where    string            `json:"where"`
+		Full     string            `json:"full"`
 	}
 	pagesOf := func(dev string) []pg {
 		var out []pg
@@ -72,6 +73,18 @@ func TestDevicesPages(t *testing.T) {
 	if strings.Join(p.Items, ",") != "k1,k2,w:media" || p.Sizes["w:media"] != "l" {
 		t.Fatalf("PC : %+v", p)
 	}
+	// Un seul widget en plein sur l'iPad : les autres gardent la grille.
+	do(ipad, "POST", "/api/pages/p1/settings", `{"full":"w:media"}`)
+	if a, b := pagesOf(ipad)[0], pagesOf(tel)[0]; a.Full != "w:media" || len(a.Items) != 3 || b.Full != "" || app.store.Config().LauncherPages[0].Full != "" {
+		t.Fatalf("en plein : %+v %+v", a, b)
+	}
+	// Choisi sur le PC, il vaut partout sauf où l'appareil a son choix.
+	do(ipad, "POST", "/api/pages/p1/settings", `{"full":""}`)
+	_ = app.store.UpdateConfig(func(c *Config) { c.LauncherPages[0].Full = "w:clock" })
+	if a, b := pagesOf(ipad)[0], pagesOf(tel)[0]; a.Full != "" || b.Full != "w:clock" {
+		t.Fatalf("en plein partout : %+v %+v", a, b)
+	}
+	_ = app.store.UpdateConfig(func(c *Config) { c.LauncherPages[0].Full = "" })
 	// Une page créée sur le téléphone n'apparaît que sur lui.
 	do(tel, "POST", "/api/pages", `{"name":"Perso"}`)
 	if len(pagesOf(tel)) != 2 || len(pagesOf(ipad)) != 1 {

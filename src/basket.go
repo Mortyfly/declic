@@ -103,19 +103,24 @@ func (b *basketStore) add(paths []string, text string) (int, error) {
 
 // addImage enregistre une image sans fichier, puis la met dans le bac.
 func (b *basketStore) addImage(data []byte, name string) error {
-	dir := filepath.Join(b.dir, "bac")
-	if err := os.MkdirAll(dir, 0o755); err != nil {
+	p, err := saveBasketImage(b.dir, data, name)
+	if err != nil {
 		return err
+	}
+	_, err = b.add([]string{p}, "")
+	return err
+}
+
+func saveBasketImage(dir string, data []byte, name string) (string, error) {
+	dir = filepath.Join(dir, "bac")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return "", err
 	}
 	if name = basketFileName(name); name == "" {
 		name = "Image " + time.Now().Format("2006-01-02 15.04.05") + ".png"
 	}
 	p := uniquePath(dir, name)
-	if err := os.WriteFile(p, data, 0o644); err != nil {
-		return err
-	}
-	_, err := b.add([]string{p}, "")
-	return err
+	return p, os.WriteFile(p, data, 0o644)
 }
 
 func (b *basketStore) remove(id string) error {

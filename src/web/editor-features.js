@@ -18,6 +18,7 @@ const MODULES = [
   { id: "states", icon: "", title: "Boutons à états", desc: "Des touches qui changent d'apparence : Wi-Fi, micro, OBS, appli ouverte…" },
   { id: "automations", icon: "", title: "Automatisations", desc: "Des raccourcis qui se lancent tout seuls : à une heure, en branchant un casque, à l'ouverture d'une appli…" },
   { id: "basket", icon: "\uE7B8", opt: "basket", title: "Bac à ingrédients", desc: "Une languette au bord de l'écran où empiler fichiers, textes et images, puis un raccourci traite le tout." },
+  { id: "webext", icon: "\uE774", opt: "webExt", title: "Extension de navigateur", desc: "La liste d'attente, une pochette nette et toutes les commandes pour YouTube, Spotify, Deezer et FlaviBot, dans le widget Média." },
   { id: "widgets", icon: "", title: "Widgets", desc: "Lecture en cours et performances du PC, sur l'Accueil et le téléphone." },
 ];
 
@@ -83,11 +84,37 @@ function basketOptions() {
     h("p", { class: "help" }, "Cachée, la languette sort aussi quand un fichier est glissé vers ce bord. Rien ne sort pendant un jeu ou une vidéo en plein écran."));
 }
 
+// Mode d'emploi de l'extension : ses fichiers sont écrits par Declic, le
+// navigateur les prend tels quels (aucune boutique, aucun compte).
+function webExtHelp() {
+  const state = h("p", { class: "webext-note", role: "status" }), dir = h("code", { class: "webext-dir" });
+  const box = h("div", { class: "webext" },
+    h("ol", {},
+      h("li", {}, h("span", {}, "Dans le navigateur (Chrome, Edge, Brave, Helium, Opera, Vivaldi), ouvrir cette adresse :"), h("span", { class: "webext-line" }, h("code", {}, "chrome://extensions"), copyBtn("chrome://extensions"))),
+      h("li", {}, "Activer « Mode développeur »."),
+      h("li", {}, h("span", {}, "Cliquer sur « Charger l'extension non empaquetée » et choisir ce dossier :"), h("span", { class: "webext-line" }, dir, h("button", { class: "btn small", onclick: async () => {
+        try { await navigator.clipboard.writeText(dir.textContent); toast("Copié."); } catch (_) { toast("Copie impossible ici : sélectionner le texte à la main.", true); } } }, "Copier"),
+        h("button", { class: "btn small", onclick: () => api("POST", "/api/webext/open").catch((e) => toast(e.message, true)) }, "Ouvrir"))),
+      h("li", {}, "Dans l'onglet qui s'ouvre, autoriser les sites voulus.")),
+    state,
+    h("p", { class: "webext-note" }, "Seuls les sites autorisés sont lus : titre, pochette, position et liste d'attente. L'extension ne parle qu'à Declic, sur ce PC. Declic demande seulement les pochettes aux serveurs d'images de ces sites. Firefox n'est pas pris en charge."));
+  const look = async () => {
+    if (box.isConnected || !box._seen) try {
+      const x = await api("GET", "/api/webext");
+      box._seen = true; dir.textContent = x.dir;
+      state.textContent = x.apps.length ? t("Relié. En ce moment :") + " " + x.apps.join(", ") : t(x.seen ? "Relié. Rien ne joue dans les sites autorisés." : "Pas encore relié à un navigateur.");
+    } catch (_) {}
+    if (box.isConnected) setTimeout(look, 3000);
+  };
+  setTimeout(look);
+  return box;
+}
+
 function featuresCard() {
   const rows = MODULES.map((m) => h("div", { class: "feat-row" },
     h("span", { class: "ico", "aria-hidden": "true" }, m.icon),
     h("span", { class: "tx" }, h("strong", {}, m.title), h("span", {}, m.desc),
-      m.id === "basket" && moduleOn("basket") ? basketOptions() : null),
+      m.id === "basket" && moduleOn("basket") ? basketOptions() : m.id === "webext" && moduleOn("webext") ? webExtHelp() : null),
     h("label", { class: "switch", title: m.title }, h("input", { type: "checkbox", checked: moduleOn(m.id), "aria-label": m.title,
       onchange: async (e) => { await setModule(m.id, e.target.checked); renderSettings(); } }))));
   return h("div", { class: "card panel", id: "set-features" },

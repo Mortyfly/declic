@@ -11,6 +11,10 @@
        mascot: () => vrai si la mascotte se montre, touch: vrai sur un téléphone,
      });
 
+   Une page peut aussi n'être qu'un seul widget, posé dans la page au lieu de
+   flotter : WidgetBig.mount(place, { kind, title, opts, timer }, host) et
+   WidgetBig.unmount(). host.menu : le bouton « … » de la page (téléphone).
+
    Une vue = une fonction de VIEWS qui remplit le corps et rend { every, tick,
    stop }. Rien ne tourne quand la vue est fermée. */
 (function () {
@@ -163,8 +167,10 @@
 
     // La mascotte, debout sur la pochette, danse sur le tempo.
     let clic = null, dance = "", danceAt = 0;
-    if (window.Mascot && host.mascot && host.mascot()) { clic = Mascot.create({ size: 62, className: "wb-clic" }); clic._room = () => (art.getBoundingClientRect().top - body.getBoundingClientRect().top) / 62; art.append(clic); }
+    // Sur une page entière, c'est celle qui se promène qui vient y danser.
+    if (window.Mascot && !w.ctx.page && host.mascot && host.mascot()) { clic = Mascot.create({ size: 62, className: "wb-clic" }); clic._room = () => (art.getBoundingClientRect().top - body.getBoundingClientRect().top) / 62; art.append(clic); }
     const moves = () => {
+      art.dataset.track = key; art.classList.toggle("music", !!(m.playing && m.music));
       if (!clic) return;
       const on = m.playing && m.music;
       if (!on) { if (dance) { dance = ""; Mascot.pose(clic, null); clic.classList.remove("m-on"); } return; }
@@ -184,7 +190,7 @@
       // Sans les ondes, il ne reste que le tempo de la danse : une écoute toutes les deux secondes suffit.
       if (!showBars && (!clic || Date.now() - heardAt < 2000)) return;
       heardAt = Date.now();
-      if (busy || document.hidden || !m.playing) return;
+      if (busy || document.hidden || w.ctx.off || !m.playing) return;
       busy = true;
       try {
         const r0 = performance.now(), a = await host.api("GET", "/api/audio/live?since=" + seq), r1 = performance.now();
@@ -201,7 +207,7 @@
       const g = c.getContext("2d"); g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, w0, h0);
       return [g, w0, h0];
     };
-    const round = (g, x, y, w1, h1, r) => { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w1, h1, Math.min(r, w1 / 2, h1 / 2)); else g.rect(x, y, w1, h1); g.fill(); };
+    const round = (g, x, y, w1, h1, r) => { if (w1 <= 0 || h1 <= 0) return; g.beginPath(); if (g.roundRect) g.roundRect(x, y, w1, h1, Math.min(r, w1 / 2, h1 / 2)); else g.rect(x, y, w1, h1); g.fill(); };
     const paint = () => {
       const p = drag >= 0 ? drag * st.dur : pos();
       now.textContent = clock(p); end.textContent = st.dur ? clock(st.dur) : "–:––";
@@ -220,7 +226,7 @@
     const beat = (ts) => { // une image
       if (cur !== w.ctx) return;
       w.raf = requestAnimationFrame(beat);
-      if (document.hidden) return;
+      if (document.hidden || w.ctx.off) return;
       if (ts >= next) {
         next = Math.max(next + 1000 / fps, ts - 60);
         const f = queue.shift(); let sum = 0;
@@ -251,7 +257,10 @@
         go.title = t("Écouter maintenant");
         const act = async (o) => { try { await host.api("POST", "/api/media/queue", { op: o, id: x.id, at: i }); if (o === "next") host.toast(t("Joué juste après.")); } catch (e) { tell(e); } queueAt = 0; setTimeout(() => cur === w.ctx && run(cur), 400); };
         go.addEventListener("click", () => { if (host.haptic) host.haptic(); act("play"); });
-        li.append(btn("mini", "up", "Jouer juste après", () => act("next")), btn("mini", "x", "Retirer de la liste", () => act("remove")));
+        const ops = (lastQ && lastQ.ops) || ["play", "next", "remove"]; // chaque site a ses limites
+        if (!ops.includes("play")) go.disabled = true;
+        if (ops.includes("next")) li.append(btn("mini", "up", "Jouer juste après", () => act("next")));
+        if (ops.includes("remove")) li.append(btn("mini", "x", "Retirer de la liste", () => act("remove")));
       }
       return li;
     };
@@ -267,6 +276,18 @@
       if (!has) list.append(el("p", "wb-note", q.why || (m.title && !/cider/i.test(m.app || "") ? t("Ce lecteur ne donne pas sa liste d'attente à Windows. Les morceaux entendus s'ajoutent ici.") : t("Les morceaux entendus s'ajoutent ici."))));
       list.scrollTop = top;
     };
+    // Un lecteur qui démarre ou change de morceau donne sa liste en retard (rien,
+    // ou l'ancienne) : elle est relue chaque seconde jusqu'à ce que le morceau
+    // en cours soit le bon, sans jamais retenir le reste du widget.
+    let songAt = 0, reading = 0;
+    const plain = (x) => String(x || "").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+    const settled = () => { const c = ((lastQ && lastQ.queue) || []).find((x) => x.current); return !!c && plain(c.title) === plain(m.title); };
+    const readQueue = async () => {
+      if (Date.now() - reading < 8000 || Date.now() - queueAt < (!settled() && Date.now() - songAt < 20000 ? 900 : 4000)) return;
+      queueAt = reading = Date.now();
+      try { const q = await host.api("GET", "/api/media/queue"); if (cur === w.ctx) { lastQ = q; drawList(); } } catch (_) {}
+      reading = 0;
+    };
     const live = setInterval(listen, 120);
     w.raf = requestAnimationFrame(beat);
     return {
@@ -279,7 +300,7 @@
         vApp.setAttribute("aria-pressed", String(!wantPC)); vPC.setAttribute("aria-pressed", String(wantPC));
         mute._on = v.muted; setIco(mute, v.muted ? "mute" : "vol"); mute.classList.toggle("on", v.muted); vol.set(v.level); if (!vol._hold) volN.textContent = v.level;
         const k = (m.title || "") + "|" + (m.artist || "");
-        if (k !== key) { key = k; queueAt = 0; hold = 0; }
+        if (k !== key) { key = k; queueAt = 0; hold = 0; songAt = Date.now(); }
         title.textContent = m.title || t(m.error ? "Rien en lecture" : "Lecture en cours"); artist.textContent = m.artist || ""; album.textContent = [m.album, m.app].filter(Boolean).join(" · ");
         setIco(play, m.playing ? "pause" : "play"); body.classList.toggle("playing", !!m.playing);
         // Juste après un saut, Windows annonce encore l'ancienne position.
@@ -287,7 +308,7 @@
         wave.classList.toggle("fixed", !m.seek);
         shuffle.hidden = !m.canShuffle; shuffle.classList.toggle("on", !!m.shuffle); shuffle.setAttribute("aria-pressed", String(!!m.shuffle));
         repeat.hidden = !m.canRepeat; repeat.classList.toggle("on", !!m.repeat && m.repeat !== "off"); one.hidden = m.repeat !== "one";
-        b10.hidden = f10.hidden = !m.seek || !!m.music;
+        b10.hidden = f10.hidden = !m.seek || (!!m.music && m.site !== "YouTube");
         moves(); paint();
         if ((m.art || "") !== artId) {
           artId = m.art || "";
@@ -299,7 +320,7 @@
           const im = new Image(), id = artId; im.onload = () => { if (id !== artId) return; art.classList.toggle("wide", im.naturalWidth > im.naturalHeight * 1.3); art.style.setProperty("--w", Math.max(220, im.naturalWidth * 1.8) + "px"); }; im.onerror = () => art.classList.remove("wide");
           if (u) im.src = u; else art.classList.remove("wide");
         }
-        if (Date.now() - queueAt > 6000) { queueAt = Date.now(); try { lastQ = await host.api("GET", "/api/media/queue"); drawList(); } catch (_) {} }
+        readQueue();
       },
       stop() { clearInterval(live); cancelAnimationFrame(w.raf); if (artURL) URL.revokeObjectURL(artURL); },
     };
@@ -503,7 +524,49 @@
     const r = c.card && c.card.isConnected ? c.card.getBoundingClientRect() : null;
     return flip(c.box, r, true).then(() => { c.veil.remove(); const f = c.card && c.card.querySelector(".wb-open"); if (f && c.byKey) f.focus({ preventScroll: true }); });
   }
+  // Une page entière pour un seul widget. Redessiner la page garde la vue en
+  // place ; elle s'arrête quand sa page n'est plus à l'écran.
+  function mount(slot, w, h) {
+    if (!VIEWS[w.kind] || (w.kind === "timer" && !w.timer)) return false;
+    const sig = JSON.stringify([w.kind, w.opts || {}]);
+    slot.classList.add("wb-slot");
+    if (cur && cur.page === sig) {
+      if (cur.box.parentNode !== slot) slot.replaceChildren(cur.box);
+      cur.fit(); run(cur); return true;
+    }
+    if (cur) { if (cur.page) unmount(); else close(); }
+    host = h; style();
+    const box = el("section", "wb-box wb-page"), body = el("div", "wb-body"), err = el("p", "wb-err"); err.hidden = true;
+    box.setAttribute("aria-label", t(w.title || "")); box.dataset.kind = w.kind; box.append(err, body);
+    if (h.menu) { const b = el("button", "wb-grab wb-more", "…"); b.type = "button"; b.title = t("Page…"); b.setAttribute("aria-label", t("Page…")); b.addEventListener("click", () => h.menu()); box.append(b); }
+    const c = { box, err, page: sig, off: false };
+    // Du haut de la place jusqu'au bas de l'écran.
+    c.fit = () => {
+      const p = box.parentNode; if (!p) return;
+      let top = p.getBoundingClientRect().top; // page remise en haut, où qu'elle ait défilé
+      for (let e = p.parentNode; e && e.nodeType === 1; e = e.parentNode) top += e.scrollTop;
+      const v = Math.max(250, Math.floor(innerHeight - top - (h.below ? h.below() : 32))) + "px";
+      if (p.style.height !== v) p.style.height = v;
+    };
+    w.ctx = c; cur = c;
+    c.view = VIEWS[w.kind](body, w);
+    slot.replaceChildren(box); c.fit();
+    c.size = () => { c.fit(); run(c); }; window.addEventListener("resize", c.size);
+    run(c); c.iv = setInterval(() => { if (!document.hidden && !c.off) run(c); }, c.view.every);
+    c.watch = setInterval(() => {
+      if (!box.isConnected) { if (cur === c) unmount(); return; }
+      const off = !box.offsetParent; if (!off) c.fit();
+      if (c.off && !off) { c.off = off; run(c); } c.off = off;
+    }, 1000);
+    return true;
+  }
+  function unmount() {
+    const c = cur; if (!c || !c.page) return;
+    cur = null; clearInterval(c.iv); clearInterval(c.watch); if (c.view.stop) c.view.stop();
+    window.removeEventListener("resize", c.size); c.box.remove();
+  }
   function open(w, h) {
+    if (cur && cur.page && !cur.box.offsetParent) unmount();
     if (cur || !VIEWS[w.kind] || (w.kind === "timer" && !w.timer)) return false;
     host = h; style();
     const veil = el("div", "wb-veil"), box = el("div", "wb-box"), top = el("div", "wb-top"), body = el("div", "wb-body"), err = el("p", "wb-err"); err.hidden = true;
@@ -647,6 +710,21 @@ html.wb-on { overflow: hidden; } html.wb-on .toast { z-index: 90; }
 .wb-ring { --p: 100%; width: min(46vh, 74vw, 380px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(closest-side, var(--bg) 91%, transparent 92%), conic-gradient(var(--accent) var(--p), color-mix(in srgb, var(--ink) 11%, transparent) 0); } .wb-ring.over { animation: wb-over 1s ease-in-out infinite alternate; } @keyframes wb-over { to { opacity: .45; } }
 .wb-time { font-size: clamp(48px, 10vh, 92px); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; } .wb-time.xl { font-size: clamp(56px, 15vw, 190px); }
 .wb-cal { display: grid; grid-template-columns: repeat(7, minmax(36px, 52px)); gap: 4px; margin-top: 12px; } .wb-cal > * { height: 38px; display: grid; place-items: center; border-radius: 19px; } .wb-cal small, .wb-cal .we { color: var(--muted); } .wb-cal .on { background: var(--accent); color: var(--accent-ink, #fff); font-weight: 700; }
+/* Une page entière pour un seul widget. */
+.wb-slot { grid-column: 1 / -1; min-width: 0; }
+.wb-box.wb-page { --wb-mark: var(--accent); --wb-line: var(--line); width: 100%; height: 100%; min-height: 0; max-height: none; border-radius: 20px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent); container: wbpage / size; }
+.wb-page .wb-body { padding-top: 20px; }
+.wb-more { position: absolute; right: 10px; top: 10px; z-index: 3; font-size: 20px; font-weight: 700; line-height: 1; }
+.wb-page .wb-art { margin-top: 44px; }
+/* Petite place : pochette en haut, et la liste se fait défiler avec le reste. */
+@container wbpage (min-width: 600px) and (max-height: 600px) {
+  .wb-media { overflow: auto; grid-template-rows: auto minmax(200px, 1fr); } .wb-media .wb-art { align-self: start; } .wb-media .wb-list { overflow: visible; }
+}
+@container wbpage (min-width: 1000px) and (min-height: 470px) {
+  .wb-media { grid-template: "art side" minmax(0, 1fr) "info side" auto / minmax(0, 1.15fr) minmax(330px, 1fr); gap: 22px 40px; }
+  .wb-media .wb-art { width: min(100%, 100cqh - 420px, 560px); min-width: 130px; } .wb-media .wb-art.wide { width: min(100%, (100cqh - 420px) * 1.777, 760px, var(--w, 420px) * 1.5); }
+  .wb-media .wb-info { width: 100%; max-width: 760px; justify-self: center; text-align: center; } .wb-media .wb-list { grid-template-columns: minmax(0, 1fr); overflow: auto; } .wb-media { overflow: hidden; } .wb-media .wb-art { align-self: end; }
+}
 @media (max-width: 760px) {
   .wb-veil .wb-box { height: 100%; }
   .wb-veil { padding: max(14px, env(safe-area-inset-top)) 12px max(14px, env(safe-area-inset-bottom)); }
@@ -662,5 +740,5 @@ html.wb-on { overflow: hidden; } html.wb-on .toast { z-index: 90; }
 @media (prefers-reduced-motion: reduce) { .wb-veil, .wb-ring { animation: none !important; } }`;
   function style() { if (document.getElementById("wb-css")) return; const s = el("style"); s.id = "wb-css"; s.textContent = CSS; document.head.append(s); }
   style();
-  window.WidgetBig = { open, close, attach, has: (k) => !!VIEWS[k], get on() { return !!cur; } };
+  window.WidgetBig = { open, close, attach, mount, unmount, has: (k) => !!VIEWS[k], get on() { return !!cur; } };
 })();

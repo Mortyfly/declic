@@ -282,6 +282,10 @@ type MediaInfo struct {
 	Skipped bool `json:"skipped,omitempty"`
 	// Stuck : le service de lecture de Windows ne répond plus (à relancer).
 	Stuck bool `json:"stuck,omitempty"`
+	// Site : lecteur d'un onglet, donné par l'extension de navigateur.
+	Site string `json:"site,omitempty"`
+	web  string // son onglet
+	away bool   // son qui ne sort pas du navigateur (FlaviBot)
 }
 
 // AudioSession : une appli du mélangeur de volume.

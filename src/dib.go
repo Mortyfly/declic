@@ -10,6 +10,8 @@ import (
 	_ "image/gif"
 	_ "image/jpeg"
 	"image/png"
+
+	_ "golang.org/x/image/webp"
 )
 
 // dibToPNG convertit une image du presse-papier Windows (format CF_DIB :
@@ -110,7 +112,7 @@ func bgraToPNG(px []byte, w, h int) ([]byte, error) {
 
 const maxImagePixels = 150_000_000
 
-// decodeImage lit un PNG, JPEG ou GIF.
+// decodeImage lit un PNG, JPEG, GIF ou WebP.
 func decodeImage(b []byte) (image.Image, string, error) {
 	// Taille vérifiée avant de décoder : une image piégée de 30 000 × 30 000
 	// demanderait plusieurs Go de mémoire.
@@ -122,7 +124,12 @@ func decodeImage(b []byte) (image.Image, string, error) {
 		if len(b) > 12 && string(b[4:8]) == "ftyp" {
 			return nil, "", errors.New("format HEIC non pris en charge : sur l'iPhone, ajouter l'action « Convertir l'image » (JPEG) avant l'envoi")
 		}
-		return nil, "", errors.New("image illisible (formats acceptés : PNG, JPEG, GIF)")
+		for _, sig := range []string{"\x89PNG", "\xff\xd8\xff", "GIF8", "RIFF"} {
+			if bytes.HasPrefix(b, []byte(sig)) { // bon format, contenu coupé ou vide
+				return nil, "", errors.New("image abîmée ou incomplète : elle ne s'ouvre pas")
+			}
+		}
+		return nil, "", errors.New("image illisible (formats acceptés : PNG, JPEG, GIF, WebP)")
 	}
 	return img, format, nil
 }

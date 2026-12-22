@@ -820,6 +820,7 @@
   @media (max-width: 460px) { body[data-tab="keys"] header { gap: 8px; } body[data-tab="keys"] header h1 { font-size: 23px; } body[data-tab="keys"] header .chev { display: none; } }
   html.deck header, html.deck .tabbar, html.deck #keysHint, html.deck .notice { display: none !important; }
   html.deck body { padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) calc(max(10px, env(safe-area-inset-bottom)) + 34px) max(10px, env(safe-area-inset-left)); }
+  html:not(.deck) #grid > .wb-slot { margin-bottom: -28px; } /* le bas de page vide ne fait pas défiler */
   html.deck main, html.deck body[data-tab="keys"] main { max-width: none; }
   html.deck section.tab[data-tab="keys"] { min-height: 0; }
   .deck-exit { position: fixed; right: max(10px, env(safe-area-inset-right)); bottom: max(8px, env(safe-area-inset-bottom)); z-index: 30; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%;
@@ -1364,7 +1365,7 @@ function pageKey() { return "declic.page." + (CUR.id || "home"); }
 function drawPageBar() {
   const bar = $("#pagebar"), nav = $("#pagenav");
   const n = pages.length;
-  bar.hidden = n < 2; nav.hidden = n < 2;
+  bar.hidden = n < 2; nav.hidden = n < 2 || !!fullKind(pages[pageIdx]); // en plein : toute la hauteur au widget
   $("#keysHint").hidden = n >= 2;
   bar.replaceChildren(...pages.map((p, i) => {
     const b = el("button", "", p.name);
@@ -1433,7 +1434,7 @@ $("#pageNext").addEventListener("click", () => { haptic(); goPage(pageIdx + 1, 1
 (function () { // balayage gauche / droite sur les touches
   let x0 = null, y0 = 0;
   const g = $("#grid");
-  g.addEventListener("touchstart", (e) => { if (e.touches.length === 1) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; } }, { passive: true });
+  g.addEventListener("touchstart", (e) => { x0 = null; if (e.target.closest("input, .wb-wave")) return; if (e.touches.length === 1) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; } }, { passive: true });
   g.addEventListener("touchend", (e) => {
     if (x0 === null || pages.length < 2 || editing) return;
     const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
@@ -1469,9 +1470,29 @@ const bigHost = {
   clips: () => wcall("GET", "/api/clipboard/history"), copy: async (c) => copyText(c.text),
   mascot: () => store("declic.mascotRoam") !== "off",
 };
+// Une page peut n'être qu'un seul widget, en plein.
+const FULL_WIDGETS = () => (pcWidgets && window.WidgetBig ? Object.keys(WIDGETS).filter((k) => WidgetBig.has(k === "game" ? "perf" : k)) : []);
+function fullKind(page) { const k = page && page.full ? page.full.slice(2) : ""; return k && FULL_WIDGETS().includes(k) ? k : ""; }
+const fullTimers = {};
+const fullHost = { ...bigHost, touch: false, menu: () => { haptic(); $("#editPage").click(); },
+  below: () => { const b = document.querySelector(".tabbar").getBoundingClientRect(); return b.height ? b.height + 12 : 44; } };
+function drawFull(grid, page, kind, dir) {
+  const opts = (page.opts || {})["w:" + kind] || {}, id = page.id + JSON.stringify(opts);
+  let timer = null;
+  if (kind === "timer") timer = fullTimers[id] = fullTimers[id] || makeWidget(kind, opts)._timer;
+  let slot = grid.querySelector(":scope > .wb-slot");
+  if (!slot || grid.children.length > 1) { slot = el("div"); grid.replaceChildren(slot); }
+  grid.style.gridTemplateColumns = "minmax(0, 1fr)";
+  grid.classList.remove("tight", "tighter", "cols-wide", "editing", "slide-l", "slide-r");
+  if (dir) { void grid.offsetWidth; grid.classList.add(dir > 0 ? "slide-l" : "slide-r"); }
+  WidgetBig.mount(slot, { kind: kind === "game" ? "perf" : kind, title: WIDGETS[kind], opts, timer }, fullHost);
+}
 function drawKeys(dir) {
   const grid = $("#grid");
-  const page = pages[pageIdx];
+  const page = pages[pageIdx], full = fullKind(page);
+  $("#editAdd").hidden = !!full;
+  if (full) { lastCols = gridCols(page); drawFull(grid, page, full, dir); return; }
+  if (window.WidgetBig) WidgetBig.unmount();
   const byId = new Map(allKeys.map((k) => [k.id, k]));
   const items = page ? page.items.filter((id) => id.startsWith("w:") ? (WIDGETS[id.slice(2)] || id.startsWith("w:p.")) : byId.has(id)) : allKeys.map((k) => k.id);
   const cols = gridCols(page);
@@ -1488,7 +1509,9 @@ function drawKeys(dir) {
   if (!items.length && page && page.id !== "*" && allKeys.length) { // page vide : la remplir d'ici
     const note = emptyNote("Cette page est vide."), b = el("button", "act primary", "Ajouter des touches et des widgets");
     b.addEventListener("click", () => { haptic(); if (!editing) setEditing(true); $("#editAdd").click(); });
-    note.append(b); grid.append(note); return;
+    note.append(b);
+    if (FULL_WIDGETS().length) { const f = el("button", "act", "Un seul widget, en plein"); f.addEventListener("click", () => { haptic(); fullSheet(page); }); note.append(f); }
+    grid.append(note); return;
   }
   if (!items.length) { grid.append(emptyNote(allKeys.length ? "Aucune touche sur cette page." : "Aucun raccourci accessible. Sur le PC, activer « Accessible depuis le téléphone » dans un raccourci.")); return; }
   for (const id of items) {
@@ -1603,8 +1626,10 @@ $("#editPage").addEventListener("click", () => {
   const portrait = [el("h4", "", "Colonnes en portrait"), segOf("cols", [0, 2, 3, 4, 5, 6])];
   const land = [el("h4", "", "Colonnes en paysage"), segOf("colsLand", IS_TABLET ? [0, 4, 5, 6, 7, 8, 10] : [0, 3, 4, 5, 6])];
   const phoneOnly = page.where === "phone";
+  const full = fullKind(page);
   openSheet("Page « " + page.name + " » sur cet appareil",
-    ...(isLandscape() ? [...land, ...portrait] : [...portrait, ...land]),
+    FULL_WIDGETS().length ? sheetRow("g-phone", full ? WIDGETS[full] : "Un seul widget, en plein", full ? "En plein. Toucher pour changer ou revenir aux touches." : "La musique, la météo, l'heure… sur toute la page", () => fullSheet(page)) : "",
+    ...(full ? [] : isLandscape() ? [...land, ...portrait] : [...portrait, ...land]),
     phoneOnly ? "" : sheetRow(page.own ? "g-phone" : "g-sync", page.own ? "Disposition propre à cet appareil" : "Même disposition que sur le PC",
       page.own ? "Toucher pour reprendre celle du PC" : "Ranger ici donne à cet appareil sa propre disposition (le PC ne bouge pas)",
       async () => { await pageSettings({ phoneOwn: !page.own }); closeSheet(); }),
@@ -1617,6 +1642,13 @@ $("#editPage").addEventListener("click", () => {
       await pageSettings({ hide: true }); closeSheet(); setEditing(false); loadShortcuts();
     }, "danger"));
 });
+// Le widget qui prend toute la page, sur cet appareil seulement.
+function fullSheet(page) {
+  const full = fullKind(page), pickFull = (v) => async () => { haptic(); closeSheet(); setEditing(false); await pageSettings({ full: v }); };
+  openSheet("Afficher sur toute la page",
+    full ? sheetRow("g-sync", "Touches et widgets", "La page redevient comme avant", pickFull("")) : "",
+    ...FULL_WIDGETS().filter((k) => k !== full).map((k) => sheetRow(WIDGET_ICONS[k], WIDGETS[k], null, pickFull("w:" + k))));
+}
 // « Lier à l'appli active » : l'appli au premier plan sur le PC (lue au
 // moment du toucher) ; une page déjà liée propose de changer ou de délier.
 function pageAppsRow(page) {
@@ -1693,19 +1725,19 @@ if (window.MascotRoam) {
     // Pas sur le scanner de documents ni sur un aperçu d'image ou de PDF.
     blocked: () => editing || !$("#sheet").hidden || !$("#scan").hidden || !$("#crop").hidden || !$("#viewer").hidden ||
       !!document.querySelector(".drag-ghost, .rs-frame, .wcell.resizing"),
-    ledges: () => { const tab = document.querySelector("section.tab:not([hidden])"); if (!tab) return []; return [...tab.querySelectorAll(tab.dataset.tab === "keys" ? "#grid > *" : ".card, .send-tile")]; },
+    ledges: () => { const tab = document.querySelector("section.tab:not([hidden])"); if (!tab) return []; return [...tab.querySelectorAll(tab.dataset.tab === "keys" ? "#grid > :not(.wb-slot), #grid .wb-page .wb-art" : ".card, .send-tile")]; },
     walls: () => [{ x: 0, side: "L" }, { x: innerWidth, side: "R" }],
     floor: () => { const t = document.querySelector(".tabbar"), r = t && t.getBoundingClientRect(); return r && r.height ? r.top : innerHeight; },
     bars: () => [document.querySelector("main > header")].filter((b) => b && b.getBoundingClientRect().height),
     courier: () => null,
     toast: () => $("#toast"),
-    music: () => (shown("keys") ? document.querySelector("#grid .wmedia.music") : null),
+    music: () => (shown("keys") ? document.querySelector("#grid .wmedia.music, #grid .wb-page .wb-art.music") : null),
     tempo: async () => { // écoute de la sortie audio du PC, seulement pendant qu'il danse
       const r0 = performance.now();
       try { const a = await wcall("GET", "/api/audio/live"), r1 = performance.now(); Mascot.tempo(a.bpm ? { bpm: a.bpm, at: r1 - a.beatAgo - (r1 - r0) / 2 } : null); } catch (_) {}
     },
     live: () => (shown("keys") ? document.querySelector('#grid [data-mascot="live"].on') : null),
-    cell: (el) => el.closest("#grid > *") || el,
+    cell: (el) => (el.matches(".wb-art") ? el : el.closest("#grid > *") || el),
     // Une fois sur deux (6 s) : assez pour courir avec les raccourcis du PC.
     status: async () => (clicTurn++ % 2 ? null : (await call("GET", "/api/clic")).json()),
     celebrated: (n) => call("POST", "/api/clic/seen", JSON.stringify({ n }), "application/json").catch(() => {}),
@@ -2067,13 +2099,13 @@ async function loadShortcuts() {
     allKeys = list;
     hasToggles = list.some((sc) => sc.toggle);
     // Les pages du PC, puis « Tous » s'il reste des touches hors pages.
-    pages = pg.filter((p) => p.items.length || p.where === "phone");
-    const inPages = new Set(pages.flatMap((p) => p.items));
+    pages = pg.filter((p) => p.items.length || p.full || p.where === "phone");
+    const inPages = new Set(pages.flatMap((p) => (fullKind(p) ? [] : p.items))); // en plein, ses touches ne se voient pas
     if (pages.length && list.some((k) => !inPages.has(k.id))) pages.push({ id: "*", name: "Tous", items: list.map((k) => k.id) });
     // La dernière page ouverte ; si elle est vide, la première qui a du contenu.
-    const want = store(pageKey()), full = pages.findIndex((p) => p.items.length);
+    const want = store(pageKey()), filled = pages.findIndex((p) => p.items.length || p.full);
     pageIdx = pages.findIndex((p) => p.id === want);
-    if (pageIdx < 0 || (!pages[pageIdx].items.length && !editing && !madePage)) pageIdx = Math.max(0, full);
+    if (pageIdx < 0 || (!pages[pageIdx].items.length && !pages[pageIdx].full && !editing && !madePage)) pageIdx = Math.max(0, filled);
     madePage = false;
     clearTimeout(retryT);
     drawPageBar();

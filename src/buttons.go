@@ -139,13 +139,13 @@ func systemSources() []*btnSource {
 		{ID: "media", Name: T("Lecture ou pause (musique, vidéo)"), Group: T("Windows"), Help: T("L'appli qui joue en ce moment : Spotify, YouTube dans le navigateur, VLC…"),
 			Defaults: []BtnState{{ID: "playing", Name: T("Pause"), Glyph: "pause", Color: "#FF2D55"}, {ID: "paused", Name: T("Lecture"), Glyph: "play", Color: "#8E8E93"}},
 			read: func() (string, error) {
-				playing, err := plat.MediaPlaying()
+				playing, err := mediaPlaying()
 				if playing {
 					return "playing", err
 				}
 				return "paused", err
 			},
-			set: func(string) error { return plat.Media("playpause", 1) }},
+			set: func(string) error { return mediaKey("playpause", 1) }},
 		{ID: "theme", Name: T("Mode clair ou sombre"), Group: T("Windows"),
 			Defaults: []BtnState{{ID: "light", Name: T("Mode clair"), Glyph: "brightness", Color: "#FF9500"}, {ID: "dark", Name: T("Mode sombre"), Glyph: "moon", Color: "#3A3A3C"}},
 			read: func() (string, error) {

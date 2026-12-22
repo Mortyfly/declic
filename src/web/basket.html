@@ -20,6 +20,7 @@
   li .tx { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   li small { color: var(--muted); display: block; overflow: hidden; text-overflow: ellipsis; }
   li.empty { justify-content: center; text-align: center; padding: 22px; border-style: dashed; color: var(--muted); }
+  #items.over { outline: 2px dashed var(--accent); outline-offset: 3px; border-radius: 8px; }
   .x { min-width: 28px; padding: 2px 6px; }
   .dot { width: 12px; height: 12px; border-radius: 4px; flex: none; background: var(--c, var(--accent)); }
   .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
@@ -71,7 +72,7 @@ function draw() {
     const x = el("button", { className: "x", textContent: "✕", title: tr("Retirer du bac"), onclick: () => act(() => api("DELETE", "/api/basket?id=" + encodeURIComponent(it.id))) });
     x.setAttribute("aria-label", tr("Retirer du bac"));
     return el("li", {}, tx, x);
-  }) : [el("li", { className: "empty", textContent: tr("Glisser des fichiers, du texte ou des images sur la languette au bord de l'écran.") })]));
+  }) : [el("li", { className: "empty", textContent: tr("Glisser ici des fichiers, du texte ou des images, ou les copier puis faire Ctrl+V.") })]));
   const q = $("#q").value.trim().toLowerCase();
   const list = state.tools.filter((x) => (q ? x.name.toLowerCase().includes(q) : true)).sort((a, b) => b.fit - a.fit).slice(0, 40);
   $("#tools").replaceChildren(...list.map((x) => {
@@ -100,6 +101,12 @@ async function run(x) {
   busy = false; draw(); load();
 }
 $("#paste").onclick = () => act(() => api("POST", "/api/basket", { clipboard: true }));
+// Ctrl+V n'importe où dans la fenêtre, sauf dans la recherche.
+document.addEventListener("paste", (e) => { if (e.target === $("#q")) return; e.preventDefault(); $("#paste").click(); });
+// Ce qui est glissé dans la fenêtre passe par Declic, qui connaît les chemins.
+window.dropOver = (on) => { $("#items").classList.toggle("over", on); document.dispatchEvent(new Event("mousemove")); };
+window.dropDone = (err) => { $("#items").classList.remove("over"); if (err) say(err, true); else say("Ajouté."); load(); };
+if (window.declicDrop) window.declicDrop();
 $("#copy").onclick = () => act(() => api("POST", "/api/basket/copy"), "Copié.");
 $("#clear").onclick = () => act(() => api("DELETE", "/api/basket"), "Bac vidé. Les fichiers n'ont pas bougé.");
 $("#q").oninput = draw;

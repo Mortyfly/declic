@@ -440,6 +440,13 @@ function drawRecents() {
   }));
 }
 
+// Une flèche ne fait que déplacer le cadre : redessiner la rangée ferait
+// clignoter les icônes.
+function markRecents() {
+  [...$("#recents").children].forEach((b, i) => b.setAttribute("aria-selected", String(i === recSel)));
+  $("#recents").children[recSel]?.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+
 function setPage(i) {
   if (!pages.length) return;
   page = (i + pages.length) % pages.length;
@@ -474,7 +481,7 @@ function drawGrid() {
     const n = el("span", "name", s.name); n.setAttribute("translate", "no");
     b.append(g, n);
     b.addEventListener("click", () => { sel = i; launchTile(); });
-    b.addEventListener("mousemove", () => { if (sel !== i || recSel >= 0) { if (recSel >= 0) { recSel = -1; drawRecents(); } sel = i; markGrid(); } });
+    b.addEventListener("mousemove", () => { if (sel !== i || recSel >= 0) { if (recSel >= 0) { recSel = -1; markRecents(); } sel = i; markGrid(); } });
     grid.append(b);
   });
 }
@@ -536,9 +543,14 @@ function iconFor(it) {
     if (it.glyph === "letter") g.style.fontFamily = "var(--font)";
     box.replaceChildren(g);
   };
-  glyph();
+  const known = it.icon && icons.get(it.id);
+  if (known && known.img) { box.replaceChildren(known.img.cloneNode()); return box; } // déjà chargée : posée tout de suite
+  // L'icône arrive : la place reste vide, le dessin de secours ne sert que
+  // si elle manque vraiment.
+  if (it.icon && !(known && !known.pending && !known.url)) setTimeout(() => { if (!box.firstChild) glyph(); }, 600);
+  else glyph();
   if (it.icon) {
-    const show = (url) => { if (!url) return; const img = new Image(); img.alt = ""; img.src = url; img.onload = () => { box.className = "ic"; box.replaceChildren(img); }; };
+    const show = (url) => { if (!url) { if (!box.firstChild) glyph(); return; } const img = new Image(); img.alt = ""; img.src = url; img.onload = () => { box.className = "ic"; box.style.removeProperty("--c"); box.replaceChildren(img); const k = icons.get(it.id); if (k && k.url === url) k.img = img; }; };
     // Une icône manquante est redemandée plus tard (l'appli vient peut-être d'être indexée).
     const c = icons.get(it.id);
     if (c && c.url) show(c.url);
@@ -856,14 +868,14 @@ document.addEventListener("keydown", (e) => {
   const nrec = Math.min(RECENTS_MAX, recents.length);
   if (recSel >= 0) {
     switch (e.key) {
-      case "ArrowLeft": e.preventDefault(); recSel = Math.max(0, recSel - 1); drawRecents(); return;
-      case "ArrowRight": e.preventDefault(); recSel = Math.min(nrec - 1, recSel + 1); drawRecents(); return;
-      case "ArrowDown": e.preventDefault(); recSel = -1; drawRecents(); markGrid(); return;
+      case "ArrowLeft": e.preventDefault(); recSel = Math.max(0, recSel - 1); markRecents(); return;
+      case "ArrowRight": e.preventDefault(); recSel = Math.min(nrec - 1, recSel + 1); markRecents(); return;
+      case "ArrowDown": e.preventDefault(); recSel = -1; markRecents(); markGrid(); return;
       case "ArrowUp": e.preventDefault(); return;
       case "Enter": e.preventDefault(); runItem(recents[recSel], "open"); return;
     }
   } else if (e.key === "ArrowUp" && sel < cols && nrec && !selection && !$("#recents").hidden) {
-    e.preventDefault(); recSel = Math.min(sel, nrec - 1); drawRecents(); markGrid(); return;
+    e.preventDefault(); recSel = Math.min(sel, nrec - 1); markRecents(); markGrid(); return;
   }
   switch (e.key) {
     case "Enter": e.preventDefault(); launchTile(); return;

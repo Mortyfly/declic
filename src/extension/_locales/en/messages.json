@@ -1,0 +1,23 @@
+{
+ "desc": {
+  "message": "Gives Declic the queue and sharp artwork of what plays in the browser. Everything stays on this PC."
+ },
+ "title": {
+  "message": "Browser players"
+ },
+ "linked": {
+  "message": "Connected to Declic"
+ },
+ "closed": {
+  "message": "Declic is closed, or the extension is turned off there"
+ },
+ "all": {
+  "message": "Allow all"
+ },
+ "here": {
+  "message": "Also allow $1"
+ },
+ "privacy": {
+  "message": "Only the sites allowed here are read: title, artwork, position and queue. Nothing leaves this PC, no analytics."
+ }
+}

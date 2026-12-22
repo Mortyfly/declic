@@ -162,6 +162,7 @@ func (a *App) startEditorServer() error {
 
 	api := http.NewServeMux()
 	a.pluginRoutes(api)
+	a.webExtRoutes(api)
 	registerPushAPI(api, a)
 	a.themeRoutes(mux, api)
 	a.storeSyncRoutes(api)
@@ -635,6 +636,7 @@ func (a *App) startEditorServer() error {
 	})
 	mux.Handle("/api/", guarded)
 	mux.Handle("/internal/", guarded)
+	mux.Handle("/ext/", extHandler())
 
 	allowedHosts := map[string]bool{
 		fmt.Sprintf("127.0.0.1:%d", port): true,
@@ -1165,6 +1167,7 @@ func (a *App) hConfig(w http.ResponseWriter, r *http.Request) {
 	}
 	a.applyAbbrevs()
 	a.applyBasket()
+	a.applyWebExt()
 	listsChanged := strings.Join(old.LauncherFolders, "|") != strings.Join(c.LauncherFolders, "|") ||
 		strings.Join(old.LauncherDrives, "|") != strings.Join(c.LauncherDrives, "|") ||
 		strings.Join(old.LauncherExclude, "|") != strings.Join(c.LauncherExclude, "|")
@@ -1621,6 +1624,7 @@ func (b *Bridge) routes() http.Handler {
 			PhoneOwn *bool   `json:"phoneOwn"`
 			Apps     *string `json:"apps"`
 			AppsMode *string `json:"appsMode"`
+			Full     *string `json:"full"` // un seul widget, en plein
 			Hide     bool    `json:"hide"`
 		}
 		if err := readJSON(r, &body); err != nil {
@@ -1663,6 +1667,9 @@ func (b *Bridge) routes() http.Handler {
 					if body.Cols != nil {
 						p.PhoneCols = *body.Cols
 					}
+					if body.Full != nil {
+						p.Full = *body.Full
+					}
 					if body.PhoneOwn != nil {
 						p.PhoneOwn = *body.PhoneOwn
 						if p.PhoneOwn && p.PhoneItems == nil {
@@ -1676,6 +1683,9 @@ func (b *Bridge) routes() http.Handler {
 					}
 					if body.ColsLand != nil {
 						d.ColsLand = *body.ColsLand
+					}
+					if body.Full != nil {
+						d.Full = body.Full
 					}
 					if body.PhoneOwn != nil {
 						d.Own = *body.PhoneOwn
@@ -1719,6 +1729,7 @@ func (b *Bridge) routes() http.Handler {
 			Where    string                       `json:"where,omitempty"`
 			Apps     string                       `json:"apps,omitempty"` // applis liées (la page suit l'appli active)
 			AppsMode string                       `json:"appsMode,omitempty"`
+			Full     string                       `json:"full,omitempty"` // un seul widget, en plein
 		}
 		remote := b.remoteSet()
 		cfg := b.app.store.Config()
@@ -1739,7 +1750,10 @@ func (b *Bridge) routes() http.Handler {
 					pg.Items = append(pg.Items, id)
 				}
 			}
-			if len(pg.Items) > 0 || where == "phone" {
+			if cfg.ModuleOn("widgets") {
+				pg.Full = v.Full
+			}
+			if len(pg.Items) > 0 || pg.Full != "" || where == "phone" {
 				out = append(out, pg)
 			}
 		}
@@ -2515,17 +2529,21 @@ type deviceView struct {
 	Cols, ColsLand int
 	Sizes          map[string]string
 	Own            bool
+	Full           string
 }
 
 // mobileView : la page telle qu'un appareil la montre.
 func mobileView(p LauncherPage, dev string) deviceView {
-	v := deviceView{Items: phoneItems(p), Cols: p.PhoneCols, Sizes: p.PhoneSizes,
+	v := deviceView{Items: phoneItems(p), Cols: p.PhoneCols, Sizes: p.PhoneSizes, Full: p.Full,
 		Own: p.PhoneOwn || p.Where == "phone" || strings.HasPrefix(p.Where, "dev:")}
 	if d := p.Devices[dev]; dev != "" && d != nil {
 		if d.Own && d.Items != nil {
 			v.Items, v.Own = d.Items, true
 		}
 		v.Cols, v.ColsLand, v.Sizes = d.Cols, d.ColsLand, d.Sizes
+		if d.Full != nil {
+			v.Full = *d.Full
+		}
 	}
 	return v
 }

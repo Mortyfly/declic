@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"runtime"
 	"runtime/debug"
+	"strings"
 	"sync/atomic"
 	"time"
 )
@@ -23,6 +24,9 @@ func noteActivity() { lastActivity.Store(time.Now().UnixMilli()) }
 // une barre de widgets). Il ne compte pas comme une activité : sinon Declic
 // ne passerait jamais au repos tant que ce programme tourne.
 func pollingRequest(r *http.Request) bool {
+	if strings.HasPrefix(r.URL.Path, "/ext/") { // l'extension de navigateur donne de ses nouvelles
+		return true
+	}
 	if r.Method != http.MethodGet {
 		return false
 	}

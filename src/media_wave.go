@@ -79,7 +79,7 @@ func (wr *waveRecorder) follow() {
 	for {
 		live.listen()
 		time.Sleep(time.Second)
-		m, _ := plat.MediaNow()
+		m, _ := mediaNow()
 		wr.mu.Lock()
 		wr.track(m)
 		if wr.on {
@@ -145,7 +145,7 @@ func (wr *waveRecorder) shape(key string) []int {
 
 func mediaWaveRoutes(api *http.ServeMux) {
 	api.HandleFunc("GET /api/media/wave", func(w http.ResponseWriter, r *http.Request) {
-		m, _ := plat.MediaNow()
+		m, _ := mediaNow()
 		k := songKey(m)
 		writeJSON(w, 200, map[string]any{"key": k, "wave": waves.shape(k)})
 	})

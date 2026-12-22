@@ -41,6 +41,7 @@ Tout est à la carte : on choisit un profil (Essentiel, Gamer-streamer, Bureau-�
 - L'éditeur n'écoute que sur `127.0.0.1` et exige un secret local.
 - Le pont du téléphone ne répond que sur le réseau local, avec un jeton modifiable à tout moment. Seuls les raccourcis marqués « accessible depuis le téléphone » peuvent être lancés à distance.
 - Rien ne quitte le PC, sauf les notifications choisies. Elles sont chiffrées de bout en bout.
+- L'extension de navigateur, facultative, ne lit que les sites autorisés et ne parle qu'à Declic sur `127.0.0.1`, avec une clé à elle. Les pochettes viennent des serveurs d'images de ces sites.
 - Les données sont dans `%APPDATA%\Declic`.
 
 Pour signaler un problème de sécurité, merci de le faire en privé : voir [SECURITY.md](.github/SECURITY.md).

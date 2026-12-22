@@ -592,7 +592,7 @@ func (e *Engine) execSystem(a Action, def *ActionDef, rc *runCtx) (string, error
 		defer cancel()
 		return yesNo(online(ctx, val("host"))), nil
 	case "media_info":
-		m, _ := plat.MediaNow()
+		m, _ := mediaNow()
 		switch raw("what") {
 		case "title":
 			return m.Title, nil
