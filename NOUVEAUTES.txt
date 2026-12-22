@@ -2,6 +2,56 @@ DECLIC — NOUVEAUTÉS, VERSION PAR VERSION
 ========================================
 
 
+VERSION 0.36.0
+--------------
+- WIDGETS EN GRAND : un clic ouvre un widget en grand, sur le PC, le
+  téléphone ou la tablette. Média montre la pochette, la forme d'onde,
+  la liste d'attente et le volume du lecteur.
+- PAGE EN PLEIN : une page peut n'être qu'un seul widget, avec un choix
+  propre à chaque appareil. Sur une tablette, la page Média peut
+  afficher l'heure quand plus rien ne joue.
+- EXTENSION DE NAVIGATEUR (facultative) : YouTube, YouTube Music,
+  Spotify, Deezer et FlaviBot dans le widget Média, avec leur liste
+  d'attente et une pochette nette. Seuls les sites autorisés sont lus,
+  et rien ne sort du PC. Réglages › Fonctionnalités pour l'activer.
+- TÉLÉCOMMANDE : le téléphone sert de pavé tactile, un stylet dessine
+  sur le PC avec la pression (Pavé tactile › Dessin), et deux nouveaux
+  panneaux arrivent : tableau de bord de jeu et mélangeur du son de
+  chaque appli.
+- ENREGISTRER MES GESTES : faire une suite d'actions une fois, et Declic
+  en fait un raccourci modifiable. Les champs de mot de passe sont
+  laissés de côté.
+- ESSAYER À BLANC, ANNULER, ARRÊTER : voir ce que ferait un raccourci
+  sans rien toucher, revenir en arrière après un lancement, ou arrêter
+  un raccourci en cours d'un second appui sur sa touche.
+- SCÈNES DE BUREAU : une touche remet les applis, leur place, le son et
+  l'écran comme ils étaient.
+- BAC À INGRÉDIENTS : une languette au bord de l'écran où déposer
+  fichiers, textes et images, à traiter ensuite d'un seul raccourci.
+  Réglages › Fonctionnalités pour l'activer.
+- AUTOMATISATIONS : une heure manquée (PC éteint ou en veille) est
+  signalée, et rattrapée au retour si la case est cochée. Nouveaux
+  déclencheurs : notification reçue, lever ou coucher du soleil,
+  manette, coin de l'écran, page web qui change.
+- NOUVELLES ÉTAPES : filmer l'écran (vidéo ou GIF), lire un QR code,
+  flouter une image, cliquer sur un bouton par son nom, « Essayer / En
+  cas d'échec ».
+- RECHERCHE : « 45 usd » au taux du jour, « minuteur 12 pâtes », émojis
+  et recherche sur un site par mot-clé. La liste ne clignote plus avec
+  les flèches.
+- CLIC : onze danses, au tempo de la musique, et plus de vingt nouveaux
+  numéros. Ses déplacements sont plus logiques. Réglages › Apparence.
+- COPIES DE SÉCURITÉ : une copie des raccourcis et des réglages est
+  gardée chaque jour où ils changent (les 14 dernières). Réglages ›
+  Sauvegarde et partage pour y revenir.
+- PLUS LÉGER, PLUS SIMPLE : la fenêtre réduite ou cachée rend sa
+  mémoire, et la mise en route passe de sept étapes à cinq.
+- CORRECTIFS : la musique qui ne s'affichait plus quand Windows bloque
+  se relance depuis le widget ; les vidéos des réseaux sociaux ne
+  prennent plus sa place ; les sons de la table ne saturent plus ; une
+  lecture de batterie bloquée ne vide plus les widgets de la tablette.
+
+
 VERSION 0.35.3
 --------------
 - ANTIVIRUS : les scripts PowerShell que Declic utilise pour piloter

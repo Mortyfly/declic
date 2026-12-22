@@ -26,11 +26,12 @@ I wanted the iPhone Shortcuts app on my PC, plus a Stream Deck I didn't have to 
 
 ## What it does
 
-- **Shortcuts**: chain steps without writing code (about 80 of them: files, images, clipboard, Windows settings, web, phone), with real logic: if/else, repeat, menus, variables, maths, dates, lists, JSON.
+- **Shortcuts**: chain steps without writing code (about 130 of them: files, images, clipboard, Windows settings, web, phone), with real logic: if/else, repeat, menus, variables, maths, dates, lists, JSON.
 - **A phone remote**: your iPhone, iPad or Android phone becomes a Stream Deck-style panel, from the browser, nothing to install on the phone.
 - **PC ↔ phone**: shared clipboard (text and images), photos and files both ways, notifications on the phone even away from home.
 - **Keyboard search**, Spotlight style (Ctrl+Alt+Space): apps, files, settings, calculations.
 - **Automations**: at startup, at a set time, when an app opens, when a USB key is plugged in, when a file arrives from the phone…
+- **Widgets**: music, performance, weather, clock… on the PC, phone or tablet, as big as you like, up to a full page with the clock taking over when nothing plays.
 - **Connections** to other apps: OBS, Home Assistant, Steam, Voicemeeter, Discord, or your own with a small JSON file ([guide](src/web/dev/CONNECTIONS.md)).
 - Small daily tools: clipboard history, offline text recognition (OCR), text expansion, download folder tidying (it never deletes anything).
 
@@ -40,7 +41,7 @@ Everything is optional: you pick a profile (Essentials, Gamer/streamer, Office/s
 
 - The editor only listens on `127.0.0.1` and needs a local secret.
 - The phone bridge only answers on your local network, with a token you can change at any time. Only the shortcuts you mark as "available from the phone" can be run remotely.
-- Nothing leaves your PC except the notifications you choose to send. They are end-to-end encrypted.
+- Nothing is sent to the publisher. Declic only contacts outside services for features that need them (weather, exchange rates, update checks, connections you set up). Notifications to the phone are end-to-end encrypted.
 - The optional browser extension only reads the sites you allow and only talks to Declic on `127.0.0.1`, with its own key. Artwork is fetched from those sites' image servers.
 - Your data lives in `%APPDATA%\Declic`.
 

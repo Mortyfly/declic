@@ -26,11 +26,12 @@ Je voulais l'appli Raccourcis de l'iPhone sur mon PC, et un Stream Deck sans avo
 
 ## Ce que ça fait
 
-- **Raccourcis** : des étapes à enchaîner sans écrire de code. Il y en a près de 80 (fichiers, images, presse-papier, réglages Windows, web, téléphone), avec de la vraie logique : Si/Sinon, Répéter, Menu, variables, calculs, dates, listes, JSON.
+- **Raccourcis** : des étapes à enchaîner sans écrire de code. Il y en a environ 130 (fichiers, images, presse-papier, réglages Windows, web, téléphone), avec de la vraie logique : Si/Sinon, Répéter, Menu, variables, calculs, dates, listes, JSON.
 - **Télécommande sur le téléphone** : l'iPhone, l'iPad ou l'Android devient un panneau façon Stream Deck. Tout passe par le navigateur, rien à installer sur le téléphone.
 - **PC ↔ téléphone** : presse-papier partagé (texte et images), photos et fichiers dans les deux sens, notifications sur le téléphone même hors de chez soi.
 - **Recherche au clavier** façon Spotlight (Ctrl+Alt+Espace) : applis, fichiers, réglages, calculs.
 - **Automatisations** : au démarrage, à heure fixe, quand une appli s'ouvre, quand une clé USB est branchée, quand un fichier arrive du téléphone…
+- **Widgets** : musique, performances, météo, horloge… sur le PC, le téléphone ou la tablette, à la taille voulue, jusqu'à la page entière où l'horloge prend le relais quand rien ne joue.
 - **Connexions** à d'autres applis : OBS, Home Assistant, Steam, Voicemeeter, Discord, ou la sienne avec un petit fichier JSON ([guide](src/web/dev/CONNEXIONS.md)).
 - Des petits outils du quotidien : historique du presse-papier, reconnaissance de texte (OCR) hors ligne, abréviations, rangement des téléchargements (rien n'est jamais supprimé).
 
@@ -40,7 +41,7 @@ Tout est à la carte : on choisit un profil (Essentiel, Gamer-streamer, Bureau-�
 
 - L'éditeur n'écoute que sur `127.0.0.1` et exige un secret local.
 - Le pont du téléphone ne répond que sur le réseau local, avec un jeton modifiable à tout moment. Seuls les raccourcis marqués « accessible depuis le téléphone » peuvent être lancés à distance.
-- Rien ne quitte le PC, sauf les notifications choisies. Elles sont chiffrées de bout en bout.
+- Rien n'est envoyé à l'éditeur. Declic ne contacte un service extérieur que pour les fonctions qui en ont besoin (météo, taux de change, mises à jour, connexions réglées). Les notifications vers le téléphone sont chiffrées de bout en bout.
 - L'extension de navigateur, facultative, ne lit que les sites autorisés et ne parle qu'à Declic sur `127.0.0.1`, avec une clé à elle. Les pochettes viennent des serveurs d'images de ces sites.
 - Les données sont dans `%APPDATA%\Declic`.
 

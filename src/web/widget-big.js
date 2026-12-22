@@ -163,6 +163,10 @@
     for (const [b, pc] of [[vApp, false], [vPC, true]]) { b.type = "button"; b.addEventListener("click", () => { wantPC = pc; keep("declic.wbVol", pc ? "pc" : "app"); vol._hold = false; if (cur === w.ctx) run(cur); }); }
     const volN = own(el("b", "", "–")), volRow = el("div", "wb-vol"); volRow.append(mute, vol, volN);
     const info = el("div", "wb-info"); info.append(title, artist, album, wave, times, ctl, volRow, vRow);
+    // La pochette prend la hauteur que les commandes laissent (titre sur deux
+    // lignes, choix du volume…) : elle n'est jamais coupée.
+    const sizeRO = window.ResizeObserver ? new ResizeObserver(() => body.style.setProperty("--ih", info.offsetHeight + "px")) : null;
+    if (sizeRO) sizeRO.observe(info);
     const list = el("div", "wb-list"), tabs = el("div", "wb-tabs"), side = el("div", "wb-side"); side.append(tabs, list);
     body.append(bg, art, info, side);
 
@@ -344,7 +348,7 @@
         }
         readQueue();
       },
-      stop() { clearInterval(live); clearInterval(restIv); cancelAnimationFrame(w.raf); if (artURL) URL.revokeObjectURL(artURL); },
+      stop() { if (sizeRO) sizeRO.disconnect(); clearInterval(live); clearInterval(restIv); cancelAnimationFrame(w.raf); if (artURL) URL.revokeObjectURL(artURL); },
     };
   };
 
@@ -763,7 +767,8 @@ html.wb-on { overflow: hidden; } html.wb-on .toast { z-index: 90; }
 .wb-restin { display: grid; gap: 10px; justify-items: center; max-width: 88%; transition: transform 2s; } .wb-rest .wb-artist::first-letter { text-transform: uppercase; } .wb-rest .wb-time.xl { font-size: min(30cqw, 46cqh, 260px); } .wb-rest .wb-artist { font-size: clamp(16px, 3cqw, 28px); } .wb-page.resting .wb-err { display: none; }
 @container wbpage (min-width: 1000px) and (min-height: 470px) {
   .wb-media { grid-template: "art side" minmax(0, 1fr) "info side" auto / minmax(0, 1.15fr) minmax(330px, 1fr); gap: 22px 40px; }
-  .wb-media .wb-art { width: min(100%, 100cqh - 420px, 560px); min-width: 130px; } .wb-media .wb-art.wide { width: min(100%, (100cqh - 420px) * 1.777, 760px, var(--w, 420px) * 1.5); }
+  .wb-media .wb-art { width: min(100%, var(--free), 560px); min-width: 0; --free: max(90px, 100cqh - var(--ih, 310px) - 112px); } .wb-media .wb-art.wide { width: min(100%, var(--free) * 1.777, 760px, var(--w, 420px) * 1.5); }
+  .wb-page .wb-media .wb-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: clamp(22px, min(3.4cqw, 4.6cqh), 34px); }
   .wb-media .wb-info { width: 100%; max-width: 760px; justify-self: center; text-align: center; } .wb-media .wb-list { grid-template-columns: minmax(0, 1fr); overflow: auto; } .wb-media { overflow: hidden; } .wb-media .wb-art { align-self: end; }
 }
 @media (max-width: 760px) {
