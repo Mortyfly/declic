@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 	"time"
 	"unsafe"
@@ -11,6 +12,9 @@ import (
 // Un vrai fichier de l'Explorateur (IDataObject), déposé sur l'objet que
 // Windows appelle, sans bouger la souris de personne.
 func TestBasketDropFile(t *testing.T) {
+	// OLE ne vaut que pour le fil qui l'initialise : y rester, comme l'appli.
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
 	pOleInitialize.Call(0)
 	p := filepath.Join(t.TempDir(), "été à la plage.png")
 	if err := os.WriteFile(p, []byte("x"), 0o644); err != nil {
