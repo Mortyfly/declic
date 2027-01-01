@@ -930,6 +930,11 @@ function openDialog(content) {
   return dlg;
 }
 function closeDialog() { $("#dialog").close(); }
+// Attend que la fenêtre ouverte se ferme (tout de suite s'il n'y en a pas).
+function dialogClosed() {
+  const dlg = $("#dialog");
+  return dlg.open ? new Promise((done) => dlg.addEventListener("close", done, { once: true })) : Promise.resolve();
+}
 
 function openCatalog(sc, at = sc.actions.length) {
   const search = h("input", { type: "search", class: "catalog-search", placeholder: "Rechercher une action", "aria-label": "Rechercher une action" });

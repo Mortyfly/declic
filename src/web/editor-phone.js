@@ -727,7 +727,8 @@ window.addEventListener("drop", async (e) => {
   document.body.classList.remove("dragging");
   const files = [...e.dataTransfer.files];
   if (files.length && files.every((f) => f.name.toLowerCase().endsWith(".declic"))) {
-    for (const f of files) await importText(await f.text());
+    // L'un après l'autre : le suivant attend que la fenêtre du précédent se ferme.
+    for (const f of files) { await dialogClosed(); await importText(await f.text()); }
     return;
   }
   if (S.tab === "share") { holdShareFiles(files); return; }
