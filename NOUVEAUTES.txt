@@ -2,6 +2,27 @@ DECLIC — NOUVEAUTÉS, VERSION PAR VERSION
 ========================================
 
 
+VERSION 0.37.0
+--------------
+- CURSEURS DANS LES WIDGETS DES CONNEXIONS : une connexion peut afficher
+  de vrais curseurs à faire glisser, sur le PC, le téléphone et la
+  tablette. Chaque ligne peut avoir un bouton muet, qui coupe puis
+  rétablit le son, et un petit texte vivant. Le curseur suit l'appli, et
+  s'éteint si elle est fermée.
+- WIDGET DE CONNEXION EN PLEINE PAGE : une page entière peut être un
+  widget de connexion, et un clic sur ce widget l'ouvre en grand.
+  Connexion coupée ou retirée : la page l'explique et garde son réglage.
+- PAGE PARTAGÉE : une page en plein emporte sa connexion dans le fichier
+  .declic. Si une connexion manque à l'arrivée, ses widgets sont gardés
+  et apparaissent une fois la connexion installée.
+- PLUSIEURS FICHIERS .DECLIC DÉPOSÉS ENSEMBLE : seule la dernière fenêtre
+  d'ajout restait visible. Elles s'ouvrent maintenant l'une après
+  l'autre.
+- TÉLÉPHONE À JOUR : la page restée ouverte se recharge au retour dessus
+  dès que l'interface a changé sur le PC.
+- POUR LES CRÉATEURS DE CONNEXIONS : nouveaux champs « slider », « mute »
+  et « live », décrits dans la documentation du mode développeur.
+
 VERSION 0.36.0
 --------------
 - WIDGETS EN GRAND : un clic ouvre un widget en grand, sur le PC, le

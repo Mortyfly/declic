@@ -3,8 +3,10 @@ package main
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"crypto/subtle"
 	"embed"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -76,6 +78,41 @@ func readWeb(name string) string {
 	}
 	b, _ := webFS.ReadFile("web/" + name)
 	return string(b)
+}
+
+// webBuild : empreinte de la version et des fichiers de l'interface. Deux exe de
+// même numéro mais d'interface différente n'ont pas la même : le téléphone
+// resté ouvert sait alors qu'il doit recharger sa page.
+func webBuild() string {
+	if dir := os.Getenv("DECLIC_WEBDIR"); dir != "" { // développement uniquement : relue à chaque fois
+		return hashWeb(os.DirFS(dir))
+	}
+	return embeddedBuild()
+}
+
+var embeddedBuild = sync.OnceValue(func() string {
+	sub, _ := fs.Sub(webFS, "web")
+	return hashWeb(sub)
+})
+
+func hashWeb(files fs.FS) string {
+	sum := sha256.New()
+	_, _ = io.WriteString(sum, version)
+	_ = fs.WalkDir(files, ".", func(p string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		f, err := files.Open(p)
+		if err != nil {
+			return err
+		}
+		defer f.Close()
+		// Nom et contenu séparés : renommer un fichier change aussi l'empreinte.
+		_, _ = io.WriteString(sum, "\x00"+p+"\x00")
+		_, err = io.Copy(sum, f)
+		return err
+	})
+	return hex.EncodeToString(sum.Sum(nil))[:12]
 }
 
 // lanAddresses renvoie les adresses IPv4 du PC sur le réseau local.
@@ -1381,6 +1418,7 @@ func (b *Bridge) routes() http.Handler {
 		page = strings.ReplaceAll(page, "{{PORT}}", strconv.Itoa(b.app.store.Config().BridgePort))
 		_ = host
 		page = strings.ReplaceAll(page, "{{VERSION}}", version)
+		page = strings.ReplaceAll(page, "{{BUILD}}", webBuild())
 		page = strings.Replace(page, "{{ICONS}}", readWeb("icons.svg"), 1)
 		// Langue du téléphone (celle de son navigateur).
 		page = strings.Replace(page, "</head>", i18nScript(acceptLang(r.Header.Get("Accept-Language")))+"</head>", 1)
@@ -1406,7 +1444,7 @@ func (b *Bridge) routes() http.Handler {
 	})
 	api.HandleFunc("GET /api/ping", func(w http.ResponseWriter, r *http.Request) {
 		host, _ := os.Hostname()
-		writeJSON(w, 200, map[string]string{"app": appName, "version": version, "pc": host})
+		writeJSON(w, 200, map[string]string{"app": appName, "version": version, "build": webBuild(), "pc": host})
 	})
 	api.HandleFunc("GET /api/outbox", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 200, b.app.outbox.List())

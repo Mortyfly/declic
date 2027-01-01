@@ -1168,12 +1168,12 @@
 <div class="sheet-bg" id="sheetBg" hidden></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" hidden><div class="sheet-grip"></div><div id="sheetBody"></div></div>
 
-<script src="/static/mascot.js"></script>
-<script src="/static/mascot-roam.js"></script>
-<script src="/static/widget-big.js"></script>
+<script src="/static/mascot.js?v={{BUILD}}"></script>
+<script src="/static/mascot-roam.js?v={{BUILD}}"></script>
+<script src="/static/widget-big.js?v={{BUILD}}"></script>
 <script>
 "use strict";
-const VERSION = "{{VERSION}}";
+const VERSION = "{{VERSION}}", BUILD = "{{BUILD}}";
 const IS_ANDROID = /Android/i.test(navigator.userAgent);
 document.documentElement.classList.add(IS_ANDROID ? "android" : "ios");
 // Icônes (Fluent UI System Icons, licence MIT) : mêmes clés que sur le PC.
@@ -3933,13 +3933,15 @@ try { if (localStorage.getItem("declic.deck") === "1") setDeck(true, true); } ca
 
 // L'app de l'écran d'accueil reste ouverte en mémoire : après une mise à jour
 // de Declic sur le PC, elle se recharge d'elle-même pour prendre la nouvelle page.
+// « build » change avec les fichiers de l'interface, même à numéro égal (exe de
+// test) ; un Declic plus ancien ne donne que son numéro.
 async function checkVersion() {
   if (!isHome()) return; // la page vient du PC « maison »
   try {
-    const v = (await (await call("GET", "/api/ping")).json()).version;
+    const p = await (await call("GET", "/api/ping")).json(), v = p.build || p.version;
     let done = false;
     try { done = sessionStorage.getItem("declic-reload") === v; sessionStorage.setItem("declic-reload", v); } catch (_) {}
-    if (v && v !== VERSION && !done) location.reload();
+    if (v && v !== (p.build ? BUILD : VERSION) && !done) location.reload();
   } catch (_) {}
 }
 // ------------------------------------------------------------ nom du PC, plusieurs PC
