@@ -456,7 +456,7 @@ async function importText(text) {
           : p.installed ? h("span", { class: "help" }, "Déjà installée : gardée telle quelle.")
           : [h("span", { class: "help" }, p.ready ? "Sera ajoutée et activée." : "Sera ajoutée, à régler ensuite dans la page Connexions."),
             h("span", { class: "risk" }, "Contacte uniquement : ", h("code", { translate: "no" }, p.host))]))),
-    missing.length ? h("p", { class: "help warn" }, "Connexions absentes : ", h("strong", { translate: "no" }, missing.join(", ")), ". Leurs widgets seront retirés de la page. Pour les garder : annuler, installer la connexion, puis importer à nouveau.") : null,
+    missing.length ? h("p", { class: "help warn" }, "Connexions absentes : ", h("strong", { translate: "no" }, missing.join(", ")), ". Leurs widgets sont gardés et apparaîtront quand la connexion sera installée.") : null,
     nTrig ? h("label", { class: "switch" }, enable, nTrig > 1 ? "Activer aussi leurs automatisations (sinon : en pause, à activer plus tard)" : "Activer aussi son automatisation (sinon : en pause, à activer plus tard)") : null,
     h("div", { class: "dlg-foot" }, h("button", { class: "btn", onclick: closeDialog }, "Annuler"), go)));
 }
@@ -821,7 +821,7 @@ function pageLayoutBar(page) {
     full === "media" ? h("label", { class: "inline-field", title: t("Pour une tablette posée sur le bureau : la musique qui reprend, ou un toucher, ramène le lecteur.") }, h("span", {}, "Horloge sans musique"),
       h("select", { "aria-label": "Horloge sans musique", onchange: (e) => update({ idle: Number(e.target.value) }) },
         IDLE_CHOICES.map((n) => h("option", { value: String(n), selected: (page.idle || 0) === n }, n ? t("Après") + " " + n + " min" : "Jamais")))) : null,
-    full && WIDGETS[full].opts ? h("button", { class: "btn", onclick: () => widgetOptsDialog(page, "w:" + full) }, "Régler le widget") : null,
+    full && WIDGETS[full]?.opts ? h("button", { class: "btn", onclick: () => widgetOptsDialog(page, "w:" + full) }, "Régler le widget") : null,
     moduleOn("phone") ? h("label", { class: "inline-field" }, h("span", {}, "Afficher sur"), whereSel) : null,
     full ? null : h("label", { class: "inline-field" }, h("span", {}, "Colonnes"), colsSel),
     moduleOn("phone") && !full ? h("label", { class: "inline-field" }, h("span", {}, "Sur les appareils"), phoneSel) : null,

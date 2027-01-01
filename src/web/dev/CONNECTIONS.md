@@ -157,6 +157,71 @@ Declic draws the widgets (no display code needed):
 Widgets are added from Home › Edit page › Add a widget, and also appear on
 the phone.
 
+#### Sliders, mute button and live text
+
+Each reading of `stats` can also be adjusted:
+
+```json
+"actions": [
+  { "id": "volume", "name": "Set the volume", "fields": [
+      { "key": "channel", "label": "Channel", "kind": "text" },
+      { "key": "level", "label": "Level", "kind": "number" } ],
+    "request": { "method": "POST", "path": "/volume", "body": "{\"channel\":{{channel}},\"level\":{{level}}}" } },
+  { "id": "mute", "name": "Mute or unmute", "fields": [
+      { "key": "channel", "label": "Channel", "kind": "text" } ],
+    "request": { "method": "POST", "path": "/mute", "body": "{\"channel\":{{channel}}}" } }
+],
+"states": [
+  { "id": "game", "name": "Game", "kind": "text", "poll": { "path": "/state", "value": "game.level" } },
+  { "id": "game_muted", "name": "Game muted", "kind": "bool", "poll": { "path": "/state", "value": "game.muted" } },
+  { "id": "game_wave", "name": "Game, level", "kind": "text", "poll": { "path": "/state", "value": "game.wave" } },
+  { "id": "cpu", "name": "Processor", "kind": "text", "poll": { "path": "/state", "value": "cpu" } }
+],
+"widgets": [
+  { "id": "volumes", "name": "Volumes", "kind": "stats", "values": [
+    { "label": "Game", "state": "game", "unit": "%", "max": 100,
+      "slider": { "action": "volume", "param": "level", "params": { "channel": "game" }, "min": 0, "max": 100, "step": 1 },
+      "mute": { "action": "mute", "params": { "channel": "game" }, "state": "game_muted" },
+      "live": "game_wave" },
+    { "label": "Processor", "state": "cpu", "unit": "%", "max": 100 } ] }
+]
+```
+
+- `slider`: the reading becomes a slider. `action`: the action called; `param`:
+  its field that receives the value; `params`: its other, fixed fields. `min`
+  (0), `max` (100) and `step` (1) are optional; negatives and decimals are
+  accepted (`-60`, `0.5`). The value is sent with a decimal point, brought
+  within the bounds and onto the step.
+- The position comes from `state`, or from `level` when present (useful when
+  `state` is a text). Unreadable or missing: the slider is inactive, never 0.
+- While dragging: at most ten calls per second, one at a time, and the last
+  value wins. The app must report the new value in its state: after two seconds
+  the slider goes back to what the app says.
+- `mute`: a button at the end of the line, lit when `state` is yes. The action
+  must **toggle** (mute, then unmute).
+- `live`: a short text state, small on the line ("▂▃▅▇"), read again every
+  `http.every` seconds. First thing hidden when space is short.
+- Plain readings and sliders can be mixed, 24 at most per widget.
+- On install, Declic refuses with a clear message an unknown action, a `param`
+  missing from the action's fields, `min` ≥ `max`, `step` ≤ 0, and an unknown
+  state in `mute` or `live`.
+- An older version of Declic (0.36 and before) ignores `slider`, `mute` and
+  `live`: it shows the reading and its gauge. Keep `max` next to `slider` so
+  that this gauge exists.
+
+#### A whole page for one widget
+
+Any connection widget can fill a whole page, on the PC, the phone and the
+tablet: in Home, a new page, "A single full-page widget". In a `.declic` file
+it is the page's `full` field, and the connection is included in the export:
+
+```json
+"page": { "name": "Volumes", "items": [], "full": "w:p.my-connection.volumes" }
+```
+
+Connection turned off, removed, or widget gone: the page says so, keeps its
+setting and its other items, and comes back with the connection.
+
 ### Mini launcher
 
 A keyword in the search bar (Ctrl+Space) calls an action; the answer is shown

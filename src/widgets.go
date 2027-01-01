@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"net"
 	"net/http"
 	"strings"
@@ -105,12 +106,22 @@ func widgetRoutes2(api *http.ServeMux) {
 		full := r.URL.Query().Get("id")
 		wd, m, ok := plugins.Widget(full)
 		if !ok {
+			// Page pleine d'une connexion retirée, ou d'un widget disparu dans une
+			// mise à jour : la vue l'explique, et revient si le widget revient.
+			if r.URL.Query().Get("page") != "" {
+				id, _, _ := strings.Cut(full, ".")
+				writeJSON(w, 200, map[string]any{"gone": true, "installed": pluginKnown(id), "plugin": id})
+				return
+			}
 			writeErr(w, 404, T("widget introuvable"))
 			return
 		}
 		out := map[string]any{"name": T(wd.Name), "kind": wd.Kind, "unit": wd.Unit, "plugin": m.Name}
 		if m.HTTP != nil && m.HTTP.Every >= 1 {
 			out["every"] = m.HTTP.Every // relu souvent : le widget suit le même rythme
+		}
+		if msg := plugins.trouble(m.ID); msg != "" {
+			out["trouble"] = msg
 		}
 		if wd.State != "" {
 			v, running := plugins.State(m.ID + "." + wd.State)
@@ -141,9 +152,12 @@ func widgetRoutes2(api *http.ServeMux) {
 	})
 	api.HandleFunc("POST /api/pwidget", func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
-			ID     string `json:"id"`
-			Button int    `json:"button"`
-			Toggle bool   `json:"toggle"`
+			ID     string   `json:"id"`
+			Button *int     `json:"button"` // pointeurs : un champ absent n'est pas l'indice 0
+			Toggle bool     `json:"toggle"`
+			Slider *int     `json:"slider"`
+			Value  *float64 `json:"value"`
+			Mute   *int     `json:"mute"`
 		}
 		if err := readJSON(r, &body); err != nil {
 			writeErr(w, 400, T("données invalides"))
@@ -155,7 +169,14 @@ func widgetRoutes2(api *http.ServeMux) {
 			return
 		}
 		var call *PluginCall
-		if body.Toggle && wd.Kind == "toggle" {
+		var bad error
+		if body.Slider != nil {
+			if bad = errors.New(T("valeur invalide")); body.Value != nil {
+				call, bad = wd.sliderCall(*body.Slider, *body.Value)
+			}
+		} else if body.Mute != nil {
+			call, bad = wd.muteCall(*body.Mute)
+		} else if body.Toggle && wd.Kind == "toggle" {
 			v, _ := plugins.State(m.ID + "." + wd.State)
 			for _, st := range m.States {
 				if st.ID == wd.State {
@@ -165,9 +186,13 @@ func widgetRoutes2(api *http.ServeMux) {
 					}
 				}
 			}
-		} else if body.Button >= 0 && body.Button < len(wd.Buttons) {
-			b := wd.Buttons[body.Button]
+		} else if body.Button != nil && *body.Button >= 0 && *body.Button < len(wd.Buttons) {
+			b := wd.Buttons[*body.Button]
 			call = &PluginCall{Action: b.Action, Params: b.Params}
+		}
+		if bad != nil {
+			writeErr(w, 400, bad.Error())
+			return
 		}
 		if call == nil {
 			writeErr(w, 400, T("rien à faire pour ce widget"))

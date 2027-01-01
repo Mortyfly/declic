@@ -331,7 +331,7 @@ func cleanSizesFor(in map[string]string, has func(string) bool, keys bool) map[s
 		if !has(id) {
 			continue
 		}
-		if isWidgetItem(id) {
+		if keptItem(id) {
 			if validWidgetSize(v) {
 				out[id] = v
 			}
@@ -349,7 +349,7 @@ func cleanSizesFor(in map[string]string, has func(string) bool, keys bool) map[s
 func keyCount(items []string) int {
 	n := 0
 	for _, id := range items {
-		if !isWidgetItem(id) {
+		if !keptItem(id) {
 			n++
 		}
 	}
@@ -364,12 +364,29 @@ var fullKinds = []string{"media", "perf", "game", "net", "weather", "mixer", "vo
 
 func cleanIdle(n int) int { return max(0, min(n, 240)) }
 
+// cleanFull garde aussi le widget d'une connexion absente ou désactivée : la
+// page l'explique, et revient avec la connexion.
 func cleanFull(id string) string {
+	if isPluginItem(id) {
+		return id
+	}
 	if k, ok := strings.CutPrefix(id, "w:"); ok && slices.Contains(fullKinds, k) {
 		return id
 	}
 	return ""
 }
+
+// isPluginItem : la forme d'un widget de connexion (« w:p.ha.salon »), que la
+// connexion soit installée ou non.
+func isPluginItem(id string) bool {
+	rest, ok := strings.CutPrefix(id, "w:p.")
+	plugin, widget, dot := strings.Cut(rest, ".")
+	return ok && dot && pluginIDPattern.MatchString(plugin) && widget != "" && len(widget) <= 100
+}
+
+// keptItem : un widget qu'une page garde. Celui d'une connexion retirée ne se
+// voit plus, mais reprend sa place si elle revient.
+func keptItem(id string) bool { return isWidgetItem(id) || isPluginItem(id) }
 
 func isWidgetItem(id string) bool {
 	k, ok := strings.CutPrefix(id, "w:")
@@ -404,7 +421,7 @@ func cleanPages(in []LauncherPage, exists func(string) bool) []LauncherPage {
 			items := []string{}
 			seen := map[string]bool{}
 			for _, id := range in {
-				if !seen[id] && (isWidgetItem(id) || exists(id)) && len(items) < 200 {
+				if !seen[id] && (keptItem(id) || exists(id)) && len(items) < 200 {
 					seen[id] = true
 					items = append(items, id)
 				}
@@ -474,7 +491,7 @@ func cleanPages(in []LauncherPage, exists func(string) bool) []LauncherPage {
 		}
 		opts := map[string]map[string]string{}
 		for id, o := range p.WOpts {
-			if !isWidgetItem(id) || len(opts) > 20 {
+			if !keptItem(id) || len(opts) > 20 {
 				continue
 			}
 			clean := map[string]string{}

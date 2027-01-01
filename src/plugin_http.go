@@ -147,6 +147,7 @@ func (p *httpPlugin) refresh(ctx context.Context) {
 		}
 		body, err := a.body, a.err
 		if err != nil {
+			host.Lose(st.ID)
 			if firstErr == nil {
 				firstErr = err
 			}
@@ -156,6 +157,7 @@ func (p *httpPlugin) refresh(ctx context.Context) {
 		if st.Poll.Value != "" {
 			var data any
 			if json.Unmarshal(body, &data) != nil {
+				host.Lose(st.ID)
 				firstErr = errors.New(T("réponse inattendue (pas du JSON)"))
 				continue
 			}

@@ -149,7 +149,10 @@ function setStatBar(bar, pct, hot) {
   bar.classList.toggle("hot", !!hot);
   bar.firstChild.style.width = Math.max(0, pct || 0) + "%";
 }
-function drawStats(box, values) {
+// Dès qu'une mesure se règle, les lignes viennent de widget-big.js.
+function drawStats(box, values, opt) {
+  if (WidgetBig.isLines(values)) { WidgetBig.lines(box, values, opt); return; }
+  WidgetBig.plainStats(box);
   while (box.children.length > values.length) box.lastChild.remove();
   while (box.children.length < values.length) box.append(h("div", { class: "w-stat" }, h("span", { class: "lbl", translate: "no" }), h("b", { translate: "no" }), statBar()));
   values.forEach((v, i) => {
@@ -180,17 +183,22 @@ function makePluginWidget(full, icon) {
     oninput: () => { const q = filter.value.trim().toLowerCase(); [...body.children].forEach((b) => { b.hidden = !!q && !(b.title || "").toLowerCase().includes(q); }); fade(); } });
   const pinned = h("div", { class: "w-keys w-pinned", hidden: true });
   const card = h("div", { class: "card hw hw-plugin" }, h("div", { class: "w-title" }, h("span", { class: "ico", "aria-hidden": "true" }, icon || ""), title), screen, bar, stats, filter, body, pinned, note);
-  let sig = null, kind = "", next = 0;
+  let sig = null, kind = "", next = 0, asked = 0, shown = 0;
+  const lineOpt = { call: (b) => api("POST", "/api/pwidget", { id: full, ...b }), fail: (e) => toast(e.message, true),
+    may: () => !launcherEdit, after: () => { setTimeout(tick, 350); setTimeout(tick, 1100); } };
   const run = async (b) => {
     try { await api("POST", "/api/pwidget", b); setTimeout(tick, 300); } catch (e) { toast(e.message, true); }
   };
   const tick = async () => {
+    const mine = ++asked;
     try {
       const d = await api("GET", "/api/pwidget?id=" + encodeURIComponent(full));
+      if (mine < shown) return; // réponse dépassée par une plus récente
+      shown = mine;
       clearTimeout(next); // connexion relue très souvent : suivre son rythme
       if (d.every && d.every < 2.5) next = setTimeout(() => { if (card.isConnected && !document.hidden) tick(); }, d.every * 1000);
       title.textContent = d.name;
-      note.textContent = d.off ? t("Connexion désactivée : page Connexions.") : "";
+      note.textContent = d.off ? t("Connexion désactivée : page Connexions.") : d.trouble && (d.values || []).some((v) => v.slider) ? d.trouble : "";
       const s = d.kind + "|" + (d.buttons || []).join("|");
       if (s !== sig) {
         sig = s; kind = d.kind;
@@ -216,7 +224,7 @@ function makePluginWidget(full, icon) {
       if (kind === "buttons") [...body.children, ...pinned.children].forEach((b) => { const i = +b.dataset.i; b.classList.toggle("on", !!(d.active || [])[i]); b.classList.toggle("alert", !!(d.alert || [])[i]); });
       if (kind === "toggle") { val.textContent = d.on ? t("Allumé") : t("Éteint"); card.classList.toggle("on", !!d.on); body.firstChild && body.firstChild.classList.toggle("on", !!d.on); }
       else if (kind === "value") { val.textContent = (d.value || "—") + (d.unit ? " " + d.unit : ""); val.classList.toggle("hot", !!d.hot); setStatBar(bar, d.pct, d.hot); }
-      else if (kind === "stats") drawStats(stats, d.values || []);
+      else if (kind === "stats") drawStats(stats, d.values || [], lineOpt);
     } catch (_) {}
   };
   return { card, tick };

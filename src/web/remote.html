@@ -139,7 +139,7 @@
   .wbig { font-size: 24px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .wtime { font-variant-numeric: tabular-nums; font-size: 32px; }
   .wsub { font-size: 13px; color: var(--muted); }
-  .wrange { flex: 1; min-width: 0; accent-color: var(--accent); height: 28px; }
+  .wrow > .sl { flex: 1; }
   .wplug .wrow { flex-wrap: wrap; }
   .wplug .wrow:empty, .wplug .wsub:empty { display: none; }
   .wstatbar { display: block; height: 3px; border-radius: 2px; overflow: hidden; background: var(--fill); }
@@ -158,6 +158,9 @@
   .wcell.solo .wstat > span:first-child { font-size: clamp(11px, calc(var(--fs) * .3), 20px); }
   .wcell.solo .wstat b { font-size: var(--fs); }
   .wcell.solo .wstat.long b { font-size: calc(var(--fs) * .56); line-height: 1.15; white-space: normal; min-height: calc(var(--fs) * 1.05); display: flex; align-items: center; flex-wrap: wrap; }
+  .wcell.solo .wstats.pls { overflow-y: auto; overscroll-behavior: contain; grid-auto-rows: minmax(min-content, 1fr); align-content: stretch; gap: 2px 24px; }
+  .wstats.pls .pl > .sl { height: 36px; } .wcell.lcd .wstats.pls { color: var(--lcd-ink); }
+  .wstatbar + .wstats.pls { max-height: 70vh; overflow-y: auto; } .wcell.solo .wstats.pls { max-height: none; }
   .wcell.solo .wstatbar { height: clamp(3px, calc(var(--fs) * .09), 7px); }
   .wcell.size-s .wstats { grid-template-columns: 1fr; gap: 10px; }
   .wcell.size-s .wstat b { font-size: 19px; }
@@ -617,7 +620,6 @@
   .seg button { font-family: var(--label); text-transform: uppercase; letter-spacing: .05em; }
   .seg button[aria-checked="true"], .sheet .seg button.on { background: linear-gradient(180deg, var(--surface), var(--cap-2)); color: var(--ink); box-shadow: inset 0 1px 0 var(--cap-hi), 0 2px 0 var(--edge); }
   .sheet .seg button { box-shadow: none; background: none; }
-  .wrange { accent-color: var(--accent); }
   .thumb { background: var(--field); box-shadow: var(--well); }
   .linkbtn, .more { color: var(--accent); font-family: var(--label); text-transform: uppercase; letter-spacing: .05em; font-weight: 600; }
   .ricon { background: linear-gradient(180deg, var(--surface), var(--cap-2)); color: color-mix(in srgb, var(--c) 80%, var(--ink)); box-shadow: inset 0 1px 0 var(--cap-hi), 0 2px 0 var(--edge); }
@@ -774,7 +776,6 @@
   .wcell.lcd.wplug .on.alert, .wcell.lcd.wobs .wbtn.on { color: var(--lcd-hot); }
   .wcell.lcd.wplug .on.alert::before, .wcell.lcd.wobs .wbtn.on::before { background: var(--lcd-hot); box-shadow: 0 0 8px var(--lcd-hot); }
   .wcell.lcd.wplug.on { box-shadow: inset 0 0 22px rgba(0,0,0,.45), 0 0 0 2px var(--lcd-ink); }
-  .wcell.lcd .wrange { accent-color: var(--lcd-ink); }
   .wcell.lcd .wclipitem { background: var(--lcd-well); color: var(--lcd-ink); box-shadow: inset 0 1px 2px rgba(0,0,0,.5); }
   .wcell.lcd .wfilter { background: var(--lcd-well); color: var(--lcd-ink); box-shadow: inset 0 1px 3px rgba(0,0,0,.6), 0 0 0 1px var(--lcd-edge); }
   .wcell.lcd .wfilter::placeholder { color: var(--lcd-dim); }
@@ -1318,7 +1319,11 @@ async function call(method, path, body, type, limit) {
   const timer = stop && setTimeout(() => stop.abort(), limit);
   let r;
   try { r = await fetch(apiURL(path), { method, headers, body, signal: stop ? stop.signal : undefined }); } finally { clearTimeout(timer); }
-  if (!r.ok) throw new Error((await r.text()) || ("Erreur " + r.status));
+  if (!r.ok) {
+    let m = await r.text();
+    try { m = JSON.parse(m).error || m; } catch (_) {}
+    throw new Error(m || "Erreur " + r.status);
+  }
   return r;
 }
 function haptic() { if (navigator.vibrate) navigator.vibrate(12); }
@@ -1434,7 +1439,7 @@ $("#pageNext").addEventListener("click", () => { haptic(); goPage(pageIdx + 1, 1
 (function () { // balayage gauche / droite sur les touches
   let x0 = null, y0 = 0;
   const g = $("#grid");
-  g.addEventListener("touchstart", (e) => { x0 = null; if (e.target.closest("input, .wb-wave")) return; if (e.touches.length === 1) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; } }, { passive: true });
+  g.addEventListener("touchstart", (e) => { x0 = null; if (e.target.closest("input, .wb-wave, .sl")) return; if (e.touches.length === 1) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; } }, { passive: true });
   g.addEventListener("touchend", (e) => {
     if (x0 === null || pages.length < 2 || editing) return;
     const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
@@ -1468,11 +1473,14 @@ const bigHost = {
   api: (method, path, body) => wcall(method, path, body), haptic: () => haptic(), toast: (m, bad) => toast(m, bad), touch: true,
   art: async (id) => URL.createObjectURL(await (await call("GET", "/api/media/art?v=" + id, undefined, undefined, 8000)).blob()),
   clips: () => wcall("GET", "/api/clipboard/history"), copy: async (c) => copyText(c.text),
-  mascot: () => store("declic.mascotRoam") !== "off",
+  mascot: () => store("declic.mascotRoam") !== "off", locked: () => editing,
 };
 // Une page peut n'être qu'un seul widget, en plein.
-const FULL_WIDGETS = () => (pcWidgets && window.WidgetBig ? Object.keys(WIDGETS).filter((k) => WidgetBig.has(k === "game" ? "perf" : k)) : []);
-function fullKind(page) { const k = page && page.full ? page.full.slice(2) : ""; return k && FULL_WIDGETS().includes(k) ? k : ""; }
+const FULL_WIDGETS = () => (pcWidgets && window.WidgetBig ? [...Object.keys(WIDGETS).filter((k) => WidgetBig.has(k === "game" ? "perf" : k)), ...pluginWidgetList.map((w) => w.id)] : []);
+// Le widget d'une connexion absente ou désactivée reste celui de la page : la
+// vue l'explique, et revient avec elle.
+function fullKind(page) { const k = page && page.full ? page.full.slice(2) : ""; return k && (FULL_WIDGETS().includes(k) || (pcWidgets && window.WidgetBig && k.startsWith("p."))) ? k : ""; }
+function widgetName(k) { return WIDGETS[k] || (pluginWidgetList.find((w) => w.id === k) || {}).name || "Connexion indisponible"; }
 const fullTimers = {};
 const fullHost = { ...bigHost, touch: false, menu: () => { haptic(); $("#editPage").click(); },
   below: () => { const b = document.querySelector(".tabbar").getBoundingClientRect(); return b.height ? b.height + 12 : 44; } };
@@ -1485,7 +1493,7 @@ function drawFull(grid, page, kind, dir) {
   grid.style.gridTemplateColumns = "minmax(0, 1fr)";
   grid.classList.remove("tight", "tighter", "cols-wide", "editing", "slide-l", "slide-r");
   if (dir) { void grid.offsetWidth; grid.classList.add(dir > 0 ? "slide-l" : "slide-r"); }
-  WidgetBig.mount(slot, { kind: kind === "game" ? "perf" : kind, title: WIDGETS[kind], opts, timer, idle: page.idle || 0 }, fullHost);
+  WidgetBig.mount(slot, { kind: kind === "game" ? "perf" : kind, title: widgetName(kind), opts, timer, idle: page.idle || 0 }, fullHost);
 }
 function drawKeys(dir) {
   const grid = $("#grid");
@@ -1525,7 +1533,7 @@ function drawKeys(dir) {
       setCellSize(cell, (page && page.sizes && page.sizes[id]) || "w");
       if (!editing && window.WidgetBig) {
         const wk = id.slice(2), wo = (page && page.opts && page.opts[id]) || {}, node = cell;
-        WidgetBig.attach(node, () => ({ kind: wk === "game" ? "perf" : wk, title: WIDGETS[wk] || "", opts: wo, timer: node._timer, host: bigHost }), () => !editing && !longPressed);
+        WidgetBig.attach(node, () => ({ kind: wk === "game" ? "perf" : wk, title: widgetName(wk), opts: wo, timer: node._timer, host: bigHost }), () => !editing && !longPressed);
       }
     } else {
       const sc = byId.get(id);
@@ -1628,7 +1636,7 @@ $("#editPage").addEventListener("click", () => {
   const phoneOnly = page.where === "phone";
   const full = fullKind(page);
   openSheet("Page « " + page.name + " » sur cet appareil",
-    FULL_WIDGETS().length ? sheetRow("g-phone", full ? WIDGETS[full] : "Un seul widget, en plein", full ? "En plein. Toucher pour changer ou revenir aux touches." : "La musique, la météo, l'heure… sur toute la page", () => fullSheet(page)) : "",
+    FULL_WIDGETS().length ? sheetRow("g-phone", full ? widgetName(full) : "Un seul widget, en plein", full ? "En plein. Toucher pour changer ou revenir aux touches." : "La musique, la météo, l'heure… sur toute la page", () => fullSheet(page)) : "",
     ...(full === "media" ? [el("h4", "", "Horloge sans musique"), idleSeg(page)] : []),
     ...(full ? [] : isLandscape() ? [...land, ...portrait] : [...portrait, ...land]),
     phoneOnly ? "" : sheetRow(page.own ? "g-phone" : "g-sync", page.own ? "Disposition propre à cet appareil" : "Même disposition que sur le PC",
@@ -1658,7 +1666,7 @@ function fullSheet(page) {
   const full = fullKind(page), pickFull = (v) => async () => { haptic(); closeSheet(); setEditing(false); await pageSettings({ full: v }); };
   openSheet("Afficher sur toute la page",
     full ? sheetRow("g-sync", "Touches et widgets", "La page redevient comme avant", pickFull("")) : "",
-    ...FULL_WIDGETS().filter((k) => k !== full).map((k) => sheetRow(WIDGET_ICONS[k], WIDGETS[k], null, pickFull("w:" + k))));
+    ...FULL_WIDGETS().filter((k) => k !== full).map((k) => sheetRow(WIDGET_ICONS[k] || "g-bolt", widgetName(k), null, pickFull("w:" + k))));
 }
 // « Lier à l'appli active » : l'appli au premier plan sur le PC (lue au
 // moment du toucher) ; une page déjà liée propose de changer ou de délier.
@@ -1709,7 +1717,7 @@ async function newPhonePage() {
     openSheet("Que mettre sur cette page ?",
       sheetRow("g-edit", "Touches et widgets", "Une grille à remplir et à ranger", () => { haptic(); closeSheet(); setEditing(true); }),
       el("h4", "", "Un seul widget, en plein"),
-      ...FULL_WIDGETS().map((k) => sheetRow(WIDGET_ICONS[k], WIDGETS[k], null, async () => { haptic(); closeSheet(); await pageSettings({ full: "w:" + k }); })));
+      ...FULL_WIDGETS().map((k) => sheetRow(WIDGET_ICONS[k] || "g-bolt", widgetName(k), null, async () => { haptic(); closeSheet(); await pageSettings({ full: "w:" + k }); })));
   } catch (e) { toast(e.message, true); }
 }
 const WIDGET_ICONS = { game: "g-game", media: "g-music", perf: "g-settings", apps: "g-bolt", volume: "g-volume", mixer: "g-volume", obs: "g-video", var: "g-edit", timer: "g-recent", weather: "g-cloud", clip: "g-paste", net: "g-wifi", clock: "g-recent", date: "g-calendar", batteries: "g-battery" };
@@ -1796,7 +1804,7 @@ function attachLongPress(cell) {
   cell.addEventListener("pointerdown", (e) => {
     x0 = e.clientX; y0 = e.clientY; longPressed = false;
     if (editing) { if (!e.target.closest(".rm, .rs")) drag = startDrag(cell, e); return; }
-    if (e.target.closest("input")) return; // un curseur de widget n'ouvre pas le rangement
+    if (e.target.closest("input, .sl")) return; // un curseur de widget n'ouvre pas le rangement
     timer = setTimeout(() => { longPressed = true; editOpenedByPress = true; haptic(); setEditing(true); setTimeout(() => { longPressed = false; }, 400); }, 500);
   });
   const cancel = () => clearTimeout(timer);
@@ -2189,7 +2197,10 @@ function setLcdTime(node, s) { node.replaceChildren(...String(s).split(/(:)/).fi
 // Mesures d'une connexion : jauge fine, et grille d'un widget « stats ».
 function statBar() { const b = el("span", "wstatbar"); b.hidden = true; b.append(el("i")); return b; }
 function setStatBar(b, pct, hot) { b.hidden = !(pct >= 0); b.classList.toggle("hot", !!hot); b.firstChild.style.width = Math.max(0, pct || 0) + "%"; }
-function drawStats(box, values) {
+// Dès qu'une mesure se règle, les lignes viennent de widget-big.js.
+function drawStats(box, values, opt) {
+  if (WidgetBig.isLines(values)) { WidgetBig.lines(box, values, opt); fitStats(box); return; }
+  WidgetBig.plainStats(box);
   while (box.children.length > values.length) box.lastChild.remove();
   while (box.children.length < values.length) { const c = el("div", "wstat"); c.append(el("span"), el("b"), statBar()); box.append(c); }
   values.forEach((s, i) => {
@@ -2213,6 +2224,7 @@ function fitStats(box) {
   const solo = grid.children.length === 1 && !editing && H > 200;
   cell.classList.toggle("solo", solo);
   cell.style.height = solo ? H + "px" : "";
+  if (box.classList.contains("pls")) return; // lignes à régler : widget-big.js les range
   if (!solo) { box.style.gridTemplateColumns = ""; box.style.removeProperty("--fs"); return; }
   const w = grid.clientWidth - 40, h = H - 64;
   let best = { fs: 0, cols: 1 };
@@ -2225,20 +2237,19 @@ function fitStats(box) {
   box.style.gridTemplateColumns = `repeat(${best.cols}, minmax(0, 1fr))`;
   box.style.setProperty("--fs", Math.max(16, Math.min(84, best.fs)).toFixed(1) + "px");
 }
-// Curseur qui règle le son pendant qu'on le glisse (au plus 8 fois par seconde).
-function liveRange(value, send, hold) {
-  const r = el("input"); r.type = "range"; r.min = 0; r.max = 100; r.value = value; r.className = "wrange";
-  let last = 0, timer = 0;
-  const go = () => { clearTimeout(timer); last = Date.now(); send(Number(r.value)).catch((e) => toast(e.message, true)); };
-  r.addEventListener("pointerdown", () => hold(true));
-  r.addEventListener("input", () => { clearTimeout(timer); const wait = 125 - (Date.now() - last); if (wait <= 0) go(); else timer = setTimeout(go, wait); });
-  r.addEventListener("change", () => { go(); setTimeout(() => hold(false), 400); });
-  return r;
+// Curseur de volume d'une appli (celui de widget-big.js, comme partout).
+const volSlider = (label, body, show) => WidgetBig.slider({ label, show, may: () => !editing && !longPressed, fail: (e) => toast(e.message, true),
+  send: (level) => wcall("POST", "/api/volume", { ...body, level }) });
+// Lignes « une appli, un volume » mises à jour en place : redessinées seulement
+// si la liste change, jamais pendant qu'un curseur est tenu.
+function volRows(box, list, make) {
+  const s = JSON.stringify(list.map((a) => a.name));
+  if (s !== box._sig && ![...box.children].some((r) => r._s && r._s.busy)) { box._sig = s; box.replaceChildren(...list.map(make)); }
+  for (const r of box.children) { const a = list.find((x) => x.name === r._app); if (a) { r._s.set(a.level); if (r._muted) r._muted(!!a.muted); } }
 }
 function gameWidget() {
   const w = wcard("wgame", "Jeu");
   const name = el("div", "wgname"), time = el("div", "wsub"), nums = el("div", "wgnums"), vols = el("div", "wmix"), row = el("div", "wrow");
-  let touching = false;
   const btn = (op, icon, label) => {
     const b = el("button", "wbtn"); b.append(svgIcon(icon, "i")); b.setAttribute("aria-label", label);
     b.addEventListener("click", async (e) => { if (editing) return; e.stopPropagation(); haptic(); try { const r = await wcall("POST", "/api/game/" + op, {}); if (r.file) toast("Enregistré sur le PC."); w._tick(); } catch (err) { toast(err.message, true); } });
@@ -2247,7 +2258,6 @@ function gameWidget() {
   const mic = btn("mic", "g-mic", "Micro"), shot = btn("shot", "g-camera", "Capturer l'écran"), rec = btn("record", "g-record", "Filmer l'écran");
   row.append(mic, shot, rec);
   w.append(name, time, nums, vols, row);
-  let sig = "";
   w._tick = async () => {
     const g = await wcall("GET", "/api/game");
     name.textContent = g.name || "Aucun jeu en plein écran";
@@ -2256,12 +2266,9 @@ function gameWidget() {
     nums.replaceChildren(...[["CPU", g.perf.cpu], ["GPU", g.perf.gpu], ["RAM", g.perf.ram]].map(([l, v]) => { const c = el("div", v >= 90 ? "hot" : ""); c.append(el("span", "", l), el("b", "", v < 0 ? "–" : v + " %")); return c; }));
     mic.replaceChildren(svgIcon(g.micOff ? "g-micoff" : "g-mic", "i")); mic.classList.toggle("on", g.micOff);
     rec.classList.toggle("on", g.rec);
-    if (touching) return;
-    const list = [[g.process.replace(/\.exe$/i, ""), g.level], [g.voice, g.voiceLevel]].filter(([n, v]) => n && v >= 0);
-    const s = JSON.stringify(list);
-    if (s === sig) return;
-    sig = s;
-    vols.replaceChildren(...list.map(([app, level]) => { const x = el("div", "wmrow two"); x.append(el("span", "wmname", app), liveRange(level, (v) => wcall("POST", "/api/volume", { app, level: v }), (v) => { touching = v; })); return x; }));
+    volRows(vols, [[g.process.replace(/\.exe$/i, ""), g.level], [g.voice, g.voiceLevel]].filter(([n, v]) => n && v >= 0).map(([name, level]) => ({ name, level })), (a) => {
+      const x = el("div", "wmrow two"); x._app = a.name; x._s = volSlider(a.name, { app: a.name }); x.append(el("span", "wmname", a.name), x._s); return x;
+    });
   };
   return w;
 }
@@ -2280,17 +2287,21 @@ function makeSimpleWidget(kind, opts) {
     const pinned = el("div", "wrow wpinned"); pinned.hidden = true;
     const bar = statBar(), stats = el("div", "wstats"); stats.hidden = true;
     w.append(v, bar, stats, filter, row, pinned, sub);
-    let sig = "";
+    let sig = "", asked = 0, shown = 0;
+    const again = (ms) => setTimeout(() => { if (w.isConnected) w._tick().catch(() => {}); }, ms);
+    const lineOpt = { call: (b) => wcall("POST", "/api/pwidget", { id: full, ...b }), fail: (e) => toast(e.message, true), may: () => !editing && !longPressed, after: () => { again(350); again(1100); } };
     const run = async (body) => { haptic(); try { await wcall("POST", "/api/pwidget", body); setTimeout(w._tick, 300); } catch (e) { toast(e.message, true); } };
     w._tick = async () => {
-      const d = await wcall("GET", "/api/pwidget?id=" + encodeURIComponent(full));
+      const mine = ++asked, d = await wcall("GET", "/api/pwidget?id=" + encodeURIComponent(full));
+      if (mine < shown) return; // réponse dépassée par une plus récente
+      shown = mine;
       // Connexion relue plus vite que le rythme général (2,5 s) : suivre le sien.
       clearTimeout(w._next);
       if (d.every && d.every < 2.5) w._next = setTimeout(() => {
         if (w.isConnected && !document.hidden && !document.querySelector('section.tab[data-tab="keys"]').hidden) w._tick().catch(() => {});
       }, d.every * 1000);
       w.querySelector(".wt").textContent = d.name;
-      sub.textContent = d.off ? "Connexion désactivée sur le PC." : "";
+      sub.textContent = d.off ? "Connexion désactivée sur le PC." : d.trouble && (d.values || []).some((x) => x.slider) ? d.trouble : "";
       const s2 = d.kind + "|" + (d.buttons || []).join("|");
       if (s2 !== sig) {
         sig = s2;
@@ -2319,39 +2330,35 @@ function makeSimpleWidget(kind, opts) {
       if (d.kind === "buttons") [...row.children, ...pinned.children].forEach((b) => { const i = +b.dataset.i; b.classList.toggle("on", !!(d.active || [])[i]); b.classList.toggle("alert", !!(d.alert || [])[i]); });
       if (d.kind === "toggle") { v.textContent = d.on ? "Allumé" : "Éteint"; w.classList.toggle("on", !!d.on); }
       else if (d.kind === "value") { v.textContent = (d.value || "—") + (d.unit ? " " + d.unit : ""); v.classList.toggle("hot", !!d.hot); setStatBar(bar, d.pct, d.hot); }
-      else if (d.kind === "stats") drawStats(stats, d.values || []);
+      else if (d.kind === "stats") drawStats(stats, d.values || [], lineOpt);
     };
     return w;
   }
   if (kind === "volume") {
     const w = wcard("wvol", "Volume");
     const row = el("div", "wrow"); const mute = el("button", "wbtn"); mute.append(svgIcon("g-volume", "i"));
-    const r = el("input"); r.type = "range"; r.min = 0; r.max = 100; r.className = "wrange";
-    const v = el("b", "wbig", "–");
-    let muted = false, touching = false;
-    r.addEventListener("input", () => { v.textContent = r.value + " %"; });
-    r.addEventListener("pointerdown", () => { touching = true; });
-    r.addEventListener("change", async () => { touching = false; haptic(); try { await wcall("POST", "/api/volume", { level: Number(r.value) }); } catch (e) { toast(e.message, true); } });
+    const v = el("b", "wbig", "–"), r = volSlider("Volume", {}, (n) => { v.textContent = n + " %"; });
+    let muted = false;
     mute.addEventListener("click", async (e) => { if (editing) return; e.stopPropagation(); haptic(); try { await wcall("POST", "/api/volume", { muted: !muted }); w._tick(); } catch (err) { toast(err.message, true); } });
     row.append(mute, r, v); w.append(row);
-    w._tick = async () => { if (touching) return; const d = await wcall("GET", "/api/volume"); muted = d.muted; r.value = d.level; v.textContent = d.level + " %"; w.classList.toggle("muted", d.muted); };
+    w._tick = async () => { const d = await wcall("GET", "/api/volume"); muted = d.muted; r.set(d.level); w.classList.toggle("muted", d.muted); };
     return w;
   }
   if (kind === "mixer") {
     const w = wcard("wmixer", "Mélangeur"); const list = el("div", "wmix"); w.append(list);
-    let touching = false, n = 0;
+    let n = 0;
     w._tick = async () => {
-      if (touching || n++ % 2) return;
-      const d = await wcall("GET", "/api/volume?apps=1");
-      list.replaceChildren(...((d.apps || []).length ? d.apps.map((a) => {
-        const row = el("div", "wmrow");
-        const r = liveRange(a.level, (level) => wcall("POST", "/api/volume", { app: a.name, level }), (v) => { touching = v; });
-        const m = el("button", "wmmute" + (a.muted ? " on" : "")); m.append(svgIcon(a.muted ? "g-mute" : "g-volume", "i"));
-        m.setAttribute("aria-label", a.muted ? "Rétablir le son" : "Couper le son"); m.setAttribute("aria-pressed", String(!!a.muted));
-        m.addEventListener("click", async (e) => { if (editing) return; e.stopPropagation(); haptic(); try { await wcall("POST", "/api/volume", { app: a.name, muted: !a.muted }); n = 0; w._tick(); } catch (err) { toast(err.message, true); } });
-        row.append(el("span", "wmname", a.name), m, r);
+      if (n++ % 2) return;
+      const apps = (await wcall("GET", "/api/volume?apps=1")).apps || [];
+      if (!apps.length) { list._sig = ""; list.replaceChildren(el("p", "muted", "Aucune appli ne joue de son.")); return; }
+      volRows(list, apps, (a) => {
+        const row = el("div", "wmrow"), m = el("button", "wmmute"); let muted = false;
+        row._app = a.name; row._s = volSlider(a.name, { app: a.name });
+        row._muted = (on) => { muted = on; m.className = "wmmute" + (on ? " on" : ""); m.replaceChildren(svgIcon(on ? "g-mute" : "g-volume", "i")); m.setAttribute("aria-label", on ? "Rétablir le son" : "Couper le son"); m.setAttribute("aria-pressed", String(on)); };
+        m.addEventListener("click", async (e) => { if (editing) return; e.stopPropagation(); haptic(); try { await wcall("POST", "/api/volume", { app: a.name, muted: !muted }); n = 0; w._tick(); } catch (err) { toast(err.message, true); } });
+        row.append(el("span", "wmname", a.name), m, row._s);
         return row;
-      }) : [el("p", "muted", "Aucune appli ne joue de son.")]));
+      });
     };
     return w;
   }

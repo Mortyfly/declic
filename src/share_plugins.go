@@ -142,6 +142,7 @@ func usedPlugins(list []*Shortcut, page *LauncherPage) []string {
 		for _, it := range append(slices.Clone(page.Items), page.PhoneItems...) {
 			add(itemPlugin(it))
 		}
+		add(itemPlugin(page.Full))
 	}
 	return out
 }

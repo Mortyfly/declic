@@ -157,6 +157,72 @@ Declic dessine les widgets (aucun code d'affichage) :
 Les widgets s'ajoutent dans Accueil › Modifier la page › Ajouter un widget,
 et apparaissent aussi sur le téléphone.
 
+#### Curseurs, bouton muet et texte vivant
+
+Chaque mesure de `stats` peut aussi se régler :
+
+```json
+"actions": [
+  { "id": "volume", "name": "Régler le volume", "fields": [
+      { "key": "canal", "label": "Canal", "kind": "text" },
+      { "key": "niveau", "label": "Niveau", "kind": "number" } ],
+    "request": { "method": "POST", "path": "/volume", "body": "{\"canal\":{{canal}},\"niveau\":{{niveau}}}" } },
+  { "id": "muet", "name": "Couper ou rétablir", "fields": [
+      { "key": "canal", "label": "Canal", "kind": "text" } ],
+    "request": { "method": "POST", "path": "/muet", "body": "{\"canal\":{{canal}}}" } }
+],
+"states": [
+  { "id": "jeu", "name": "Jeu", "kind": "text", "poll": { "path": "/etat", "value": "jeu.niveau" } },
+  { "id": "jeu_muet", "name": "Jeu coupé", "kind": "bool", "poll": { "path": "/etat", "value": "jeu.muet" } },
+  { "id": "jeu_onde", "name": "Jeu, niveau", "kind": "text", "poll": { "path": "/etat", "value": "jeu.onde" } },
+  { "id": "cpu", "name": "Processeur", "kind": "text", "poll": { "path": "/etat", "value": "cpu" } }
+],
+"widgets": [
+  { "id": "volumes", "name": "Volumes", "kind": "stats", "values": [
+    { "label": "Jeu", "state": "jeu", "unit": "%", "max": 100,
+      "slider": { "action": "volume", "param": "niveau", "params": { "canal": "jeu" }, "min": 0, "max": 100, "step": 1 },
+      "mute": { "action": "muet", "params": { "canal": "jeu" }, "state": "jeu_muet" },
+      "live": "jeu_onde" },
+    { "label": "Processeur", "state": "cpu", "unit": "%", "max": 100 } ] }
+]
+```
+
+- `slider` : la mesure devient un curseur. `action` : l'action appelée ;
+  `param` : son champ qui reçoit la valeur ; `params` : ses autres champs,
+  fixes. `min` (0), `max` (100) et `step` (1) sont facultatifs ; négatifs et
+  décimales acceptés (`-60`, `0.5`). La valeur part avec un point décimal,
+  ramenée dans les bornes et sur le pas.
+- La position vient de `state`, ou de `level` s'il est présent (utile quand
+  `state` est un texte). Illisible ou absente : curseur inactif, jamais 0.
+- Pendant le geste : au plus dix envois par seconde, un seul à la fois, et la
+  dernière valeur l'emporte. L'appli doit rendre la nouvelle valeur dans son
+  état : passé deux secondes, le curseur revient à ce qu'elle annonce.
+- `mute` : un bouton au bout de la ligne, allumé quand `state` vaut oui.
+  L'action doit **basculer** (couper, puis rétablir).
+- `live` : un état texte court, en petit sur la ligne (« ▂▃▅▇ »), relu toutes
+  les `http.every` secondes. Première chose masquée quand la place manque.
+- Mesures simples et curseurs se mélangent, 24 au plus par widget.
+- À l'installation, Declic refuse avec un message clair une action inconnue,
+  un `param` absent des champs de l'action, `min` ≥ `max`, `step` ≤ 0, et un
+  état inconnu dans `mute` ou `live`.
+- Une version plus ancienne de Declic (0.36 et avant) ignore `slider`, `mute`
+  et `live` : elle montre la mesure et sa jauge. Garder `max` à côté de
+  `slider` pour que cette jauge existe.
+
+#### Une page entière pour un widget
+
+Tout widget de connexion peut occuper une page entière, sur le PC, le
+téléphone et la tablette : dans Accueil, une nouvelle page, « Un seul widget,
+en plein ». Dans un fichier `.declic`, c'est le champ `full` de la page, et la
+connexion est jointe à l'export :
+
+```json
+"page": { "name": "Volumes", "items": [], "full": "w:p.ma-connexion.volumes" }
+```
+
+Connexion désactivée, retirée ou widget disparu : la page l'explique, garde son
+réglage et ses autres éléments, et revient avec la connexion.
+
 ### Mini-lanceur
 
 Un mot-clé dans la recherche (Ctrl+Espace) appelle une action ; la réponse

@@ -595,7 +595,7 @@ func (a *App) exportPage(id string) (string, error) {
 	add := func(items []string) []string {
 		out := []string{}
 		for _, it := range items {
-			if isWidgetItem(it) {
+			if keptItem(it) {
 				out = append(out, it)
 				continue
 			}
@@ -633,7 +633,7 @@ func (a *App) importPage(p *LauncherPage, added []*Shortcut) string {
 				}
 				continue
 			}
-			if isWidgetItem(it) {
+			if keptItem(it) {
 				out = append(out, it)
 			}
 		}

@@ -205,6 +205,7 @@ type pluginEntry struct {
 	message string
 	since   int64
 	states  map[string]string
+	lost    map[string]bool // états que la dernière relecture n'a pas pu lire
 	running bool
 }
 
@@ -467,6 +468,37 @@ func (ps *Plugins) State(name string) (string, bool) {
 	return "", false
 }
 
+// Fresh : la valeur d'un état lu à la dernière relecture. false s'il n'a
+// jamais été lu, si l'appli ne répond plus ou si la connexion est coupée :
+// State garde alors l'ancienne valeur, un curseur ne doit pas s'y fier.
+func (ps *Plugins) Fresh(name string) (string, bool) {
+	if ps == nil {
+		return "", false
+	}
+	id, st, _ := strings.Cut(name, ".")
+	ps.mu.Lock()
+	defer ps.mu.Unlock()
+	e := ps.entries[id]
+	if e == nil || !e.running || e.lost[st] {
+		return "", false
+	}
+	v, ok := e.states[st]
+	return v, ok
+}
+
+// trouble : le message d'une connexion activée dont l'appli ne répond pas.
+func (ps *Plugins) trouble(id string) string {
+	if ps == nil {
+		return ""
+	}
+	ps.mu.Lock()
+	defer ps.mu.Unlock()
+	if e := ps.entries[id]; e != nil && e.running && (e.status == "waiting" || e.status == "error") {
+		return e.message
+	}
+	return ""
+}
+
 // Do exécute une action d'une connexion.
 func (ps *Plugins) Do(ctx context.Context, id, action string, params map[string]string) (string, error) {
 	if ps == nil {
@@ -522,6 +554,19 @@ func (h *pluginHost) SetState(id, value string) {
 	defer h.ps.mu.Unlock()
 	if e := h.entry(); e != nil && e.running {
 		e.states[id] = value
+		delete(e.lost, id)
+	}
+}
+
+// Lose : un état n'a pas pu être relu ; sa dernière valeur reste connue.
+func (h *pluginHost) Lose(id string) {
+	h.ps.mu.Lock()
+	defer h.ps.mu.Unlock()
+	if e := h.entry(); e != nil {
+		if e.lost == nil {
+			e.lost = map[string]bool{}
+		}
+		e.lost[id] = true
 	}
 }
 

@@ -14,7 +14,9 @@
    Une page peut aussi n'être qu'un seul widget, posé dans la page au lieu de
    flotter : WidgetBig.mount(place, { kind, title, opts, timer }, host) et
    WidgetBig.unmount(). idle : minutes sans musique avant l'horloge (Média).
-   host.menu : le bouton « … » de la page (téléphone).
+   host.menu : le bouton « … » de la page (téléphone). host.locked : vrai quand
+   la page se modifie, un widget de connexion ne déclenche alors rien.
+   kind « p.<connexion>.<widget> » : un widget de connexion.
 
    Une vue = une fonction de VIEWS qui remplit le corps et rend { every, tick,
    stop }. Rien ne tourne quand la vue est fermée. */
@@ -62,19 +64,180 @@
   // Une commande : l'erreur s'affiche, la vue se relit juste après.
   async function send(path, body, wait) { try { await host.api("POST", path, body || {}); } catch (e) { tell(e); } if (cur && cur.view.tick) { const c = cur; setTimeout(() => c === cur && run(c), wait || 250); } }
 
-  // Curseur : règle pendant qu'on le glisse, dix fois par seconde au plus.
-  function slider(label, onset, cls) {
-    const r = el("input", "wb-range " + (cls || "")); r.type = "range"; r.min = 0; r.max = 100; r.setAttribute("aria-label", label);
-    let last = 0, timer = 0;
-    const fill = () => r.style.setProperty("--v", r.value + "%");
-    const go = () => { clearTimeout(timer); last = Date.now(); onset(Number(r.value)); };
-    r.addEventListener("pointerdown", () => { r._hold = true; });
-    r.addEventListener("input", () => { fill(); r._hold = true; clearTimeout(timer); const w = 100 - (Date.now() - last); if (w <= 0) go(); else timer = setTimeout(go, w); });
-    r.addEventListener("change", () => { go(); setTimeout(() => { r._hold = false; }, 700); });
-    r.addEventListener("pointercancel", () => { r._hold = false; });
-    r.set = (v) => { if (!r._hold) { r.value = v; fill(); } };
-    fill();
-    return r;
+  // ------------------------------------------------------------ curseur
+  // Le seul curseur des widgets, ici, sur l'Accueil et sur le téléphone.
+  //   slider({ label, min, max, step, cls, send: async (v) => {}, show: (v) => {},
+  //            fail: (e) => {}, after: () => {}, may: () => vrai si on peut régler })
+  // .set(v) donne la position lue (null : inconnue, curseur inactif) ; .busy :
+  // tenu, ou valeur pas encore confirmée.
+  // La valeur part pendant le glissement, une demande à la fois, la dernière
+  // l'emporte. Une lecture ne le déplace ni sous le doigt, ni avant que l'appli
+  // ait confirmé (2 s au plus) ; ensuite il la suit.
+  // Au doigt, rien ne bouge avant un geste horizontal ou un toucher net : faire
+  // défiler la page par-dessus un curseur ne règle rien.
+  const places = (v) => (String(v).split(".")[1] || "").length;
+  function slider(o) {
+    const lo = o.min ?? 0, hi = o.max ?? 100, step = o.step || 1, dec = Math.max(places(lo), places(step)), EVERY = 110, WAIT = 2000;
+    const box = el("span", "sl " + (o.cls || "")), r = el("input", "sl-r");
+    r.type = "range"; r.min = lo; r.max = hi; r.step = step; r.setAttribute("aria-label", o.label); r.setAttribute("translate", "no"); box.append(r);
+    const last = Math.floor((hi - lo) / step + 1e-9);
+    const snap = (v) => Number((lo + Math.max(0, Math.min(last, Math.round((v - lo) / step))) * step).toFixed(dec));
+    const fail = o.fail || tell;
+    let real = lo, now = lo, grip = null, dead = false, pend = null, sent = null, flying = false, timer = 0, lastAt = 0, until = 0;
+    const waiting = () => flying || pend !== null || (sent !== null && Date.now() < until);
+    const paint = () => {
+      const at = (v) => (100 * (Math.max(lo, Math.min(hi, v)) - lo)) / (hi - lo), off = now === null, p = off ? 0 : at(now), z = lo < 0 && hi > 0 ? at(0) : 0;
+      if (!off) r.value = now;
+      r.disabled = off; box.classList.toggle("nil", off);
+      box.style.setProperty("--a", (off ? 0 : Math.min(p, z)) + "%"); box.style.setProperty("--b", (off ? 0 : Math.max(p, z)) + "%"); box.style.setProperty("--f", p / 100);
+      if (o.show) o.show(now);
+    };
+    const go = async () => {
+      timer = 0; if (flying || pend === null) return;
+      const v = pend; pend = null; sent = v; flying = true; lastAt = Date.now();
+      try { await o.send(v); real = v; flying = false; }
+      catch (e) { // un message, et retour à la vraie valeur ; le reste du geste ne compte plus
+        flying = false; pend = sent = null; clearTimeout(timer); timer = 0; dead = !!(grip && grip.on); now = real; paint(); fail(e);
+      }
+      until = Date.now() + WAIT;
+      if (pend !== null) pump(); else if (o.after) o.after();
+    };
+    const pump = () => { if (!flying && !timer) timer = setTimeout(go, Math.max(0, EVERY - (Date.now() - lastAt))); };
+    const choose = (v) => {
+      v = snap(v); if (dead || now === null) { paint(); return; }
+      const same = v === now; now = v; paint();
+      if (same && (v === sent || sent === null && pend === null)) return;
+      pend = v; until = Date.now() + WAIT; pump();
+    };
+    const valueAt = (x) => { const q = box.getBoundingClientRect(), th = parseFloat(getComputedStyle(box).getPropertyValue("--sl-t")) || 16; return lo + (hi - lo) * Math.max(0, Math.min(1, (x - q.left - th / 2) / Math.max(1, q.width - th))); };
+    const can = () => now !== null && (!o.may || o.may());
+    const begin = (x) => { grip.on = true; dead = false; if (!flying && pend === null) sent = null; box.classList.add("held"); choose(valueAt(x)); };
+    const end = () => {
+      if (!grip) return; const on = grip.on; grip = null; dead = false; box.classList.remove("held");
+      if (!on) return;
+      if (sent === null && pend === null && !flying) { now = real; paint(); } else until = Date.now() + WAIT;
+    };
+    box.addEventListener("pointerdown", (e) => {
+      if (grip || e.button > 0 || !can()) return;
+      const touch = e.pointerType === "touch";
+      grip = { id: e.pointerId, x: e.clientX, y: e.clientY, at: Date.now(), on: false };
+      try { box.setPointerCapture(e.pointerId); } catch (_) {}
+      if (!touch) { e.preventDefault(); r.focus({ preventScroll: true, focusVisible: false }); begin(e.clientX); }
+    });
+    box.addEventListener("pointermove", (e) => {
+      if (!grip || e.pointerId !== grip.id) return;
+      if (!grip.on) {
+        const dx = Math.abs(e.clientX - grip.x), dy = Math.abs(e.clientY - grip.y);
+        if (Math.max(dx, dy) < 8) return;
+        if (dy >= dx) { grip = null; return; } // la page défile
+        if (!can()) { grip = null; return; }
+        begin(e.clientX); return;
+      }
+      choose(valueAt(e.clientX));
+    });
+    box.addEventListener("pointerup", (e) => {
+      if (!grip || e.pointerId !== grip.id) return;
+      if (!grip.on && Date.now() - grip.at < 500 && can()) { begin(e.clientX); if (host && host.haptic) host.haptic(); }
+      end();
+    });
+    for (const ev of ["pointercancel", "lostpointercapture"]) box.addEventListener(ev, (e) => { if (grip && e.pointerId === grip.id) end(); });
+    box.addEventListener("touchmove", (e) => { if (grip && grip.on && e.cancelable) e.preventDefault(); }, { passive: false });
+    box.addEventListener("click", (e) => e.stopPropagation());
+    box.addEventListener("contextmenu", (e) => { if (grip) e.preventDefault(); });
+    // Clavier et lecteurs d'écran : le champ lui-même (flèches, Début, Fin).
+    r.addEventListener("input", () => { if (!can()) { paint(); return; } if (!waiting()) sent = null; choose(Number(r.value)); });
+    box.set = (v) => {
+      real = v;
+      if (grip && grip.on) return;
+      if (v !== null && waiting()) { if (flying || pend !== null || Math.abs(v - sent) > step / 2 + 1e-9) return; }
+      else if (v === null) { pend = null; clearTimeout(timer); timer = 0; }
+      sent = null; if (v !== now || v === null) { now = v; } paint();
+    };
+    box.drop = () => { pend = sent = null; clearTimeout(timer); timer = 0; };
+    box.say = (s) => { if (r.getAttribute("aria-valuetext") !== s) r.setAttribute("aria-valuetext", s); };
+    box.input = r;
+    Object.defineProperty(box, "busy", { get: () => !!(grip && grip.on) || waiting() });
+    paint();
+    return box;
+  }
+
+  // ------------------------------------------------------------ mesures à régler
+  // Les lignes d'un widget de connexion qui a des curseurs : nom, onde, curseur
+  // (ou jauge d'une mesure simple), valeur, bouton muet. Mêmes lignes en petit et
+  // en grand, mises à jour en place.
+  //   lines(boîte, mesures, { call: async (corps) => {}, may, fail, after, big })
+  const SND = { on: "vol", off: "mute" };
+  function line(v, i, o) {
+    const row = el("div", "pl"), name = own(el("span", "pl-n")), live = own(el("span", "pl-l")), val = own(el("b", "pl-v")), bar = el("span", "pl-bar");
+    live.setAttribute("aria-hidden", "true"); bar.append(el("i"));
+    const fail = o.fail || tell, s = v.slider;
+    let raw = v;
+    const text = (x, unit) => { val.replaceChildren(x || "—", unit && x && x !== "—" ? el("small", "", unit) : ""); val.title = x ? x + (unit ? " " + unit : "") : ""; };
+    // Pendant le geste : le nombre choisi, écrit comme l'appli l'écrit.
+    const write = (n) => { const d = Math.max(places(s.step), places(s.min)), q = d ? n.toFixed(d) : String(n); return /\d,\d/.test(raw.value || "") ? q.replace(".", ",") : q; };
+    let sl = null;
+    if (s) sl = slider({ label: v.label, min: s.min, max: s.max, step: s.step, may: o.may, fail, after: o.after, send: (n) => o.call({ slider: i, value: n }),
+      show: (n) => { if (!sl || !sl.busy || n === null) return; const q = write(n); text(q, s.own ? v.unit : ""); sl.say(q + (s.own && v.unit ? " " + v.unit : "")); } });
+    row.append(name, live, sl || bar, val);
+    let mute = null, wait = false;
+    if (v.mute) {
+      mute = el("button", "pl-m"); mute.type = "button"; mute.append(ico(SND.on));
+      mute.setAttribute("translate", "no"); mute.setAttribute("aria-label", t("Couper ou rétablir le son") + " : " + v.label); mute.title = t("Couper ou rétablir le son");
+      mute.addEventListener("click", async (e) => {
+        e.stopPropagation(); if (wait || (o.may && !o.may())) return;
+        wait = true; mute.classList.add("wait");
+        try { await o.call({ mute: i }); } catch (err) { fail(err); }
+        wait = false; mute.classList.remove("wait"); if (o.after) o.after();
+      });
+      row.append(mute);
+    }
+    Object.defineProperty(row, "busy", { get: () => !!(sl && sl.busy) });
+    row.draw = (d) => {
+      raw = d; name.textContent = name.title = d.label; row.classList.toggle("long", d.label.length > 16); live.textContent = d.live || "";
+      if (sl) { sl.set(d.slider.pos); if (!sl.busy) { const q = d.slider.pos === null ? "" : d.value; text(q, d.unit); sl.say(q ? q + (d.unit ? " " + d.unit : "") : t("Indisponible")); } }
+      else { text(d.value, d.unit); bar.classList.toggle("none", !(d.pct >= 0)); bar.firstChild.style.width = Math.max(0, d.pct) + "%"; }
+      row.classList.toggle("hot", !!d.hot);
+      if (mute) { const on = !!d.mute.on; setIco(mute, on ? SND.off : SND.on); mute.classList.toggle("on", on); mute.setAttribute("aria-pressed", String(on)); mute.disabled = !!d.mute.off; row.classList.toggle("cut", on); }
+    };
+    return row;
+  }
+  const isLines = (values) => values.some((v) => v.slider || v.mute || v.live);
+  function lines(box, values, o) {
+    const key = (v) => JSON.stringify([v.label, v.slider && [v.slider.min, v.slider.max, v.slider.step, v.slider.own], !!v.mute]);
+    if (!box._lines) { box.replaceChildren(); box._lines = true; box.classList.add("pls"); box.classList.toggle("big", !!o.big); }
+    while (box.children.length > values.length && !box.lastChild.busy) box.lastChild.remove();
+    values.forEach((v, i) => {
+      const k = key(v); let row = box.children[i];
+      if (!row || (row._key !== k && !row.busy)) { const n = line(v, i, o); n._key = k; if (row) row.replaceWith(n); else box.append(n); row = n; }
+      if (row._key === k) row.draw(v);
+    });
+    box.classList.toggle("muted", values.some((v) => v.mute));
+    // Même largeur de valeur sur toutes les lignes : les curseurs s'alignent.
+    const w = Math.max(3, ...values.map((v) => Math.max((v.value || "").length, v.slider ? Math.max(...[v.slider.min, v.slider.max].map((x) => x.toFixed(places(v.slider.step)).length)) : 0) + (v.unit ? v.unit.length * 0.7 + 0.5 : 0)));
+    box.style.setProperty("--pl-c", Math.min(13, w).toFixed(1));
+    fitLines(box);
+    // Même place pour l'onde partout ; elle ne rétrécit pas, sinon les curseurs bougeraient.
+    const lw = Math.max(0, ...[...box.children].map((x) => x.children[1].offsetWidth));
+    if (lw > (box._lw || 0)) { box._lw = lw; box.style.setProperty("--pl-l", lw + "px"); }
+    if (!box._ro && window.ResizeObserver) { box._ro = new ResizeObserver(() => fitLines(box)); box._ro.observe(box); }
+  }
+  function plainStats(box) { if (box._lines) { box._lines = false; box.classList.remove("pls", "big", "tier", "nolive", "muted"); box._lw = 0; box.removeAttribute("style"); box.replaceChildren(); } }
+  function fitLines(box) {
+    const W = box.clientWidth, n = box.children.length, big = box.classList.contains("big"); if (!W || !n || !box._lines) return;
+    const most = Math.max(1, Math.floor((W + 24) / (big ? 364 : 314)));
+    let cols = Math.min(most, n), h = 0;
+    if (big) { // assez de colonnes pour que tout se voie, pas davantage
+      // Mesurée avec les lignes au plus court : sinon la boîte garderait sa hauteur d'avant.
+      box.style.setProperty("--cols", Math.min(most, n)); box.style.setProperty("--h", "62px");
+      const H = box.clientHeight; cols = 1;
+      while (cols < most && cols < n && H / Math.ceil(n / cols) < 72) cols++;
+      h = Math.max(62, Math.min(190, H / Math.ceil(n / cols) - 8));
+    }
+    const w = (W - (cols - 1) * 24) / cols, c = parseFloat(box.style.getPropertyValue("--pl-c")) || 4;
+    // En petit, le curseur passe sous le nom dès qu'il lui resterait moins de 80 px.
+    const tier = big ? w < 560 : w * 0.7 - c * 9.7 - (box.classList.contains("muted") ? 72 : 30) < 80;
+    box.style.setProperty("--cols", cols); if (big) box.style.setProperty("--h", Math.round(h) + "px");
+    box.classList.toggle("tier", tier); box.classList.toggle("slim", big && w < 420); box.classList.toggle("nolive", tier ? w < 190 : w < 340);
   }
 
   // ------------------------------------------------------------ courbes
@@ -158,10 +321,10 @@
     let player = "", wantPC = keep("declic.wbVol") === "pc", hold = 0, heights = [];
     const volPath = () => (player && !wantPC ? "/api/media/volume" : "/api/volume");
     const mute = btn("", "vol", "Couper ou rétablir le son", () => send(volPath(), { muted: !mute._on }));
-    const vol = slider(t("Volume"), (v) => { volN.textContent = v; host.api("POST", volPath(), { level: v }).catch(tell); });
+    const volN = own(el("b", "", "–")), vol = slider({ label: t("Volume"), send: (level) => host.api("POST", volPath(), { level }), show: (v) => { volN.textContent = v; } });
     const vApp = own(el("button", "wb-tab")), vPC = el("button", "wb-tab", t("Volume du PC")), vRow = el("div", "wb-tabs wb-vsrc"); vRow.append(vApp, vPC);
-    for (const [b, pc] of [[vApp, false], [vPC, true]]) { b.type = "button"; b.addEventListener("click", () => { wantPC = pc; keep("declic.wbVol", pc ? "pc" : "app"); vol._hold = false; if (cur === w.ctx) run(cur); }); }
-    const volN = own(el("b", "", "–")), volRow = el("div", "wb-vol"); volRow.append(mute, vol, volN);
+    for (const [b, pc] of [[vApp, false], [vPC, true]]) { b.type = "button"; b.addEventListener("click", () => { wantPC = pc; keep("declic.wbVol", pc ? "pc" : "app"); vol.drop(); if (cur === w.ctx) run(cur); }); }
+    const volRow = el("div", "wb-vol"); volRow.append(mute, vol, volN);
     const info = el("div", "wb-info"); info.append(title, artist, album, wave, times, ctl, volRow, vRow);
     // La pochette prend la hauteur que les commandes laissent (titre sur deux
     // lignes, choix du volume…) : elle n'est jamais coupée.
@@ -324,7 +487,7 @@
         player = vs.player.app || ""; vRow.hidden = !player; vApp.textContent = player;
         const v = player && !wantPC ? vs.player : vs.pc;
         vApp.setAttribute("aria-pressed", String(!wantPC)); vPC.setAttribute("aria-pressed", String(wantPC));
-        mute._on = v.muted; setIco(mute, v.muted ? "mute" : "vol"); mute.classList.toggle("on", v.muted); vol.set(v.level); if (!vol._hold) volN.textContent = v.level;
+        mute._on = v.muted; setIco(mute, v.muted ? "mute" : "vol"); mute.classList.toggle("on", v.muted); vol.set(v.level);
         const k = (m.title || "") + "|" + (m.artist || "");
         if (k !== key) { key = k; queueAt = 0; hold = 0; songAt = Date.now(); }
         title.textContent = m.title || t(m.error ? "Rien en lecture" : "Lecture en cours"); artist.textContent = m.artist || ""; album.textContent = [m.album, m.app].filter(Boolean).join(" · ");
@@ -425,10 +588,10 @@
   VIEWS.mixer = VIEWS.volume = (body) => {
     const mk = (name, app) => {
       const r = el("div", "wb-mix"), n = own(el("span", "wb-mixn", name)), v = own(el("b", "", ""));
-      const s = slider(name, (level) => { v.textContent = level; host.api("POST", "/api/volume", app ? { app, level } : { level }).catch(tell); }, app ? "" : "big");
+      const s = slider({ label: name, send: (level) => host.api("POST", "/api/volume", app ? { app, level } : { level }), show: (level) => { v.textContent = level; } });
       const b = btn("", "vol", "Couper ou rétablir le son", () => send("/api/volume", app ? { app, muted: !b._on } : { muted: !b._on }));
       r.append(n, b, s, v);
-      r.set = (level, muted) => { s.set(level); if (!s._hold) v.textContent = level; b._on = muted; setIco(b, muted ? "mute" : "vol"); b.classList.toggle("on", muted); r.classList.toggle("off", muted); };
+      r.set = (level, muted) => { s.set(level); b._on = muted; setIco(b, muted ? "mute" : "vol"); b.classList.toggle("on", muted); r.classList.toggle("off", muted); };
       return r;
     };
     const master = mk(t("Volume du PC")), list = el("div", "wb-mixes"), rows = new Map(), none = el("p", "wb-note", t("Aucune appli ne joue de son."));
@@ -437,7 +600,7 @@
       const d = await host.api("GET", "/api/volume?apps=1"); master.set(d.level, !!d.muted);
       const seen = new Set();
       for (const a of d.apps || []) { seen.add(a.name); if (!rows.has(a.name)) { const r = mk(a.name, a.name); rows.set(a.name, r); list.append(r); } rows.get(a.name).set(a.level, !!a.muted); }
-      for (const [k, r] of rows) if (!seen.has(k) && !r.contains(document.activeElement)) { r.remove(); rows.delete(k); }
+      for (const [k, r] of rows) if (!seen.has(k) && !r.contains(document.activeElement) && !r.querySelector(".sl").busy) { r.remove(); rows.delete(k); }
       if (!rows.size) list.append(none); else none.remove();
     } };
   };
@@ -525,12 +688,81 @@
     } };
   };
 
+  // -- un widget de connexion (« p.ma-lampe.salon ») : w.kind dit lequel
+  VIEWS.plugin = (body, w) => {
+    const id = w.kind.slice(2), head = own(el("span", "wb-h wb-pname")), note = el("p", "wb-note wb-pnote"), main = el("div", "wb-plug");
+    note.hidden = true; body.append(head, note, main);
+    const post = (b) => host.api("POST", "/api/pwidget", { id, ...b }), may = () => !(host.locked && host.locked());
+    const again = (ms) => setTimeout(() => { if (cur === w.ctx) run(cur); }, ms);
+    const act = async (b) => { if (!may()) return; try { await post(b); } catch (e) { tell(e); } again(300); };
+    const opt = { big: true, call: post, may, after: () => { again(350); again(1100); } };
+    const say = (d) => {
+      const name = d.plugin || id.split(".")[0];
+      if (d.gone) return t(d.installed ? "Ce widget n'existe plus dans la connexion « {} ». La page garde son réglage et revient avec lui." : "La connexion « {} » n'est plus installée. La page garde son réglage et revient avec elle.").replace("{}", name);
+      if (d.off) return t("La connexion « {} » est désactivée. L'activer sur le PC (page Connexions) fait revenir la page.").replace("{}", name);
+      return d.trouble || "";
+    };
+    let sig = "", draw = null;
+    const KINDS = {
+      stats() {
+        const box = el("div", "wb-plines"); main.append(box);
+        return (d) => {
+          const l = d.values || [];
+          if (isLines(l)) { box.className = "wb-plines pls big" + ["tier", "nolive", "muted"].filter((c) => box.classList.contains(c)).map((c) => " " + c).join(""); lines(box, l, opt); return; }
+          plainStats(box); box.className = "wb-pstats";
+          while (box.children.length > l.length) box.lastChild.remove();
+          while (box.children.length < l.length) { const c = el("div", "wb-tile"), b = el("i", "wb-mini"); b.append(el("i")); c.append(own(el("span", "wb-h")), own(el("b", "wb-num")), b); box.append(c); }
+          l.forEach((v, i) => { const [n, b, g] = box.children[i].children; n.textContent = v.label; b.textContent = v.value ? v.value + (v.unit ? " " + v.unit : "") : "—"; b.classList.toggle("hot", !!v.hot); g.hidden = !(v.pct >= 0); g.firstChild.style.width = Math.max(0, v.pct) + "%"; });
+        };
+      },
+      value() {
+        const b = own(el("b", "wb-time xl wb-pval")), g = el("i", "wb-mini wb-pgauge"); g.append(el("i")); main.append(b, g); main.classList.add("mid");
+        return (d) => { b.textContent = d.value ? d.value + (d.unit ? " " + d.unit : "") : "—"; b.classList.toggle("long", b.textContent.length > 9); b.classList.toggle("hot", !!d.hot); g.hidden = !(d.pct >= 0); g.firstChild.style.width = Math.max(0, d.pct) + "%"; };
+      },
+      toggle() {
+        const b = el("button", "wb-ptoggle"), s = el("span", ""); b.type = "button"; b.append(s); b.addEventListener("click", () => { if (host.haptic) host.haptic(); act({ toggle: true }); }); main.append(b); main.classList.add("mid");
+        return (d) => { s.textContent = t(d.on ? "Allumé" : "Éteint"); b.classList.toggle("on", !!d.on); b.setAttribute("aria-pressed", String(!!d.on)); b.setAttribute("aria-label", d.name); };
+      },
+      buttons(d0) {
+        const all = d0.buttons || [], q = el("input", "wb-search"), grid = el("div", "wb-scenes wb-pgrid"), pins = el("div", "wb-scenes wb-ppins");
+        q.type = "search"; q.placeholder = t("Filtrer…"); q.setAttribute("aria-label", t("Filtrer")); q.hidden = all.length <= 16;
+        const mk = (l, button) => { const b = own(el("button", "wb-scene", l)); b.type = "button"; b.dataset.i = button; b.addEventListener("click", () => { if (host.haptic) host.haptic(); act({ button }); }); return b; };
+        all.forEach((l, i) => ((d0.pin || [])[i] && all.length > 6 ? pins : grid).append(mk(l, i)));
+        q.addEventListener("input", () => { const s = q.value.trim().toLowerCase(); for (const b of grid.children) b.hidden = !!s && !b.textContent.toLowerCase().includes(s); });
+        main.append(q, grid, pins); pins.hidden = !pins.children.length;
+        return (d) => { for (const b of [...grid.children, ...pins.children]) { const i = +b.dataset.i, on = !!(d.active || [])[i]; b.classList.toggle("on", on); b.classList.toggle("alert", on && !!(d.alert || [])[i]); b.setAttribute("aria-pressed", String(on)); } };
+      },
+    };
+    const view = { every: 1000, async tick() {
+      const d = await host.api("GET", "/api/pwidget?page=1&id=" + encodeURIComponent(id));
+      if (cur !== w.ctx) return;
+      // Le rythme de la connexion, sans dépasser 5 s : la lecture se fait dans la mémoire du PC.
+      view.every = Math.max(1, Math.min(5, d.every || 5)) * 1000;
+      const msg = say(d), out = !!(d.gone || d.off);
+      if (note.textContent !== msg) note.textContent = msg; note.hidden = !msg; body.classList.toggle("wb-pout", out);
+      main.hidden = out; head.textContent = out ? "" : d.name; if (out) return;
+      const s = JSON.stringify([d.kind, d.buttons, d.pin]);
+      if (s !== sig) { sig = s; main.replaceChildren(); main.className = "wb-plug k-" + d.kind; draw = KINDS[d.kind] ? KINDS[d.kind](d) : () => {}; }
+      draw(d);
+    } };
+    return view;
+  };
+  // « p.<connexion>.<widget> » : une seule vue pour tous les widgets de connexion.
+  const isPlugin = (kind) => String(kind).startsWith("p.");
+  const viewOf = (kind) => (isPlugin(kind) ? VIEWS.plugin : kind === "plugin" ? undefined : VIEWS[kind]);
+
   // ------------------------------------------------------------ ouvrir, fermer
+  // Relit au rythme de la vue, qui peut changer (connexion).
+  function pace(c) {
+    if (c.rate === c.view.every) return;
+    clearInterval(c.iv); c.rate = c.view.every;
+    c.iv = setInterval(() => { if (!document.hidden && !c.off) run(c); }, c.rate);
+  }
   async function run(c) {
     if (c.busy) return; c.busy = true;
     try { await c.view.tick(); if (c.failed) { c.failed = false; c.err.hidden = true; } }
     catch (e) { if (cur === c && !c.failed) { c.failed = true; c.err.hidden = false; c.err.textContent = e.message || t("Le PC ne répond pas."); } }
-    c.busy = false;
+    c.busy = false; if (cur === c) pace(c);
   }
   function flip(box, from, back) {
     if (!from || still() || !box.animate || !from.width) return Promise.resolve();
@@ -553,7 +785,7 @@
   // Une page entière pour un seul widget. Redessiner la page garde la vue en
   // place ; elle s'arrête quand sa page n'est plus à l'écran.
   function mount(slot, w, h) {
-    if (!VIEWS[w.kind] || (w.kind === "timer" && !w.timer)) return false;
+    if (!viewOf(w.kind) || (w.kind === "timer" && !w.timer)) return false;
     const sig = JSON.stringify([w.kind, w.opts || {}, w.idle || 0]);
     slot.classList.add("wb-slot");
     if (cur && cur.page === sig) {
@@ -563,7 +795,7 @@
     if (cur) { if (cur.page) unmount(); else close(); }
     host = h; style();
     const box = el("section", "wb-box wb-page"), body = el("div", "wb-body"), err = el("p", "wb-err"); err.hidden = true;
-    box.setAttribute("aria-label", t(w.title || "")); box.dataset.kind = w.kind; box.append(err, body);
+    box.setAttribute("aria-label", t(w.title || "")); box.dataset.kind = isPlugin(w.kind) ? "plugin" : w.kind; box.append(err, body);
     if (h.menu) { const b = el("button", "wb-grab wb-more", "…"); b.type = "button"; b.title = t("Page…"); b.setAttribute("aria-label", t("Page…")); b.addEventListener("click", () => h.menu()); box.append(b); }
     const c = { box, err, page: sig, off: false };
     // Du haut de la place jusqu'au bas de l'écran.
@@ -575,10 +807,10 @@
       if (p.style.height !== v) p.style.height = v;
     };
     w.ctx = c; cur = c;
-    c.view = VIEWS[w.kind](body, w);
+    c.view = viewOf(w.kind)(body, w);
     slot.replaceChildren(box); c.fit();
     c.size = () => { c.fit(); run(c); }; window.addEventListener("resize", c.size);
-    run(c); c.iv = setInterval(() => { if (!document.hidden && !c.off) run(c); }, c.view.every);
+    run(c); pace(c);
     c.watch = setInterval(() => {
       if (!box.isConnected) { if (cur === c) unmount(); return; }
       const off = !box.offsetParent; if (!off) c.fit();
@@ -593,16 +825,16 @@
   }
   function open(w, h) {
     if (cur && cur.page && !cur.box.offsetParent) unmount();
-    if (cur || !VIEWS[w.kind] || (w.kind === "timer" && !w.timer)) return false;
+    if (cur || !viewOf(w.kind) || (w.kind === "timer" && !w.timer)) return false;
     host = h; style();
     const veil = el("div", "wb-veil"), box = el("div", "wb-box"), top = el("div", "wb-top"), body = el("div", "wb-body"), err = el("p", "wb-err"); err.hidden = true;
-    box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", t(w.title || "")); box.tabIndex = -1; box.dataset.kind = w.kind;
+    box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", t(w.title || "")); box.tabIndex = -1; box.dataset.kind = isPlugin(w.kind) ? "plugin" : w.kind;
     const grab = el("button", "wb-grab"); grab.type = "button"; grab.title = t("Réduire"); grab.setAttribute("aria-label", t("Réduire")); grab.append(ico("down"));
     grab.addEventListener("click", () => close());
     top.append(el("span", "wb-name", t(w.title || "")), grab); box.append(top, err, body); veil.append(box);
     const c = { veil, box, card: w.card, err, byKey: !!w.byKey };
     w.ctx = c; cur = c;
-    c.view = VIEWS[w.kind](body, w);
+    c.view = viewOf(w.kind)(body, w);
     document.body.append(veil); document.documentElement.classList.add("wb-on");
     // Un clic sur le bord : le widget reprend sa place.
     veil.addEventListener("click", (e) => { if (e.target === veil) close(); });
@@ -625,20 +857,20 @@
     if (h.touch) { try { if (!(history.state && history.state.wb) || backs) history.pushState({ wb: 1 }, ""); c.pushed = true; } catch (_) {} }
     flip(box, w.card && w.card.getBoundingClientRect(), false);
     box.focus({ preventScroll: true });
-    run(c); c.iv = setInterval(() => { if (!document.hidden) run(c); }, c.view.every);
+    run(c); pace(c);
     return true;
   }
   // Rend un widget cliquable : toute la carte, sauf ses boutons et ses curseurs,
   // plus un petit bouton pour le clavier et les lecteurs d'écran.
   function attach(card, make, may) {
-    const w0 = make(); if (!VIEWS[w0.kind]) return;
+    const w0 = make(); if (!viewOf(w0.kind)) return;
     const go = (byKey) => { if (may && !may()) return; open({ ...make(), card, byKey }, w0.host); };
     card.classList.add("wb-can");
     const b = el("button", "wb-open"); b.type = "button"; b.setAttribute("aria-label", t("Ouvrir en grand")); b.title = t("Ouvrir en grand");
     b.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 3H13v3.500M13 3 9 7M6.5 13H3V9.500M3 13l4-4"/></svg>';
     b.addEventListener("click", (e) => { e.stopPropagation(); go(e.detail === 0); });
     card.append(b);
-    card.addEventListener("click", (e) => { if (e.defaultPrevented || e.target.closest("button, input, select, textarea, a, label")) return; go(false); });
+    card.addEventListener("click", (e) => { if (e.defaultPrevented || e.target.closest("button, input, select, textarea, a, label, .sl")) return; go(false); });
   }
 
   window.addEventListener("popstate", () => { if (backs > 0) backs--; else if (cur && cur.pushed) close(true); });
@@ -675,10 +907,6 @@ html.wb-on { overflow: hidden; } html.wb-on .toast { z-index: 90; }
 .wb-artist { margin: 4px 0 0; font-size: clamp(16px, 1.8vw, 20px); opacity: .82; } .wb-album { margin: 4px 0 0; font-size: 14px; opacity: .6; }
 .wb-h { font-size: 14px; font-weight: 650; color: var(--muted); }
 .wb-note { margin: 0; color: var(--muted); font-size: 14.5px; } .wb-foot { margin: 0; color: var(--muted); }
-.wb-box input.wb-range { color: inherit; -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; width: 100%; height: 34px; margin: 0; background: transparent; cursor: pointer; touch-action: pan-y; }
-.wb-box input.wb-range::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, currentColor var(--v, 0%), color-mix(in srgb, currentColor 22%, transparent) var(--v, 0%)); }
-.wb-box input.wb-range::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -7px; border-radius: 50%; background: currentColor; border: 0; box-shadow: 0 1px 4px rgba(0,0,0,.4); background-image: none; }
-.wb-box input.wb-range::-moz-range-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, currentColor var(--v, 0%), color-mix(in srgb, currentColor 22%, transparent) var(--v, 0%)); }
 .wb-box[data-kind="media"], .wb-box[data-kind="timer"], .wb-box[data-kind="clock"], .wb-box[data-kind="date"], .wb-box[data-kind="weather"] { height: min(760px, 100%); }
 /* Média : une salle sombre, éclairée par la pochette. */
 .wb-box[data-kind="media"] { background: #121214; color: #fff; --ink: #fff; --bg: #121214; --muted: rgba(255,255,255,.64); }
@@ -722,8 +950,50 @@ html.wb-on { overflow: hidden; } html.wb-on .toast { z-index: 90; }
 .wb-days { background: var(--surface); border-radius: 18px; padding: 6px 16px; } .wb-day { display: grid; grid-template-columns: minmax(90px, 1.2fr) 34px 74px 38px minmax(60px, 3fr) 38px; gap: 10px; align-items: center; padding: 9px 0; } .wb-day + .wb-day { border-top: 1px solid color-mix(in srgb, var(--ink) 9%, transparent); } .wb-day b { font-size: 20px; } .wb-day em { font-style: normal; font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 2px; } .wb-day em svg { width: 16px; height: 16px; } .wb-day small { font-size: 15px; font-variant-numeric: tabular-nums; }
 .wb-temp { position: relative; display: block; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 10%, transparent); } .wb-temp i { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: var(--accent); min-width: 6px; }
 /* Son */
-.wb-mix { display: grid; grid-template-columns: minmax(90px, 190px) 46px minmax(0, 1fr) 2.4em; gap: 12px; align-items: center; background: var(--surface); border-radius: 16px; padding: 10px 16px; } .wb-mix b { text-align: right; font-variant-numeric: tabular-nums; } .wb-box .wb-mix.off input.wb-range { opacity: .4; } .wb-mix .wb-box input.wb-range { color: var(--accent); }
+.wb-mix { display: grid; grid-template-columns: minmax(90px, 190px) 46px minmax(0, 1fr) 2.4em; gap: 12px; align-items: center; background: var(--surface); border-radius: 16px; padding: 10px 16px; } .wb-mix b { text-align: right; font-variant-numeric: tabular-nums; } .wb-mix.off .sl { opacity: .4; }
 .wb-mixn { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .wb-mixes { display: grid; gap: 10px; } .wb-mix.master { padding: 18px 16px; }
+/* Curseur (partout) : --sl-t le bouton, --sl-h la piste, --a à --b la partie remplie. */
+.sl { --sl-t: 22px; --sl-h: 8px; --sl-on: currentColor; --sl-off: color-mix(in srgb, currentColor 22%, transparent); flex: 1; min-width: 0; display: flex; align-items: center; height: 34px; cursor: pointer; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.sl.sl > input.sl-r[type=range] { -webkit-appearance: none; appearance: none; pointer-events: none; flex: 1; min-width: 0; width: 100%; height: var(--sl-t); margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; outline: 0; color: inherit; }
+.sl.sl > input.sl-r[type=range]::-webkit-slider-runnable-track { height: var(--sl-h); border-radius: 99px; box-shadow: none; background: linear-gradient(90deg, var(--sl-off) var(--a, 0%), var(--sl-on) var(--a, 0%) var(--b, 0%), var(--sl-off) var(--b, 0%)); }
+.sl.sl > input.sl-r[type=range]::-moz-range-track { height: var(--sl-h); border-radius: 99px; background: linear-gradient(90deg, var(--sl-off) var(--a, 0%), var(--sl-on) var(--a, 0%) var(--b, 0%), var(--sl-off) var(--b, 0%)); }
+.sl.sl > input.sl-r[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: var(--sl-t); height: var(--sl-t); margin-top: calc((var(--sl-h) - var(--sl-t)) / 2); border: 0; border-radius: 50%; background: var(--sl-on); box-shadow: var(--sl-glow, 0 1px 4px rgba(0,0,0,.4)); }
+.sl.sl > input.sl-r[type=range]::-moz-range-thumb { width: var(--sl-t); height: var(--sl-t); border: 0; border-radius: 50%; background: var(--sl-on); }
+.sl.sl > input.sl-r[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px color-mix(in srgb, var(--sl-on) 35%, transparent); }
+.sl.nil { opacity: .4; cursor: default; } .sl.sl.nil > input.sl-r[type=range]::-webkit-slider-thumb { visibility: hidden; }
+.wcell.lcd .sl { --sl-t: 14px; --sl-h: 4px; --sl-on: var(--lcd-ink); --sl-off: var(--lcd-deep); --sl-glow: 0 0 8px color-mix(in srgb, var(--lcd-ink) 50%, transparent); height: 30px; }
+/* Mesures à régler : mêmes lignes en petit et en grand. */
+.pls.pls { --pl-v: calc(var(--pl-c, 4) * 9.7px); display: grid; grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr)); gap: 2px 24px; align-content: start; } .pls[hidden] { display: none; }
+.pl { display: grid; grid-template-columns: minmax(0, 30%) var(--pl-l, auto) minmax(0, 1fr) var(--pl-v); align-items: center; column-gap: 10px; min-width: 0; }
+.pls.muted .pl { grid-template-columns: minmax(0, 30%) var(--pl-l, auto) minmax(0, 1fr) var(--pl-v) 32px; }
+.pl-n { grid-column: 1; font: 600 12.5px/1.2 var(--font-label, var(--label)); text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pls.nolive { --pl-l: 0px !important; } .pl-l { grid-column: 2; justify-self: start; font-size: 11px; line-height: 1; opacity: .7; white-space: nowrap; max-width: 9em; overflow: hidden; } .pls.nolive .pl-l { display: none; }
+.pl > .sl, .pl-bar { grid-column: 3; } .pl-v { grid-column: 4; font: 700 15px/1.1 var(--font-lcd, var(--lcd-font)); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pls .pl-v small { font: 600 .7em var(--font-label, var(--label)); margin-left: 2px; opacity: .7; }
+.pl-bar { height: 4px; border-radius: 2px; overflow: hidden; background: color-mix(in srgb, currentColor 14%, transparent); margin: 13px 0; } .pl-bar.none { visibility: hidden; } .pl-bar i { display: block; height: 100%; background: currentColor; transition: width .4s; }
+.pl.hot .pl-v, .pl.hot .pl-bar { color: var(--pl-hot, var(--danger)); } .wcell.lcd .pls { --pl-hot: var(--lcd-hot); }
+.pl-m { grid-column: 5; width: 32px; height: 30px; padding: 0; border: 0; border-radius: 8px; background: transparent; box-shadow: none; color: inherit; display: grid; place-items: center; cursor: pointer; } .pl-m .wb-i svg { width: 19px; height: 19px; }
+.pl-m.on { color: #fff; background: var(--danger); } .wcell.lcd .pl-m.on { color: var(--lcd-bg); background: var(--lcd-hot); } .pl-m:disabled { opacity: .35; cursor: default; } .pl-m.wait { opacity: .55; } .pl.cut .sl { opacity: .45; }
+.pl-m:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+/* Ligne étroite : le nom et la valeur au-dessus, le curseur dessous. */
+.pls.tier .pl, .pls.tier.muted .pl { grid-template-columns: minmax(0, 1fr) auto auto; row-gap: 0; } .pls.tier.muted .pl { grid-template-columns: minmax(0, 1fr) auto auto 32px; }
+.pls.tier .pl-v { grid-column: 3; } .pls.tier .pl > .sl, .pls.tier .pl-bar { grid-column: 1 / 4; grid-row: 2; } .pls.tier .pl-m { grid-column: 4; grid-row: 1 / 3; }
+/* En grand : les lignes se partagent la hauteur (--h). */
+.pls.pls.big { --pl-v: calc(var(--pl-c, 4) * .6 * clamp(18px, var(--h, 62px) * .24, 34px)); flex: 1 0 auto; gap: 8px 24px; grid-auto-rows: auto; align-content: stretch; color: var(--ink); }
+.pls.big .pl { min-height: 62px; column-gap: 16px; padding: 4px 14px; border-radius: 16px; background: var(--surface); }
+.pls.big:not(.tier) .pl { grid-template-columns: minmax(0, 24%) var(--pl-l, auto) minmax(0, 1fr) var(--pl-v); } .pls.big.muted:not(.tier) .pl { grid-template-columns: minmax(0, 24%) var(--pl-l, auto) minmax(0, 1fr) var(--pl-v) clamp(46px, var(--h, 62px) * .5, 72px); } .pls.big:not(.tier):not(.muted) .pl { grid-template-columns: minmax(0, 24%) var(--pl-l, auto) minmax(0, 1fr) var(--pl-v); }
+.pls.big .pl-n { font: inherit; font-weight: 650; font-size: clamp(15px, var(--h, 62px) * .17, 24px); line-height: 1.2; text-transform: none; letter-spacing: 0; white-space: normal; overflow: visible; overflow-wrap: anywhere; }
+.pls.big .pl-l { font-size: clamp(13px, var(--h, 62px) * .16, 22px); } .pls.big .pl-v { font: inherit; font-weight: 700; font-size: clamp(18px, var(--h, 62px) * .24, 34px); line-height: 1.1; font-variant-numeric: tabular-nums; } .pls.slim .pl.long .pl-l { display: none; }
+.pls.big .sl { --sl-t: clamp(28px, var(--h, 62px) * .32, 48px); --sl-h: clamp(10px, var(--h, 62px) * .13, 20px); --sl-on: var(--accent); --sl-off: color-mix(in srgb, var(--ink) 16%, transparent); height: 100%; min-height: 44px; } .pls.big .pl-bar { height: clamp(8px, var(--h, 62px) * .1, 14px); border-radius: 99px; color: var(--accent); }
+.pls.big .pl-m { width: 100%; height: clamp(46px, var(--h, 62px) * .5, 72px); border-radius: 14px; background: color-mix(in srgb, var(--ink) 9%, transparent); } .pls.big .pl-m.on { background: var(--danger); } .pls.big .pl-m .wb-i svg { width: 26px; height: 26px; }
+.pls.big.tier .pl { align-content: center; padding: 8px 12px; } .pls.big.tier.muted .pl { grid-template-columns: minmax(0, 1fr) auto auto 48px; } .pls.big.tier .sl { height: auto; }
+.wb-plug { flex: 1 0 auto; display: flex; flex-direction: column; gap: 14px; min-width: 0; } .wb-plug.mid { align-items: center; justify-content: center; } .wb-plug.k-stats { min-height: min(100%, 100px); }
+.wb-pname:empty { display: none; } .wb-page .wb-pname { min-height: 22px; padding-right: 50px; } .wb-veil .wb-pname { display: none; } .wb-pnote { padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); }
+.wb-pout { justify-content: center; align-items: center; text-align: center; } .wb-pout .wb-pnote { max-width: 520px; font-size: 17px; line-height: 1.45; background: none; }
+.wb-pstats { flex: 1; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); } .wb-pstats .wb-tile { align-content: center; } .wb-pstats .wb-num { font-size: clamp(26px, 4vw, 44px); overflow-wrap: anywhere; } .wb-plug .wb-mini { border-radius: 4px; overflow: hidden; background: color-mix(in srgb, var(--ink) 12%, transparent); height: 8px; }
+.wb-pval { max-width: 100%; overflow-wrap: anywhere; text-align: center; } .wb-pval.long { font-size: clamp(34px, 7vw, 90px); } .wb-pval.hot { color: var(--danger); } .wb-plug .wb-pgauge { width: min(100%, 620px); height: 14px; }
+.wb-ptoggle { width: min(70vw, 42vh, 300px); min-width: 150px; aspect-ratio: 1; border: 0; border-radius: 50%; background: var(--surface); color: var(--ink); font: inherit; font-weight: 700; font-size: 26px; line-height: 1.2; cursor: pointer; box-shadow: inset 0 0 0 6px color-mix(in srgb, var(--ink) 14%, transparent); } .wb-ptoggle.on { background: var(--accent); color: var(--accent-ink, #fff); box-shadow: none; }
+.wb-pgrid.wb-pgrid { flex: 1; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); grid-auto-rows: minmax(72px, 1fr); } .wb-pgrid .wb-scene { font-size: clamp(16px, 2.2vw, 24px); font-weight: 650; } .wb-pgrid .wb-scene, .wb-ppins .wb-scene { min-height: 72px; } .wb-plug .wb-scene.alert { background: var(--danger); color: #fff; } .wb-ppins { position: sticky; bottom: 0; }
 /* Batteries */
 .wb-cell { position: relative; height: 40px; border-radius: 10px; background: color-mix(in srgb, var(--ink) 10%, transparent); overflow: hidden; display: grid; place-items: center; } .wb-cell > i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ok); border-radius: 0 4px 4px 0; } .wb-cell .wb-i { position: relative; } .wb-bat.low .wb-cell > i { background: var(--danger); } .wb-bat.off { opacity: .55; }
 /* OBS, presse-papier */
@@ -738,6 +1008,7 @@ html.wb-on { overflow: hidden; } html.wb-on .toast { z-index: 90; }
 .wb-cal { display: grid; grid-template-columns: repeat(7, minmax(36px, 52px)); gap: 4px; margin-top: 12px; } .wb-cal > * { height: 38px; display: grid; place-items: center; border-radius: 19px; } .wb-cal small, .wb-cal .we { color: var(--muted); } .wb-cal .on { background: var(--accent); color: var(--accent-ink, #fff); font-weight: 700; }
 /* Une page entière pour un seul widget. */
 .wb-slot { grid-column: 1 / -1; min-width: 0; }
+@container wbpage (max-height: 340px) { .wb-page .wb-pname { display: none; } .wb-page[data-kind="plugin"] .wb-body { padding: 10px 54px 10px 12px; } }
 .wb-box.wb-page { --wb-mark: var(--accent); --wb-line: var(--line); width: 100%; height: 100%; min-height: 0; max-height: none; border-radius: 20px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent); container: wbpage / size; }
 .wb-page .wb-body { padding-top: 20px; }
 .wb-more { position: absolute; right: 10px; top: 10px; z-index: 3; font-size: 20px; font-weight: 700; line-height: 1; }
@@ -786,5 +1057,5 @@ html.wb-on { overflow: hidden; } html.wb-on .toast { z-index: 90; }
 @media (prefers-reduced-motion: reduce) { .wb-veil, .wb-ring { animation: none !important; } }`;
   function style() { if (document.getElementById("wb-css")) return; const s = el("style"); s.id = "wb-css"; s.textContent = CSS; document.head.append(s); }
   style();
-  window.WidgetBig = { open, close, attach, mount, unmount, has: (k) => !!VIEWS[k], get on() { return !!cur; } };
+  window.WidgetBig = { open, close, attach, mount, unmount, has: (k) => !!viewOf(k), slider, lines, isLines, plainStats, get on() { return !!cur; } };
 })();

@@ -85,6 +85,20 @@ téléphone, et des **extensions du mini-lanceur** (section `launcher` : un
 mot-clé comme « ia » envoie la suite de la saisie à une action, la réponse
 s'affiche dans la recherche ; code dans `src/launcher_ext.go`).
 
+Dans un widget `stats`, chaque mesure peut devenir un **curseur** (`slider`),
+avec un bouton muet (`mute`) et un texte vivant (`live`), et tout widget de
+connexion peut occuper une page entière (`full`) :
+
+```json
+{ "label": "Jeu", "state": "jeu", "unit": "%", "max": 100,
+  "slider": { "action": "volume", "param": "niveau", "params": { "canal": "jeu" }, "min": 0, "max": 100, "step": 1 },
+  "mute": { "action": "muet", "params": { "canal": "jeu" }, "state": "jeu_muet" },
+  "live": "jeu_onde" }
+```
+
+Une version plus ancienne de Declic (0.36 et avant) ignore ces trois champs et
+montre la mesure avec sa jauge.
+
 La documentation complète est dans `src/web/dev/CONNEXIONS.md` (anglais : `src/web/dev/CONNECTIONS.md`)
 (aussi donnée par le bouton « Exemple et documentation » de la page
 Connexions en mode développeur), avec l'exemple `src/web/dev/exemple.declicplugin` (anglais : `example.declicplugin`).

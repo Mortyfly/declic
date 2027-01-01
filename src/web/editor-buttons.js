@@ -1049,13 +1049,22 @@ const bigHost = {
   clips: async () => ((await api("GET", "/api/clip")) || []).filter((c) => c.text),
   copy: async (c) => { await api("POST", `/api/clip/${c.id}/copy`); toast(t("Copié.")); },
   mascot: () => (S.data?.config?.mascotRoam || "some") !== "off",
+  locked: () => launcherEdit,
 };
 // Une page entière pour un seul widget (« Affichage » dans la barre de la
 // page). Le minuteur garde son décompte quand on change de page.
-const FULL_WIDGETS = () => (window.WidgetBig ? Object.keys(WIDGETS).filter((k) => WidgetBig.has(k === "game" ? "perf" : k)) : []);
+const FULL_WIDGETS = () => (window.WidgetBig ? [...Object.keys(WIDGETS).filter((k) => !WIDGETS[k].plugin && WidgetBig.has(k === "game" ? "perf" : k)), ...pluginWidgetList().map((w) => w.id)] : []);
+const isPluginKind = (k) => k.startsWith("p.");
+// Le nom d'un widget en plein. Celui d'une connexion absente ou désactivée
+// reste choisi : la page l'explique, et revient avec elle.
+function fullName(k) {
+  if (!isPluginKind(k)) return WIDGETS[k].name;
+  const w = pluginWidgetList().find((x) => x.id === k);
+  return w ? w.name + " (" + w.plugin + ")" : t("Connexion indisponible") + " (" + k.slice(2).split(".")[0] + ")";
+}
 const fullTimers = {};
 const IDLE_CHOICES = [0, 1, 5, 15, 30];
-const fullOptions = (sel) => FULL_WIDGETS().map((k) => h("option", { value: "w:" + k, selected: sel === k }, WIDGETS[k].name));
+const fullOptions = (sel) => [...new Set([...FULL_WIDGETS(), ...(sel ? [sel] : [])])].map((k) => h("option", { value: "w:" + k, selected: sel === k, translate: isPluginKind(k) ? "no" : null }, fullName(k)));
 // Nouvelle page : son nom, et ce qu'elle montre.
 function newPageDialog(name, done) {
   const input = h("input", { type: "text", value: name, maxlength: "40", "aria-label": "Nom de la page" });
@@ -1078,13 +1087,13 @@ function newPageDialog(name, done) {
 }
 function pageFull(page) {
   const k = moduleOn("widgets") && page && page.full ? page.full.slice(2) : "";
-  return FULL_WIDGETS().includes(k) ? k : "";
+  return FULL_WIDGETS().includes(k) || (window.WidgetBig && isPluginKind(k)) ? k : "";
 }
 function fullWidget(page, kind) {
   const opts = (page.wopts || {})["w:" + kind] || {}, slot = h("div", { class: "full-slot" });
   const id = page.id + JSON.stringify(opts);
   const timer = kind === "timer" ? (fullTimers[id] = fullTimers[id] || makeTimerWidget(opts).timer) : null;
-  return { slot, show: () => WidgetBig.mount(slot, { kind: kind === "game" ? "perf" : kind, title: WIDGETS[kind].name, opts, timer, idle: page.idle || 0 }, bigHost) };
+  return { slot, show: () => WidgetBig.mount(slot, { kind: kind === "game" ? "perf" : kind, title: fullName(kind), opts, timer, idle: page.idle || 0 }, bigHost) };
 }
 // Une case de page qui contient un widget.
 function widgetCell(item, page, edit) {

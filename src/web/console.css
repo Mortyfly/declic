@@ -904,6 +904,8 @@ i.colon { font-style: normal; position: relative; top: -.1em; }
 .w-stat-bar.hot i { background: var(--lcd-hot); }
 .w-screen-val.hot, .w-stat.hot b { color: var(--lcd-hot); }
 .w-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px 14px; min-height: 0; overflow-y: auto; align-content: start; }
+.w-stats.pls { max-height: 320px; overscroll-behavior: contain; color: var(--lcd-ink); scrollbar-width: thin; scrollbar-color: var(--lcd-line) transparent; }
+.wcell.size-b .w-stats.pls, .wcell.size-xl .w-stats.pls { max-height: 560px; }
 .w-stat { display: grid; gap: 4px; align-content: start; min-width: 0; }
 .w-stat .lbl { font: 600 10.5px var(--font-label); text-transform: uppercase; letter-spacing: .12em; color: var(--lcd-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .w-stat b { font: 700 21px/1.05 var(--font-lcd); font-variant-numeric: tabular-nums; color: var(--lcd-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
